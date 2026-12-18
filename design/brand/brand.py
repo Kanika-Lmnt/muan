@@ -30,7 +30,7 @@ dashes = d['dashes']
 dash_ink = ''.join(f'<path d="{s}" style="--d:{write_end + 0.2 + k*0.06:.2f}s"/>' for k, s in enumerate(dashes))
 dash_sh = ''.join(f'<path d="{s}"/>' for s in dashes)
 pin_at = write_end + 0.2 + len(dashes) * 0.06 + 0.04
-splash_svg = (f'<svg class="tag" viewBox="{bx} {by} {bw} {bh}" role="img" aria-label="ຫຼິ້ນໃສດີ Linshdee">'
+splash_svg = (f'<svg class="tag" viewBox="{bx} {by} {bw} {bh}" role="img" aria-label="ຫຼິ່ນໃສດີ Linshdee">'
   f'<defs>{"".join(masks)}</defs>'
   f'<g class="tag-sh" style="--d:{write_end - 0.1:.2f}s">{allp}<g class="tag-dl">{dash_sh}</g><path d="{pin["d"]}"/></g>'
   f'<g class="tag-ink">{"".join(inks)}</g>'

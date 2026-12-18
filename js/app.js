@@ -113,7 +113,7 @@ const SITE_ORIGIN = SERVER || location.origin;
 // The name, since 18 Dec 2026 (it was Paisaidee, and Muan before that;
 // paisaidee.com belongs to a different company). Lao spelling from Kar.
 const BRAND = 'Linshdee';
-const BRAND_LO = 'ຫຼິ້ນໃສດີ';
+const BRAND_LO = 'ຫຼິ່ນໃສດີ';
 const TOKEN_KEY = 'psd-token';
 function appToken() { try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; } }
 function setAppToken(t) {
@@ -1194,7 +1194,7 @@ function dismissSplash() {
   const splash = document.getElementById('splash');
   if (!splash) return;
   // 600ms avoids a jarring flash on fast loads. On the once-a-day launch
-  // where the splash writes the ຫຼິ້ນໃສດີ tag (index.html decides, and
+  // where the splash writes the ຫຼິ່ນໃສດີ tag (index.html decides, and
   // skips it under reduced motion), wait for the pin to land, about 3s;
   // a tap on the splash ends the wait straight away.
   const MIN_MS = window.__splashPlay ? (window.__splashMs || 3200) : 600;
@@ -2480,7 +2480,7 @@ async function shareRecap(me) {
   const r = me.recap;
   const top = r.top_count >= 2 ? venueById(r.top_venue) : null;
   const text = `My ${recapMonthName(r.month)} in Vientiane: ${plural(r.nights, 'night out', 'nights out')}, ` +
-    `${plural(r.new_places, 'new place', 'new places')}${top ? `, most visited ${top.short_name || top.name}` : ''}. ຄືນນີ້ຫຼິ້ນໃສດີ?`;
+    `${plural(r.new_places, 'new place', 'new places')}${top ? `, most visited ${top.short_name || top.name}` : ''}. ຄືນນີ້ຫຼິ່ນໃສດີ?`;
   try {
     const blob = await recapImageBlob(me);
     const file = blob && new File([blob], `linshdee-${r.month}.png`, { type: 'image/png' });
@@ -2664,7 +2664,7 @@ async function yearImageBlob(y) {
 async function shareYear(y) {
   const top = (y.top || []).map(t => venueById(t.venue_id)).filter(Boolean)[0];
   const text = `My ${y.year} in Vientiane: ${plural(y.nights, 'night out', 'nights out')}, ${plural(y.places, 'place', 'places')}` +
-    `${top ? `, most visited ${top.short_name || top.name}` : ''}. ຄືນນີ້ຫຼິ້ນໃສດີ?`;
+    `${top ? `, most visited ${top.short_name || top.name}` : ''}. ຄືນນີ້ຫຼິ່ນໃສດີ?`;
   try {
     const blob = await yearImageBlob(y);
     const file = blob && new File([blob], `linshdee-${y.year}.png`, { type: 'image/png' });
@@ -3559,16 +3559,16 @@ function pinSVG(color, scale, variant) {
 
 /* the negative-space flame's fill must match whatever surface the mark sits
    on (splash background, pill background, etc.) — never hardcode it */
-// The ຫຼິ້ນໃສດີ marker tag as a small header logo: letters only (the
+// The ຫຼິ່ນໃສດີ marker tag as a small header logo: letters only (the
 // underline, route and pin are too fine at this size). Two files, one per
 // theme; css/style.css hides the one not in use. Source: design/brand/.
 function brandTagHtml(cls = '') {
-  return `<span class="brand-tag ${cls}"><img class="tag-night" src="assets/tag-night.svg" alt="ຫຼິ້ນໃສດີ Linshdee" width="88" height="40" draggable="false">` +
-    `<img class="tag-day" src="assets/tag-day.svg" alt="ຫຼິ້ນໃສດີ Linshdee" width="88" height="40" draggable="false"></span>`;
+  return `<span class="brand-tag ${cls}"><img class="tag-night" src="assets/tag-night.svg" alt="ຫຼິ່ນໃສດີ Linshdee" width="88" height="40" draggable="false">` +
+    `<img class="tag-day" src="assets/tag-day.svg" alt="ຫຼິ່ນໃສດີ Linshdee" width="88" height="40" draggable="false"></span>`;
 }
 
 // The app icon's mark since Dec 2026: the coral pin with the ຫ from the
-// ຫຼິ້ນໃສດີ tag inside (assets/logo.svg is the same drawing on an ink
+// ຫຼິ່ນໃສດີ tag inside (assets/logo.svg is the same drawing on an ink
 // square). negativeFill is the letter's small offset shadow, matched to
 // whatever surface the mark sits on.
 const MARK_HO = '<path d="M232 606C220 594 214 583 212 571C211 568 211 566 215 558C226 531 247 504 289 460C327 419 337 405 341 392C343 381 340 377 328 378C312 379 284 391 266 405C258 412 251 419 251 423C251 425 256 424 266 421C274 418 296 413 298 413C303 413 285 431 274 438C260 445 225 459 220 459C218 459 218 460 216 438C215 430 214 423 214 422C212 416 232 392 250 378C279 354 319 336 342 336C354 336 372 344 378 353C385 363 388 377 384 387C379 405 368 420 324 477C302 505 278 541 278 545C278 547 283 546 295 543C348 530 401 486 427 435C429 431 431 427 431 427C431 427 427 426 422 426C411 426 404 424 399 420C395 416 395 416 395 411C395 401 398 394 407 380C413 372 429 354 436 348L440 345L446 346C454 348 458 349 463 353C466 356 472 367 472 371C472 374 474 374 482 369C511 350 545 336 556 337C568 338 585 350 591 362C599 378 599 387 589 408C583 422 555 467 530 502C527 506 522 515 518 521C514 527 505 542 498 553C490 564 480 581 475 589C465 605 463 607 461 603C460 602 459 601 457 600C455 599 453 597 449 590C447 585 444 580 444 579C444 578 460 548 499 479C533 418 536 414 539 406C542 400 544 389 543 389C541 389 528 392 522 394C513 397 496 405 480 412L466 419L463 429C450 468 423 511 395 538C360 573 303 602 255 611C240 614 241 614 232 606ZM436 396L446 390L446 384L446 376L443 377C436 377 422 392 422 399C422 403 423 403 436 396Z"/><path d="M336 691C333 686 330 680 330 679C330 677 333 674 359 645C374 628 378 622 378 616C378 612 378 612 373 613C368 613 359 616 355 620C352 622 353 625 357 625C365 625 357 632 340 640C327 647 324 647 325 644C326 642 327 637 328 632C330 623 331 621 334 617C349 599 380 585 394 589C398 590 404 596 406 600C407 602 408 603 408 603C408 603 413 600 418 598C423 595 430 593 432 592C444 591 452 604 450 619C449 627 450 632 454 632C461 632 474 622 496 601C513 584 524 576 524 580C524 582 514 600 510 607C502 619 494 629 484 640C467 656 453 666 439 670L433 671L429 668C420 662 417 652 420 632C421 628 421 624 421 624C418 624 402 635 396 641C395 642 390 649 386 655C371 674 347 700 343 700C343 700 339 696 336 691Z"/>';
@@ -5815,7 +5815,7 @@ const WELCOME_SLIDES = [
     photoDark: 'v1788009913/ChatGPT_Image_Aug_29_2026_06_31_59_PM_vivr57',
     photoLight: 'v1788348856/cafecard1_egqeb6',
     phai: 'phai-idle',
-    titleLo: 'ຫຼິ້ນໃສດີ?',
+    titleLo: 'ຫຼິ່ນໃສດີ?',
     title: 'Where should we hang out?',
     body: 'Cafés, bars and what’s on in Vientiane, every place added by hand, not scraped off the internet.',
   },
@@ -6737,7 +6737,7 @@ function homeDiscoverHeaderHtml() {
       <div class="home-top-brand">${brandTagHtml()}</div>
       ${weatherWidgetHtml()}
     </div>
-    <h1 class="home-q"><span class="home-q-lo lao">${night ? 'ຄືນນີ້' : 'ມື້ນີ້'}ຫຼິ້ນໃສດີ?</span>
+    <h1 class="home-q"><span class="home-q-lo lao">${night ? 'ຄືນນີ້' : 'ມື້ນີ້'}ຫຼິ່ນໃສດີ?</span>
       <span class="home-q-en">Where should we hang out ${night ? 'tonight' : 'today'}?</span></h1>
     <div id="homeSearchSentinel"></div>
     <div class="home-search-bar">
@@ -7821,8 +7821,8 @@ function renderHomeSheet() {
   // wrapper now shares a flex row with the weather widget (.s-subrow in
   // style.css), whose English label must not inherit Noto Sans Lao.
   const sub = isNight()
-    ? '<span class="lao">ຄືນນີ້ຫຼິ້ນໃສດີ?</span>'
-    : '<span class="lao">ມື້ນີ້ຫຼິ້ນໃສດີ?</span>';
+    ? '<span class="lao">ຄືນນີ້ຫຼິ່ນໃສດີ?</span>'
+    : '<span class="lao">ມື້ນີ້ຫຼິ່ນໃສດີ?</span>';
 
   /* The header above the chip row on a NON-All tab. A tab with a hero shows
      it in place of the greeting; a tab without one (restaurant, until a

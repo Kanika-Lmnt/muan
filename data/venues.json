@@ -1277,7 +1277,15 @@
       "short": null,
       "description": null,
       "photos": [],
-      "hours": {"mon": "17:00-25:00", "tue": "17:00-25:00", "wed": "17:00-25:00", "thu": "17:00-25:00", "fri": "17:00-25:00", "sat": "17:00-25:00", "sun": "17:00-25:00"},
+      "hours": {
+        "mon": "17:00-25:00",
+        "tue": "17:00-25:00",
+        "wed": "17:00-25:00",
+        "thu": "17:00-25:00",
+        "fri": "17:00-25:00",
+        "sat": "17:00-25:00",
+        "sun": "17:00-25:00"
+      },
       "hours_note": null,
       "links": {
         "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9728928,102.6226556"
@@ -1712,6 +1720,359 @@
       "source": "Google Maps listing, 2026-11-06",
       "pin_status": "placed",
       "updated": "2026-11-06"
+    },
+    {
+      "id": "sabaidee-social",
+      "name": "Sabaidee Social (Avani+ Lanexang)",
+      "short_name": "Sabaidee Social",
+      "name_lo": null,
+      "type": "bar",
+      "lat": 17.962794,
+      "lng": 102.606943,
+      "area": "Avani+ Lanexang, Fa Ngum Rd",
+      "short": "Bar at the new Avani+ hotel, live music Thursdays and Saturdays in December",
+      "description": null,
+      "photos": [
+        "https://linshdee.com/assets/venues/sabaidee-social/1.jpg",
+        "https://linshdee.com/assets/venues/sabaidee-social/2.jpg"
+      ],
+      "hours": null,
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.962794,102.606943",
+        "facebook": "https://www.facebook.com/avanivientiane"
+      },
+      "verified": false,
+      "source": "vientiane.events and VientianeON event listings (Avani+ posts), 2026-12-18; location = Avani+ Lanexang hotel on Google Maps; hours not found; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562028892959",
+        "phone_display": "020 2889 2959"
+      },
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "oath-house",
+      "name": "Oath House",
+      "short_name": "Oath House",
+      "name_lo": null,
+      "type": "bar",
+      "lat": 17.9586219,
+      "lng": 102.6145859,
+      "area": "Setthathirath Rd",
+      "short": "Restaurant and bar, live soul on Thursday nights",
+      "description": null,
+      "photos": [
+        "https://linshdee.com/assets/venues/oath-house/1.jpg",
+        "https://linshdee.com/assets/venues/oath-house/2.jpg",
+        "https://linshdee.com/assets/venues/oath-house/3.jpg"
+      ],
+      "hours": {
+        "mon": "08:00-23:30",
+        "tue": "08:00-23:30",
+        "wed": "08:00-23:30",
+        "thu": "08:00-23:30",
+        "fri": "08:00-23:30",
+        "sat": "08:00-23:30",
+        "sun": "08:00-23:30"
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9586219,102.6145859",
+        "facebook": "https://www.facebook.com/profile.php?id=61592713362466"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-18 — hours, address and phone; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562092727803",
+        "phone_display": "020 92 727 803"
+      },
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "cafe-indochine",
+      "name": "Café Indochine (Le Charme Vientiane)",
+      "short_name": "Café Indochine",
+      "name_lo": null,
+      "type": "cafe",
+      "lat": 17.9639417,
+      "lng": 102.6042498,
+      "area": "Le Charme Vientiane Hotel, Rue François Ngin",
+      "short": "Café-restaurant with salsa and bachata on Sundays and live jazz nights",
+      "description": null,
+      "photos": [
+        "https://linshdee.com/assets/venues/cafe-indochine/1.jpg"
+      ],
+      "hours": {
+        "mon": "09:00-23:00",
+        "tue": "09:00-23:00",
+        "wed": "09:00-23:00",
+        "thu": "09:00-23:00",
+        "fri": "09:00-23:00",
+        "sat": "09:00-23:00",
+        "sun": "09:00-23:00"
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9639417,102.6042498",
+        "facebook": "https://www.facebook.com/CafeIndochine.Vientiane"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-18 — hours, address and phone; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+85621216906",
+        "phone_display": "021 216 906"
+      },
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "red-door",
+      "name": "Red Door Café & Bar",
+      "short_name": "Red Door",
+      "name_lo": null,
+      "type": "bar",
+      "lat": 17.9648771,
+      "lng": 102.6057347,
+      "area": "Setthathirath Rd, Ban Mixay",
+      "short": "Live-band bar, mostly Thai and Lao hits",
+      "description": null,
+      "photos": [
+        "https://linshdee.com/assets/venues/red-door/1.jpg",
+        "https://linshdee.com/assets/venues/red-door/2.jpg"
+      ],
+      "hours": {
+        "mon": "16:00-26:00",
+        "tue": "16:00-26:00",
+        "wed": "16:00-26:00",
+        "thu": "16:00-26:00",
+        "fri": "16:00-26:00",
+        "sat": "16:00-26:00",
+        "sun": "16:00-26:00"
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9648771,102.6057347",
+        "facebook": "https://www.facebook.com/profile.php?id=61552576019424"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-18 — hours, address and phone; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562055081610",
+        "phone_display": "020 55 081 610"
+      },
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "torch-coffee",
+      "name": "Torch Coffee",
+      "short_name": "Torch Coffee",
+      "name_lo": null,
+      "type": "cafe",
+      "lat": 17.9342787,
+      "lng": 102.6244164,
+      "area": "Unit 19, House 389",
+      "short": "Specialty coffee; free public cupping Tue, Thu and Sat at 2pm",
+      "description": null,
+      "photos": [
+        "https://linshdee.com/assets/venues/torch-coffee/1.jpg"
+      ],
+      "hours": {
+        "mon": "08:00-16:00",
+        "tue": "08:00-16:00",
+        "wed": "08:00-16:00",
+        "thu": "08:00-16:00",
+        "fri": "08:00-16:00",
+        "sat": "08:00-16:00",
+        "sun": null
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9342787,102.6244164",
+        "facebook": "https://www.facebook.com/profile.php?id=61594391514585"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-18 — hours, address and phone; cupping from vientiane.events; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562095735010",
+        "phone_display": "020 95 735 010"
+      },
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "craft-matcha-haus",
+      "name": "Craft Matcha Haus",
+      "short_name": "Craft Matcha Haus",
+      "name_lo": null,
+      "type": "cafe",
+      "lat": 17.9565065,
+      "lng": 102.6315753,
+      "area": "Saphanthong Nuea, Sisattanak",
+      "short": "Matcha bar and cakes; Matcha 101 class on Saturday mornings",
+      "description": null,
+      "photos": [
+        "https://linshdee.com/assets/venues/craft-matcha-haus/1.jpg",
+        "https://linshdee.com/assets/venues/craft-matcha-haus/2.jpg"
+      ],
+      "hours": {
+        "mon": "08:00-18:00",
+        "tue": "08:00-18:00",
+        "wed": "08:00-18:00",
+        "thu": "08:00-18:00",
+        "fri": "08:00-18:00",
+        "sat": "08:00-18:00",
+        "sun": "08:00-18:00"
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9565065,102.6315753",
+        "facebook": "https://www.facebook.com/profile.php?id=61581057016865"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-18 — hours, address and phone; class from vientiane.events; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562091938898",
+        "phone_display": "020 91 938 898"
+      },
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "nentha-haus",
+      "name": "Néntha Haus Café & Bar",
+      "short_name": "Néntha Haus",
+      "name_lo": "ນິນທາ ເຮົ້າສ໌",
+      "type": "cafe",
+      "lat": 17.9705292,
+      "lng": 102.5994387,
+      "area": "Ban Sihom, Chanthabouly",
+      "short": "Café and bar",
+      "description": null,
+      "photos": [
+        "https://linshdee.com/assets/venues/nentha-haus/1.jpg"
+      ],
+      "hours": null,
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9705292,102.5994387",
+        "facebook": "https://www.facebook.com/profile.php?id=61595222486620"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-18 — address; hours not listed; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked); phone from their Facebook page",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562095159199",
+        "phone_display": "020 95 159 199"
+      },
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "maison-meeple",
+      "name": "Maison Meeple",
+      "short_name": "Maison Meeple",
+      "name_lo": null,
+      "type": "cafe",
+      "lat": 17.9676585,
+      "lng": 102.6050489,
+      "area": "Near Nam Phou",
+      "short": "Café near Nam Phou",
+      "description": null,
+      "photos": [],
+      "hours": {
+        "mon": null,
+        "tue": "11:00-22:00",
+        "wed": "11:00-22:00",
+        "thu": "11:00-22:00",
+        "fri": "11:00-22:00",
+        "sat": "11:00-22:00",
+        "sun": "11:00-22:00"
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9676585,102.6050489"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-18 — hours and address; pin placed from the Google Maps location at Kar's request, 2026-12-18",
+      "pin_status": "placed",
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "senglao-cafe",
+      "name": "Senglao Café",
+      "short_name": "Senglao Café",
+      "name_lo": null,
+      "type": "cafe",
+      "lat": 17.968038,
+      "lng": 102.6302487,
+      "area": "Ban Naxay, Nongbone Rd",
+      "short": "Café-restaurant in Ban Naxay",
+      "description": null,
+      "photos": [
+        "https://linshdee.com/assets/venues/senglao-cafe/1.jpg",
+        "https://linshdee.com/assets/venues/senglao-cafe/2.jpg"
+      ],
+      "hours": {
+        "mon": "11:00-22:00",
+        "tue": "11:00-22:00",
+        "wed": "11:00-22:00",
+        "thu": "11:00-22:00",
+        "fri": "11:00-22:00",
+        "sat": "11:00-22:00",
+        "sun": "11:00-22:00"
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.968038,102.6302487",
+        "facebook": "https://www.facebook.com/SenglaoCafe"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-18 — hours, address and phone; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+856305880588",
+        "phone_display": "030 58 80 588"
+      },
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "the-saloon",
+      "name": "The Saloon – Sports Bar and Café",
+      "short_name": "The Saloon",
+      "name_lo": null,
+      "type": "bar",
+      "lat": 17.9675282,
+      "lng": 102.6240549,
+      "area": "Phonexay Rd",
+      "short": "Sports bar and café; chess on Friday nights",
+      "description": null,
+      "photos": [
+        "https://linshdee.com/assets/venues/the-saloon/1.jpg"
+      ],
+      "hours": {
+        "mon": "15:30-24:30",
+        "tue": null,
+        "wed": "15:30-24:30",
+        "thu": "15:30-24:30",
+        "fri": "15:30-24:30",
+        "sat": "14:00-24:30",
+        "sun": "14:00-24:30"
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9675282,102.6240549",
+        "facebook": "https://www.facebook.com/profile.php?id=61586201171682"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-18 — hours, address and phone; chess from vientiane.events; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562098812243",
+        "phone_display": "020 98 812 243"
+      },
+      "updated": "2026-12-18"
     }
   ]
 }

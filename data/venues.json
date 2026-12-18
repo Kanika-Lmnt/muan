@@ -145,14 +145,22 @@
         "v1790032488/godunk2_qquqgn",
         "v1790032489/godunk1_xhzpyn"
       ],
-      "hours": null,
+      "hours": {
+        "mon": "17:00-26:00",
+        "tue": "17:00-26:00",
+        "wed": "17:00-26:00",
+        "thu": "17:00-26:00",
+        "fri": "17:00-26:00",
+        "sat": "17:00-26:00",
+        "sun": "17:00-26:00"
+      },
       "hours_note": null,
       "links": {
         "facebook": "https://www.facebook.com/GoDunkLao",
         "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9690462,102.6103675"
       },
       "verified": true,
-      "source": "Reopened after fire rebuild — confirmed by Kar, 2026-09-22; hours pending",
+      "source": "Reopened after fire rebuild — confirmed by Kar, 2026-09-22; hours pending; hours: Google Maps listing, 2026-12-18",
       "pin_status": "placed",
       "logo": "v1790032689/godunkpf_d55cdz",
       "updated": "2026-08-05"
@@ -501,7 +509,11 @@
       "area": "Chao Anouvong Park, riverfront",
       "short": "Riverside tents — clothes, souvenirs, crafts",
       "description": "The nightly riverside market at Chao Anouvong Park — red-tent stalls with clothes, souvenirs and crafts. Busiest Friday and Saturday evenings, when street performers often join. A standing anchor of the riverfront night. The food stalls are a separate market across the road — don't come to these tents expecting dinner.",
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/vte-night-market/1.jpg",
+        "https://linshdee.com/assets/venues/vte-night-market/2.jpg",
+        "https://linshdee.com/assets/venues/vte-night-market/3.jpg"
+      ],
       "hours": {
         "mon": "18:00-22:00",
         "tue": "18:00-22:00",
@@ -1125,14 +1137,22 @@
         "https://linshdee.com/assets/venues/moonlight-lounge/2.jpg",
         "https://linshdee.com/assets/venues/moonlight-lounge/3.jpg"
       ],
-      "hours": null,
+      "hours": {
+        "mon": "17:00-26:30",
+        "tue": "17:00-26:30",
+        "wed": "17:00-26:30",
+        "thu": "17:00-26:30",
+        "fri": "17:00-26:30",
+        "sat": "17:00-26:30",
+        "sun": "17:00-26:30"
+      },
       "hours_note": null,
       "links": {
         "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9645272,102.6088799",
         "facebook": "https://www.facebook.com/moonlightvientiane"
       },
       "verified": false,
-      "source": "Coordinates supplied by Kar, 2026-10-25. Nothing else about this venue has been sourced yet.",
+      "source": "Coordinates supplied by Kar, 2026-10-25. Nothing else about this venue has been sourced yet.; hours: Google Maps listing, 2026-12-18",
       "pin_status": "placed",
       "updated": "2026-10-27"
     },
@@ -1151,14 +1171,22 @@
         "https://linshdee.com/assets/venues/cocoon-bar/1.jpg",
         "https://linshdee.com/assets/venues/cocoon-bar/2.jpg"
       ],
-      "hours": null,
+      "hours": {
+        "mon": "19:00-24:00",
+        "tue": "19:00-24:00",
+        "wed": "19:00-24:00",
+        "thu": "19:00-24:00",
+        "fri": "19:00-24:00",
+        "sat": "19:00-24:00",
+        "sun": "19:00-24:00"
+      },
       "hours_note": null,
       "links": {
         "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9659403,102.6053832",
         "facebook": "https://www.facebook.com/cocoonbarvientiane"
       },
       "verified": false,
-      "source": "Coordinates supplied by Kar, 2026-10-25. Nothing else about this venue has been sourced yet.",
+      "source": "Coordinates supplied by Kar, 2026-10-25. Nothing else about this venue has been sourced yet.; hours: Google Maps listing, 2026-12-18",
       "pin_status": "placed",
       "updated": "2026-10-27"
     },
@@ -1266,7 +1294,11 @@
       "area": null,
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/360-eleven/1.jpg",
+        "https://linshdee.com/assets/venues/360-eleven/2.jpg",
+        "https://linshdee.com/assets/venues/360-eleven/3.jpg"
+      ],
       "hours": {
         "mon": "17:30-24:00",
         "tue": "17:30-24:00",
@@ -1398,7 +1430,11 @@
       "area": "Sibounheung",
       "short": "Beer garden",
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/berliner-garden/1.jpg",
+        "https://linshdee.com/assets/venues/berliner-garden/2.jpg",
+        "https://linshdee.com/assets/venues/berliner-garden/3.jpg"
+      ],
       "hours": null,
       "hours_note": "11 am–2 pm and 5–9 pm, closed Sundays",
       "links": {
@@ -1420,14 +1456,26 @@
       "area": "19 Rue Hengbounnoy",
       "short": null,
       "description": null,
-      "photos": [],
-      "hours": null,
+      "photos": [
+        "https://linshdee.com/assets/venues/balance-beer/1.jpg",
+        "https://linshdee.com/assets/venues/balance-beer/2.jpg",
+        "https://linshdee.com/assets/venues/balance-beer/3.jpg"
+      ],
+      "hours": {
+        "mon": "08:00-24:00",
+        "tue": "08:00-24:00",
+        "wed": "08:00-24:00",
+        "thu": "08:00-24:00",
+        "fri": "08:00-24:00",
+        "sat": "08:00-24:00",
+        "sun": "08:00-24:00"
+      },
       "hours_note": null,
       "links": {
         "maps": "https://www.google.com/maps/dir/?api=1&destination=17.965824,102.6054754"
       },
       "verified": false,
-      "source": "Google Maps listing, 2026-11-06",
+      "source": "Google Maps listing, 2026-11-06; hours: Google Maps listing, 2026-12-18",
       "pin_status": "placed",
       "updated": "2026-11-06"
     },
@@ -1442,7 +1490,11 @@
       "area": "Crowne Plaza, 20 Samsenthai Rd",
       "short": "Hotel garden bar with a DJ from 9 pm",
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/crowne-plaza-garden/1.jpg",
+        "https://linshdee.com/assets/venues/crowne-plaza-garden/2.jpg",
+        "https://linshdee.com/assets/venues/crowne-plaza-garden/3.jpg"
+      ],
       "hours": {
         "mon": "19:00-24:00",
         "tue": "19:00-24:00",
@@ -1645,7 +1697,11 @@
       "area": "Lan Xang Ave",
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/slow-coffee/1.jpg",
+        "https://linshdee.com/assets/venues/slow-coffee/2.jpg",
+        "https://linshdee.com/assets/venues/slow-coffee/3.jpg"
+      ],
       "hours": {
         "mon": "09:00-18:00",
         "tue": "09:00-18:00",
@@ -1708,7 +1764,10 @@
       "area": "Wat Chan alley",
       "short": "Café on the grounds of Wat Chan",
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/dam-dam/1.jpg",
+        "https://linshdee.com/assets/venues/dam-dam/2.jpg"
+      ],
       "hours": {
         "mon": null,
         "tue": null,
@@ -1739,7 +1798,11 @@
       "area": "01 Dongpalan St",
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/caffeine/1.jpg",
+        "https://linshdee.com/assets/venues/caffeine/2.jpg",
+        "https://linshdee.com/assets/venues/caffeine/3.jpg"
+      ],
       "hours": {
         "mon": "08:00-17:00",
         "tue": "08:00-17:00",
@@ -1773,14 +1836,22 @@
         "https://linshdee.com/assets/venues/noys-fruit-heaven/1.jpg",
         "https://linshdee.com/assets/venues/noys-fruit-heaven/2.jpg"
       ],
-      "hours": null,
+      "hours": {
+        "mon": "09:00-21:30",
+        "tue": "09:00-21:30",
+        "wed": "09:00-21:30",
+        "thu": "09:00-21:30",
+        "fri": "09:00-21:30",
+        "sat": "09:00-21:30",
+        "sun": "09:00-21:30"
+      },
       "hours_note": null,
       "links": {
         "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9667709,102.6058704",
         "facebook": "https://www.facebook.com/noysfruitheaven"
       },
       "verified": false,
-      "source": "Google Maps listing, 2026-11-06",
+      "source": "Google Maps listing, 2026-11-06; hours: Google Maps listing, 2026-12-18",
       "pin_status": "placed",
       "updated": "2026-11-06"
     },
@@ -1799,14 +1870,22 @@
         "https://linshdee.com/assets/venues/sabaidee-social/1.jpg",
         "https://linshdee.com/assets/venues/sabaidee-social/2.jpg"
       ],
-      "hours": null,
+      "hours": {
+        "mon": "17:00-23:00",
+        "tue": "17:00-23:00",
+        "wed": "17:00-23:00",
+        "thu": "17:00-23:00",
+        "fri": "17:00-23:00",
+        "sat": "17:00-23:00",
+        "sun": "17:00-23:00"
+      },
       "hours_note": null,
       "links": {
         "maps": "https://www.google.com/maps/dir/?api=1&destination=17.962794,102.606943",
         "facebook": "https://www.facebook.com/avanivientiane"
       },
       "verified": false,
-      "source": "vientiane.events and VientianeON event listings (Avani+ posts), 2026-12-18; location = Avani+ Lanexang hotel on Google Maps; hours not found; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked)",
+      "source": "vientiane.events and VientianeON event listings (Avani+ posts), 2026-12-18; location = Avani+ Lanexang hotel on Google Maps; hours not found; pin placed from the Google Maps location at Kar's request, 2026-12-18; photos from the venue's own Facebook page (permission not yet asked); hours: Google Maps listing, 2026-12-18",
       "pin_status": "placed",
       "contact": {
         "phone": "+8562028892959",

@@ -5097,3 +5097,17 @@ button.yr-card {
 .yr-card-s { font-size: 13px; font-weight: 600; }
 .yr-card-cta { margin-top: 6px; font-size: 14px; font-weight: 700; }
 .yr-card-art { flex: 0 0 auto; }
+
+/* ---------- the ຫຼິ້ນໃສດີ tag as a header logo (Dec 2026) ----------
+   brandTagHtml() in js/app.js and the top bar in index.html. Two static
+   SVGs, cream-with-coral for night and ink-with-coral for day; only the one
+   for the current theme shows. Letters only: the splash's underline, route
+   and pin are too fine to read at header size. */
+.brand-tag { display: inline-flex; line-height: 0; }
+.brand-tag img { height: 30px; width: auto; display: block; }
+[data-theme="light"] .brand-tag .tag-night,
+:root:not([data-theme="light"]) .brand-tag .tag-day { display: none; }
+.home-top-brand .brand-tag img { height: 36px; }
+.brand-words .brand-tag img { height: 28px; }
+.mood-intro-brand .brand-tag img { height: 26px; }
+.mood-intro-brand { opacity: .9; }

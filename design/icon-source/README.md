@@ -44,3 +44,15 @@ Design constraints baked into `icon.html`, worth keeping if it is edited:
   This is why `manifest.webmanifest` can honestly declare `"purpose": "any
   maskable"` — shrink the pin's share of the canvas and that stays true;
   grow it past ~62% and it stops being true and the purpose must change.
+
+## Dec 2026: the ຫຼິ້ນໃສດີ tag
+
+`icon.html` now shows the new mark (coral pin, the tag's ຫ inside, on
+#141215); add `class="clear"` to `<body>` for the transparent Android
+adaptive-icon foreground. `og.html` shows the full tag. The Capacitor
+sources in `app/assets/` were rendered from the same pages:
+`icon-only.png` (1024, icon.html), `icon-foreground.png` (1024,
+icon.html with body.clear, transparent), `icon-background.png` (flat
+#141215), `splash.png` / `splash-dark.png` (2732², the still tag from
+`design/brand/` at 44% width on #FFFCF5 / #141215). Then
+`cd app && npm run icons`. See `design/brand/README.md`.

@@ -27,7 +27,8 @@
 //         applies to owner writes)
 //     V3  a venue with status "opening-soon" has no hours (it is not open
 //         yet, so any hours are a guess)
-//     V4  every photo is a Cloudinary "v<digits>/<publicId>" reference
+//     V4  every photo is a Cloudinary "v<digits>/<publicId>" reference or
+//         a file of ours under https://linshdee.com/assets/venues|events/
 //         (cloudinaryUrl() in js/app.js) — never a full URL, which is how a
 //         hotlinked or guessed image would arrive ("no photo > wrong photo")
 //     V5  pin_status "placed" means real, Kar-confirmed lat/lng — never null
@@ -64,6 +65,18 @@ const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8
 // fragment would. Dots ARE allowed — real IDs have them ("mahasan.bar_x77hwf"),
 // and a first draft of this rule that forbade them flagged five good photos.
 const PHOTO_RE = /^v\d+\/[^\s?#]+$/;
+// The other accepted shape (Dec 2026): a photo hosted with the site itself,
+// under assets/venues/ or assets/events/ on linshdee.com. cloudinaryUrl()
+// passes a full URL straight through. Only our own domain and only those two
+// folders, and the file has to exist in the repo, so a hotlink to someone
+// else's site or a typo'd path still fails.
+const SELF_HOSTED_RE = /^https:\/\/linshdee\.com\/(assets\/(?:venues|events)\/[^\s?#]+\.(?:jpe?g|png|webp))$/;
+function photoRefOk(p) {
+  if (typeof p !== 'string') return false;
+  if (PHOTO_RE.test(p)) return true;
+  const m = SELF_HOSTED_RE.exec(p);
+  return !!m && fs.existsSync(path.join(ROOT, m[1]));
+}
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 // same rule as validHourRange() in functions/api/_venue-validation.js
 function validHourRange(str) {
@@ -111,7 +124,7 @@ for (const v of venues) {
   }
 
   for (const p of v.photos || []) {
-    if (typeof p !== 'string' || !PHOTO_RE.test(p)) fail('V4', where, `photo "${p}" is not a "v<digits>/<publicId>" reference`);
+    if (!photoRefOk(p)) fail('V4', where, `photo "${p}" is neither a "v<digits>/<publicId>" reference nor a file under linshdee.com/assets/`);
   }
 
   const hasCoords = v.lat !== null && v.lat !== undefined && v.lng !== null && v.lng !== undefined;
@@ -141,8 +154,8 @@ for (const ev of events) {
   if (ev.venue_id !== null && ev.venue_id !== undefined && !venueIds.has(ev.venue_id)) {
     fail('E2', where, `venue_id "${ev.venue_id}" does not exist`);
   }
-  if (ev.photo !== undefined && ev.photo !== null && !(typeof ev.photo === 'string' && PHOTO_RE.test(ev.photo))) {
-    fail('E3', where, `photo "${ev.photo}" is not a "v<digits>/<publicId>" reference`);
+  if (ev.photo !== undefined && ev.photo !== null && !photoRefOk(ev.photo)) {
+    fail('E3', where, `photo "${ev.photo}" is neither a "v<digits>/<publicId>" reference nor a file under linshdee.com/assets/`);
   }
 }
 

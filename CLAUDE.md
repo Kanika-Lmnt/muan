@@ -3,8 +3,10 @@
 Muan is a map-first web app answering "where should we go tonight?" in Vientiane.
 Phase 1: map + curated venues/events, no backend. Phase 2: check-ins via Cloudflare Workers + D1.
 
-Display name is Paisaidee. Internal names (muan-db, repo, muan.pages.dev,
-file/variable names) intentionally remain "muan" — do not rename them.
+Display name is Linshdee (ຫຼິ້ນໃສດີ), on linshdee.com since 18 Dec 2026 (before
+that: Paisaidee, and Muan before that). Internal names (muan-db, repo,
+muan.pages.dev, file/variable names, Cloudinary folders paisaidee/...)
+intentionally remain as they are — do not rename them.
 
 ## Workflow rules
 - NEVER commit. All changes are reviewed manually in Cursor before commit. Do not run git add/commit/push.
@@ -99,7 +101,9 @@ file/variable names) intentionally remain "muan" — do not rename them.
 
 ## Design tokens (do not drift)
 - Ink #131019 / #1C1726 / #241E31 / #2E2740
-- Flame #FF5A3C (primary, trending), Gold #FFC24B (rewards/badges only),
+- Coral (primary, trending; the --flame token): #FF8361 at night, #F27A57 by
+  day, with #A8401F for coral text on cream. Labels on coral fills use ink,
+  not cream (cream on day coral is only 2.66:1). Gold #FFC24B (rewards/badges only),
   Violet #7C5CE0 (events), Teal #1FBF9C (open-now status only), Bone #F5F1E8, Mute #8A8494
 - Fonts: Space Grotesk (display/UI) + Noto Sans Lao (Lao text). Lao-first, English supports.
 

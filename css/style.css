@@ -2222,11 +2222,11 @@ body {
 @media (min-width: 768px) {
   #sheet {
     left: 0; right: auto; top: 0; bottom: 0;
-    width: 420px; max-height: none;
+    width: var(--sheet-w); max-height: none;
     border-radius: 0; border-right: 1px solid var(--ink4); border-top: none;
   }
   #sheet.expanded { max-height: none; }
-  #topbar { left: 436px; }
+  #topbar { left: calc(var(--sheet-w) + 16px); }
 }
 
 #avatarSlot svg { display:block; width:20px; height:20px; }
@@ -3257,7 +3257,7 @@ body {
 }
 
 #sheetToggle {
-  position: fixed; z-index: 30; left: 420px; top: 50%;
+  position: fixed; z-index: 30; left: var(--sheet-w, 420px); top: 50%;
   transform: translateY(-50%);
   width: 26px; height: 54px; border: none;
   border-radius: 0 12px 12px 0;
@@ -5111,3 +5111,38 @@ button.yr-card {
 .brand-words .brand-tag img { height: 28px; }
 .mood-intro-brand .brand-tag img { height: 26px; }
 .mood-intro-brand { opacity: .9; }
+
+/* ---------- desktop: a wider list that uses the screen (Dec 2026) ----------
+   The desktop panel used to be a fixed 420px: a phone-width column with the
+   map filling everything else, so a laptop showed the phone layout plus a
+   lot of map. --sheet-w is the panel's width everywhere that needs it
+   (#sheet, #topbar's left edge, #sheetToggle, and sheetCover() in js/app.js,
+   which reads the real width for every map camera move). Up to 1100px wide
+   the panel stays 420px, because a wider one would squeeze the map into a
+   strip; above that it grows to 44% of the window, capped at 820px.
+
+   In the wider panel, #homeBody becomes a grid: venue and event cards
+   (.card, including .card-big and .row-card) sit side by side, two or
+   three to a row, and everything else (section headers, the category row,
+   the featured banner, rails, filters, notes) spans the full width so it
+   reads exactly as before. Cards keep their own margin-top, which lines
+   the rows up because every card in a row has the same one. */
+:root { --sheet-w: 420px; }
+@media (min-width: 1100px) {
+  :root { --sheet-w: clamp(420px, 44vw, 820px); }
+  #homeBody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    column-gap: 14px;
+    align-items: start;
+  }
+  #homeBody > * { grid-column: 1 / -1; }
+  #homeBody > .card { grid-column: auto; min-width: 0; }
+  /* the small-card strips (Busy spots, Open late, ...) already wrap on
+     desktop; as a grid their cards share each row evenly instead of
+     stopping at 190px and leaving a ragged gap on the right. display,
+     flex-wrap and the cards' max-width are all restated, see CLAUDE.md
+     on per-property cascades. */
+  .hcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); flex-wrap: nowrap; }
+  .hcard { max-width: none; min-width: 0; }
+}

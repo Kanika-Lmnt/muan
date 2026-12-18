@@ -79,8 +79,8 @@ function wirePfpUpload() {
   file.addEventListener('change', async () => {
     const f = file.files[0];
     if (!f) return;
-    if (!f.type.startsWith('image/')) { err.textContent = 'images only'; return; }
-    if (f.size > MAX_AVATAR_BYTES) { err.textContent = 'must be 4MB or smaller'; return; }
+    if (!f.type.startsWith('image/')) { err.textContent = tr('images only'); return; }
+    if (f.size > MAX_AVATAR_BYTES) { err.textContent = tr('must be 4MB or smaller'); return; }
     btn.disabled = true;
     if (link) link.disabled = true;
     err.textContent = 'Uploading…';
@@ -89,7 +89,7 @@ function wirePfpUpload() {
       applyAvatarUrl(url);
       openFlameSheet();  // re-renders the You screen with the new photo
     } catch (e) {
-      err.textContent = e.message || 'upload failed';
+      err.textContent = tr(e.message || 'upload failed');
       btn.disabled = false;
       if (link) link.disabled = false;
     }
@@ -115,7 +115,7 @@ async function removeAvatarPhoto() {
     applyAvatarUrl(null);
     openFlameSheet();
   } catch (e) {
-    if (err) err.textContent = e.message || 'could not remove photo';
+    if (err) err.textContent = tr(e.message || 'could not remove photo');
   }
 }
 
@@ -124,19 +124,18 @@ function openAvatarSheet() {
   setSheetView({ type: 'avatar', venueId: null });
   const cur = localStorage.getItem('muan-avatar');
   setSheet(`<div id="avatarSheet" data-venue-detail hidden></div>
-    <div class="s-title" style="text-align:center;">Choose your avatar</div>
-    <div class="s-sub lao" style="text-align:center;">ເລືອກໂຕແທນຂອງເຈົ້າ</div>
+    <div class="s-title" style="text-align:center;">${tr('Choose your avatar')}</div>
     <div class="av-grid">` +
     AVATARS.map((_, i) =>
       // the button's whole content is an <svg>, so without this a screen
       // reader announced six identical "button"s and no way to tell which
       // one was picked — the only unlabelled interactive element left in
       // the app once the rest were audited
-      `<button class="av-opt ${String(i)===cur?'sel':''}" data-av="${i}" aria-label="Avatar ${i + 1} of ${AVATARS.length}"${String(i)===cur?' aria-current="true"':''}>${avatarSVG(i, 44)}</button>`
+      `<button class="av-opt ${String(i)===cur?'sel':''}" data-av="${i}" aria-label="${tr('Avatar {a} of {b}', { a: i + 1, b: AVATARS.length })}"${String(i)===cur?' aria-current="true"':''}>${avatarSVG(i, 44)}</button>`
     ).join('') +
     `</div>
-    <div style="text-align:center;font-size:11.5px;color:var(--mute);margin-top:14px;">your avatar joins check-ins, streaks & comments soon 🔥</div>
-    <div class="btn-row"><button class="btn btn-back" data-back-flame style="flex:1;">Done</button></div>`);
+    <div style="text-align:center;font-size:11.5px;color:var(--mute);margin-top:14px;">${tr('your avatar joins check-ins, streaks & comments soon')} 🔥</div>
+    <div class="btn-row"><button class="btn btn-back" data-back-flame style="flex:1;">${tr('Done')}</button></div>`);
   const sheet = document.getElementById('sheet');
   if (sheet) sheet.scrollTop = 0;
   document.querySelectorAll('.av-opt').forEach(b => b.addEventListener('click', () => {

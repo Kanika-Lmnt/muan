@@ -52,6 +52,9 @@ const VENUE_TYPE_META = {
   // owner form's Venue button is English-only, so nothing renders it today.
   venue:      { label: 'Venues',      label_lo: 'ສະຖານທີ່',    one: 'Venue',      chip: false },
 };
+// In Lao, label and one ARE the Lao (label_en keeps the English), so every
+// place that prints a type label shows Lao without knowing about languages.
+if (LANG === 'lo') for (const m of Object.values(VENUE_TYPE_META)) { m.label_en = m.label; m.label = m.label_lo; m.one = m.label_lo; }
 /* the types the owner forms offer, in button order. js/owner.js builds both
    of its type toggles (submit and edit) from this. `venue` stays in: both
    forms already offered it before restaurants, and dropping it would be a
@@ -222,7 +225,8 @@ const isMobile = () => window.innerWidth < 768;
 /* "1 place" / "2 places" — the You screen's counts all go through this.
    "1 places · 1 check-ins" shipped because every count there was
    interpolated raw next to a hard-coded plural noun. */
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+// Lao has no plural: "3 ບ່ອນ", from the singular's entry in js/lo.js
+const plural = (n, one, many) => LANG === 'lo' ? `${n} ${tr(one)}` : `${n} ${n === 1 ? one : many}`;
 
 // wraps every state.sheetView assignment so the mobile "pushed-over detail
 // view" chrome (hides the bottom nav, lets #sheet cover the full screen —
@@ -1271,7 +1275,7 @@ function applyTheme() {
   const theme = resolvedTheme();
   document.documentElement.dataset.theme = theme;
   document.getElementById('themeLabel').textContent =
-    themePref() === 'auto' ? 'auto' : theme;
+    themePref() === 'auto' ? tr('auto') : tr(theme);
   updateThemeIcon(theme);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#FFFCF5' : '#141215');
   if (state.map && state.theme !== theme) state.map.setStyle(mapStyle(theme));
@@ -1291,7 +1295,7 @@ function initTheme() {
   const theme = (preset === 'light' || preset === 'dark') ? preset : resolvedTheme();
   document.documentElement.dataset.theme = theme;
   document.getElementById('themeLabel').textContent =
-    themePref() === 'auto' ? 'auto' : theme;
+    themePref() === 'auto' ? tr('auto') : tr(theme);
   updateThemeIcon(theme);
   // the pre-paint script runs before the theme-color <meta> exists, so the
   // browser bar colour is set here
@@ -1354,17 +1358,17 @@ const total = c => Object.values(c).reduce((a,b) => a+b, 0);
    hints only, the server is the source of truth for whether a badge is earned */
 const BADGES = [
   { id:'first-fire', name:'First Fire', icon:'🔥',
-    progress: c => ({ have: Math.min(1, total(c)), need: 1, hint: 'check in anywhere' }) },
+    progress: c => ({ have: Math.min(1, total(c)), need: 1, hint: tr('check in anywhere') }) },
   { id:'explorer', name:'Explorer', icon:'🧭',
-    progress: c => ({ have: Object.keys(c).length, need: 10, hint: 'different places' }) },
+    progress: c => ({ have: Object.keys(c).length, need: 10, hint: tr('different places') }) },
   { id:'regular', name:'Regular', icon:'🪑',
     progress: c => { const best = Math.max(0, ...Object.values(c));
-      return { have: best, need: 5, hint: 'visits to one place' }; } },
+      return { have: best, need: 5, hint: tr('visits to one place') }; } },
   { id:'riverside', name:'Riverside', icon:'🌊',
     progress: c => ({ have: RIVERSIDE.filter(id => c[id]).length, need: 3,
-      hint: 'riverside places' }) },
+      hint: tr('riverside places') }) },
   { id:'night-owl', name:'Night Owl', icon:'🌙',
-    progress: () => ({ have: 0, need: 1, hint: 'check in after midnight' }) },
+    progress: () => ({ have: 0, need: 1, hint: tr('check in after midnight') }) },
   // migrations/019 — the second argument is /api/me, for the ones that count
   // nights or months rather than places
   { id:'cafe-hunter', name:'Café Hunter',
@@ -1521,9 +1525,9 @@ function withChunk(name, fn, where) {
   return loadChunk(name).then(fn).catch(err => {
     console.warn('[muan]', err.message);
     if (!where) return;
-    const msg = "Couldn't load that — check your connection and try again.";
+    const msg = tr("Couldn't load that — check your connection and try again.");
     if (where.tagName === 'BUTTON' || where.tagName === 'A') {
-      flashLabel(where, "Couldn't load — tap to retry");
+      flashLabel(where, tr("Couldn't load — tap to retry"));
     } else {
       where.textContent = msg;
     }
@@ -1615,7 +1619,7 @@ async function initGoogleSignIn(containerId) {
     // stage 3 in app/README.md. Until then, say so rather than show a
     // button that can only fail.
     const el = document.getElementById(containerId);
-    if (el) el.innerHTML = '<div class="gsi-app-note">Signing in inside the app is coming soon. Saving places and the wheel work without it.</div>';
+    if (el) el.innerHTML = `<div class="gsi-app-note">${tr('Signing in inside the app is coming soon. Saving places and the wheel work without it.')}</div>`;
     return;
   }
   if (!(await loadGoogleSignIn())) {
@@ -1649,10 +1653,10 @@ async function initGoogleSignIn(containerId) {
         // the phone app gets its session back as a token (see apiFetch)
         if (data?.ok && IS_APP && data.token) setAppToken(data.token);
         if (data?.ok) openFlameSheet();
-        else say("Couldn't sign you in. Please try again.");
+        else say(tr("Couldn't sign you in. Please try again."));
       } catch (e) {
         console.warn('[muan] sign-in exchange failed', e);
-        say("Couldn't reach the server. Check your connection and try again.");
+        say(tr("Couldn't reach the server. Check your connection and try again."));
       }
     },
   });
@@ -1681,45 +1685,45 @@ function openDeleteAccount(me) {
   setSheetView({ type: 'delete-account', venueId: null });
   setSheet(`
     <div class="pg-head">
-      <button type="button" class="vd-round pg-back" data-back aria-label="Back">${icoBack(17)}</button>
-      <div><div class="pg-title">Delete your account?</div><div class="pg-title-en">${me.handle ? '@' + esc(me.handle) : ''}</div></div>
+      <button type="button" class="vd-round pg-back" data-back aria-label="${tr('Back')}">${icoBack(17)}</button>
+      <div><div class="pg-title">${tr('Delete your account?')}</div><div class="pg-title-en">${me.handle ? '@' + esc(me.handle) : ''}</div></div>
     </div>
     <div class="fl-card del-card">
-      <p class="del-lead">This deletes your account and everything in it, for good. It can't be undone.</p>
-      <div class="del-h">What gets deleted</div>
+      <p class="del-lead">${tr("This deletes your account and everything in it, for good. It can't be undone.")}</p>
+      <div class="del-h">${tr('What gets deleted')}</div>
       <ul class="del-list">
-        <li>Your ${plural(me.total_checkins || 0, 'check-in', 'check-ins')} and ${(me.embers_total || 0).toLocaleString('en')} embers</li>
-        <li>Your level, badges, challenges and streak</li>
-        <li>Your "How was it?" ratings and rankings</li>
-        <li>Your username and profile photo</li>
+        <li>${tr('Your {checkins} and {embers} embers', { checkins: plural(me.total_checkins || 0, 'check-in', 'check-ins'), embers: (me.embers_total || 0).toLocaleString('en') })}</li>
+        <li>${tr('Your level, badges, challenges and streak')}</li>
+        <li>${tr('Your "How was it?" ratings and rankings')}</li>
+        <li>${tr('Your username and profile photo')}</li>
       </ul>
-      <div class="del-h">What stays</div>
+      <div class="del-h">${tr('What stays')}</div>
       <ul class="del-list">
-        <li>Places you saved stay on this phone. They were never in your account.</li>
-        <li>Venues you listed stay on Linshdee. You just stop being their manager.</li>
+        <li>${tr('Places you saved stay on this phone. They were never in your account.')}</li>
+        <li>${tr('Venues you listed stay on Linshdee. You just stop being their manager.')}</li>
       </ul>
       <p class="del-err" id="delErr" role="alert"></p>
-      <button type="button" class="btn del-btn" data-confirm-delete>Delete my account</button>
-      <button type="button" class="btn btn-back" data-back style="width:100%;margin-top:8px;">Keep my account</button>
+      <button type="button" class="btn del-btn" data-confirm-delete>${tr('Delete my account')}</button>
+      <button type="button" class="btn btn-back" data-back style="width:100%;margin-top:8px;">${tr('Keep my account')}</button>
     </div>`);
   const sh = document.getElementById('sheet');
   if (sh) sh.scrollTop = 0;
   document.querySelectorAll('#sheetInner [data-back]').forEach(b => b.addEventListener('click', openFlameSheet));
   const btn = document.querySelector('#sheetInner [data-confirm-delete]');
   btn?.addEventListener('click', async () => {
-    btn.disabled = true; btn.textContent = 'Deleting…';
+    btn.disabled = true; btn.textContent = tr('Deleting…');
     const err = document.getElementById('delErr');
     try {
       const r = await apiFetch('/api/me/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: true }) });
       const out = await r.json().catch(() => ({}));
-      if (!r.ok || !out.ok) throw new Error(out.error || "Couldn't delete your account just now. Nothing was deleted. Please try again.");
+      if (!r.ok || !out.ok) throw new Error(out.error || tr("Couldn't delete your account just now. Nothing was deleted. Please try again."));
       setAppToken(null);
       state.me = null; state.myCounts = {}; state.myReactions = {};
       await openFlameSheet();
-      showToast('Your account has been deleted.');
+      showToast(tr('Your account has been deleted.'));
     } catch (e) {
       if (err) err.textContent = e.message;
-      btn.disabled = false; btn.textContent = 'Delete my account';
+      btn.disabled = false; btn.textContent = tr('Delete my account');
     }
   });
 }
@@ -1850,8 +1854,8 @@ async function openFlameSheet() {
        there is no reason to throw it away. */
     setSheet(`
       <div class="s-sub" style="text-align:center;padding:30px 14px;">
-        Couldn't load your flame.<br>This is usually the connection.
-        <button type="button" id="meRetry" class="btn btn-go" style="margin:16px auto 0;max-width:200px;">Try again</button>
+        ${tr("Couldn't load your flame.")}<br>${tr('This is usually the connection.')}
+        <button type="button" id="meRetry" class="btn btn-go" style="margin:16px auto 0;max-width:200px;">${tr('Try again')}</button>
       </div>`);
     document.getElementById('meRetry')?.addEventListener('click', openFlameSheet);
     return;
@@ -1869,13 +1873,13 @@ async function openFlameSheet() {
         <div class="fl-flame" style="opacity:.4;">
           ${flameHtml}
         </div>
-        <div class="fl-stage">Your flame starts here</div>
-        <div class="fl-sub">Sign in to check in, keep streaks and earn embers</div>
+        <div class="fl-stage">${tr('Your flame starts here')}</div>
+        <div class="fl-sub">${tr('Sign in to check in, keep streaks and earn embers')}</div>
         <div id="gsi-btn" style="display:flex;justify-content:center;margin:18px 0;"></div>
         <div id="gsi-err" class="hint" style="text-align:center;margin:-6px 0 10px;" hidden></div>
-        <p class="fl-legal">By signing in you agree to the ${legalLinks()}.</p>
+        <p class="fl-legal">${tr('By signing in you agree to the {links}.', { links: legalLinks() })}</p>
         ${savedCardHtml()}
-        <div class="btn-row"><button class="btn btn-back" data-home style="flex:1;">Done</button></div>
+        <div class="btn-row"><button class="btn btn-back" data-home style="flex:1;">${tr('Done')}</button></div>
       </div>
     `);
     bindSavedCard(document.getElementById('sheetInner'));
@@ -1946,13 +1950,13 @@ function renderFlameIntro(flameHtml, onDone) {
       <div class="fl-flame intro-flame" data-heat="${reduced ? 'burning' : 'cold'}">
         ${flameHtml}
       </div>
-      <div class="fl-intro-title">Your flame</div>
+      <div class="fl-intro-title">${tr('Your flame')}</div>
       <div class="fl-intro-lines">
-        <div class="fl-intro-line">Check in where you go out — bars, cafés, anywhere on the map.</div>
-        <div class="fl-intro-line">Every check-in feeds it. Embers add up, and your flame grows.</div>
-        <div class="fl-intro-line">Go out at least once a month and it stays lit.</div>
+        <div class="fl-intro-line">${tr('Check in where you go out — bars, cafés, anywhere on the map.')}</div>
+        <div class="fl-intro-line">${tr('Every check-in feeds it. Embers add up, and your flame grows.')}</div>
+        <div class="fl-intro-line">${tr('Go out at least once a month and it stays lit.')}</div>
       </div>
-      <div class="btn-row"><button class="btn cel-done" data-intro-done>Got it</button></div>
+      <div class="btn-row"><button class="btn cel-done" data-intro-done>${tr('Got it')}</button></div>
     </div>
   `);
   const sheet = document.getElementById('sheet');
@@ -2000,14 +2004,14 @@ function flameInviteHtml(flameHtml, totalCheckins) {
       ${first
         ? mascotHtml('idle', 'fl-phai-invite')
         : `<div class="fl-flame fl-flame-invite" data-heat="cold">${flameHtml}</div>`}
-      <div class="fl-invite-title">${first ? 'Light your first flame' : 'Keep it going'}</div>
+      <div class="fl-invite-title">${first ? tr('Light your first flame') : tr('Keep it going')}</div>
       <div class="fl-invite-lines">
-        <div class="fl-invite-line">Check in when you get somewhere — a bar, a caf&eacute;, anywhere on the map.</div>
+        <div class="fl-invite-line">${tr('Check in when you get somewhere — a bar, a café, anywhere on the map.')}</div>
         <div class="fl-invite-line">${first
-          ? 'Your first check-in lights the flame and starts collecting embers.'
-          : `${plural(left, 'more check-in', 'more check-ins')} and it burns on its own.`}</div>
+          ? tr('Your first check-in lights the flame and starts collecting embers.')
+          : tr('{n} and it burns on its own.', { n: plural(left, 'more check-in', 'more check-ins') })}</div>
       </div>
-      <button class="btn fl-invite-btn" data-go-map>Open the map</button>
+      <button class="btn fl-invite-btn" data-go-map>${tr('Open the map')}</button>
     </div>`;
 }
 
@@ -2050,20 +2054,20 @@ function levelCardHtml(me, flameHtml, monthName) {
       <div class="lv-top">
         <div class="fl-flame lv-flame" data-heat="${me.heat_level}">${flameHtml}</div>
         <div class="lv-main">
-          <div class="lv-label">Level <b>${L.level}</b></div>
-          <div class="lv-stage">${esc(STAGE_LABELS[me.phai_stage] || '')} · <span class="lao">${esc(STAGE_LO[me.phai_stage] || '')}</span></div>
+          <div class="lv-label">${tr('Level')} <b>${L.level}</b></div>
+          <div class="lv-stage">${esc(STAGE_LABELS[me.phai_stage] || '')}</div>
         </div>
-        <div class="lv-embers"><b>${e.toLocaleString('en')}</b><span>embers</span></div>
+        <div class="lv-embers"><b>${e.toLocaleString('en')}</b><span>${tr('embers')}</span></div>
       </div>
       ${L.next != null
-        ? `${goalBarHtml(L.into / L.need)}<div class="lv-next"><b>${L.next - e}</b> embers to Level ${L.level + 1}</div>`
-        : `<div class="lv-next">The top level. Every night out still counts.</div>`}
-      ${nextStage ? `<div class="lv-reward">Next: Phai grows into <b>${esc(STAGE_LABELS[nextStage.st])}</b> at Level ${levelOfEmbers(nextStage.at)}</div>` : ''}
+        ? `${goalBarHtml(L.into / L.need)}<div class="lv-next">${tr('{n} embers to Level {level}', { n: `<b>${L.next - e}</b>`, level: L.level + 1 })}</div>`
+        : `<div class="lv-next">${tr('The top level. Every night out still counts.')}</div>`}
+      ${nextStage ? `<div class="lv-reward">${tr('Next: Phai grows into {stage} at Level {level}', { stage: `<b>${esc(STAGE_LABELS[nextStage.st])}</b>`, level: levelOfEmbers(nextStage.at) })}</div>` : ''}
       <div class="lv-facts">
-        <span>${plural(nights, 'night', 'nights')} out in ${esc(monthName)}</span>
-        ${streak > 0 ? `<span>${streak}-month streak</span>` : ''}
+        <span>${tr('{n} out in {month}', { n: plural(nights, 'night', 'nights'), month: esc(monthName) })}</span>
+        ${streak > 0 ? `<span>${tr('{n}-month streak', { n: streak })}</span>` : ''}
       </div>
-      <button type="button" class="fl-progress-link" data-open-progress>See all your progress ›</button>
+      <button type="button" class="fl-progress-link" data-open-progress>${tr('See all your progress ›')}</button>
     </div>`;
 }
 
@@ -2082,16 +2086,16 @@ function levelLadderHtml(me) {
       const st = n < L.level ? 'done' : n === L.level ? 'now' : 'next';
       rows.push(`<div class="lv-row ${st}">
         <span class="lv-n">${n}</span>
-        <span class="lv-row-body"><span class="lv-row-at">${floor.toLocaleString('en')} embers</span>
-          ${stageAt[n] ? `<span class="lv-row-reward">Phai becomes ${esc(STAGE_LABELS[stageAt[n]])}</span>` : ''}
+        <span class="lv-row-body"><span class="lv-row-at">${floor.toLocaleString('en')} ${tr('embers')}</span>
+          ${stageAt[n] ? `<span class="lv-row-reward">${tr('Phai becomes {stage}', { stage: esc(STAGE_LABELS[stageAt[n]]) })}</span>` : ''}
           ${st === 'now' && L.next != null ? goalBarHtml(L.into / L.need) : ''}</span>
-        ${st === 'done' ? '<span class="pg-tick" aria-label="reached">✓</span>' : st === 'now' ? '<span class="lv-here">you</span>' : ''}
+        ${st === 'done' ? `<span class="pg-tick" aria-label="${tr('reached')}">✓</span>` : st === 'now' ? `<span class="lv-here">${tr('you')}</span>` : ''}
       </div>`);
     }
     floor += cost; cost += 25;
   }
   return `<div class="lv-ladder">${rows.join('')}</div>
-    <div class="fl-goal-tip">A new place earns <b>${me.ember_new_venue || 25}</b> embers, going back earns ${me.ember_repeat || 5}, and this month's challenge adds 50.</div>`;
+    <div class="fl-goal-tip">${tr("A new place earns {a} embers, going back earns {b}, and this month's challenge adds 50.", { a: `<b>${me.ember_new_venue || 25}</b>`, b: me.ember_repeat || 5 })}</div>`;
 }
 
 // the top of You: who you are, small. Same ids as the old identity card
@@ -2101,17 +2105,17 @@ function profileHeaderHtml(me, avatarIndex, items) {
   const chibi = avatarIndex !== null ? avatarSVG(+avatarIndex, 64, earnedIds) : '😊';
   return `
     <div class="pf-head">
-      <button type="button" class="fl-avatar pf-avatar" id="pfpBtn" aria-label="${me.avatar_url ? 'Change your photo' : 'Add a photo'}">
+      <button type="button" class="fl-avatar pf-avatar" id="pfpBtn" aria-label="${me.avatar_url ? tr('Change your photo') : tr('Add a photo')}">
         ${me.avatar_url ? `<img class="fl-avatar-photo" src="${esc(cloudinaryAvatarUrl(me.avatar_url, 128))}" alt="">` : chibi}
       </button>
       <div class="pf-who">
-        <div class="pf-name">${me.handle ? `@${esc(me.handle)}` : 'You'}</div>
+        <div class="pf-name">${me.handle ? `@${esc(me.handle)}` : tr('You')}</div>
         <div class="pf-sum">${plural(me.venues_explored || 0, 'place', 'places')} · ${plural(me.total_checkins || 0, 'check-in', 'check-ins')}</div>
         <div class="pf-actions">
-          <button class="fl-avatar-link" id="pfpLink">${me.avatar_url ? 'Change photo' : 'Add a photo'}</button>
+          <button class="fl-avatar-link" id="pfpLink">${me.avatar_url ? tr('Change photo') : tr('Add a photo')}</button>
           ${me.avatar_url
-            ? `<button class="fl-avatar-link" data-remove-pfp>Remove</button>`
-            : `<button class="fl-avatar-link" data-open-avatar>Change avatar</button>`}
+            ? `<button class="fl-avatar-link" data-remove-pfp>${tr('Remove')}</button>`
+            : `<button class="fl-avatar-link" data-open-avatar>${tr('Change avatar')}</button>`}
         </div>
       </div>
       <input type="file" id="pfpFile" accept="image/*" hidden>
@@ -2127,14 +2131,14 @@ function flameCardHtml(me, flameHtml, stageLabels, stageLo, heatLines, monthName
         ${flameHtml}
         <div class="fl-streak">${me.streak_now ?? me.streak_months}</div>
       </div>
-      <div class="fl-stage">${stageLabels[me.phai_stage]} · <span class="lao">${stageLo[me.phai_stage]}</span></div>
+      <div class="fl-stage">${stageLabels[me.phai_stage]}</div>
       <div class="fl-sub">${esc(heatLines[me.heat_level] || '')}</div>
-      ${me.embers_total > 0 ? `<div class="fl-embers"><b>${me.embers_total}</b> embers</div>` : ''}
+      ${me.embers_total > 0 ? `<div class="fl-embers"><b>${me.embers_total}</b> ${tr('embers')}</div>` : ''}
       <div class="fl-rhythm">${nights
-        ? `<b>${nights}</b> ${nights === 1 ? 'night' : 'nights'} out in ${monthName}`
-        : `no nights out yet in ${monthName}`}</div>
+        ? tr('{n} out in {month}', { n: `<b>${nights}</b> ${LANG === 'lo' ? tr('night') : nights === 1 ? 'night' : 'nights'}`, month: monthName })
+        : tr('no nights out yet in {month}', { month: monthName })}</div>
       ${streakLineHtml(me)}
-      <button type="button" class="fl-progress-link" data-open-progress>See all your progress ›</button>
+      <button type="button" class="fl-progress-link" data-open-progress>${tr('See all your progress ›')}</button>
     </div>`;
 }
 
@@ -2156,7 +2160,7 @@ function identityCardHtml(me, avatarIndex, items) {
   return `
     <div class="fl-card fl-card-id">
       <button type="button" class="fl-avatar" id="pfpBtn"
-        aria-label="${me.avatar_url ? 'Change your photo' : 'Add a photo'}">
+        aria-label="${me.avatar_url ? tr('Change your photo') : tr('Add a photo')}">
         ${me.avatar_url
           ? `<img class="fl-avatar-photo" src="${esc(cloudinaryAvatarUrl(me.avatar_url, 192))}" alt="">`
           : chibi}
@@ -2168,10 +2172,10 @@ function identityCardHtml(me, avatarIndex, items) {
       <input type="file" id="pfpFile" accept="image/*" hidden>
       <div class="fl-pfp-err" id="pfpErr"></div>
       <div class="fl-avatar-actions">
-        <button class="fl-avatar-link" id="pfpLink">${me.avatar_url ? 'Change photo' : 'Add a photo'}</button>
+        <button class="fl-avatar-link" id="pfpLink">${me.avatar_url ? tr('Change photo') : tr('Add a photo')}</button>
         ${me.avatar_url
-          ? `<button class="fl-avatar-link" data-remove-pfp>Remove photo</button>`
-          : `<button class="fl-avatar-link" data-open-avatar>Change avatar</button>`}
+          ? `<button class="fl-avatar-link" data-remove-pfp>${tr('Remove photo')}</button>`
+          : `<button class="fl-avatar-link" data-open-avatar>${tr('Change avatar')}</button>`}
       </div>
 
       ${(() => {
@@ -2183,24 +2187,24 @@ function identityCardHtml(me, avatarIndex, items) {
         const list = [...all.filter(b => earned.has(b.id)), ...all.filter(b => !earned.has(b.id))];
         if (!list.length) return '';
         return `
-      <div class="fl-collect-h">Badges · ${earned.size} of ${all.length}</div>
+      <div class="fl-collect-h">${tr('Badges · {a} of {b}', { a: earned.size, b: all.length })}</div>
       <div class="fl-badges">
-        ${list.map(b => `<div class="fl-badge${earned.has(b.id) ? '' : ' locked'}" title="${esc(b.description || '')}">
+        ${list.map(b => `<div class="fl-badge${earned.has(b.id) ? '' : ' locked'}" title="${esc(tr(b.description || ''))}">
            <span class="fl-badge-ico">${badgeIcon(b, 20)}</span>
-           <span class="fl-badge-name">${esc(b.name)}</span>
-           ${earned.has(b.id) ? '' : `<span class="fl-badge-rule">${esc(b.description || '')}</span>`}
+           <span class="fl-badge-name">${esc(badgeNameL(b))}</span>
+           ${earned.has(b.id) ? '' : `<span class="fl-badge-rule">${esc(tr(b.description || ''))}</span>`}
          </div>`).join('')}
       </div>`;
       })()}
 
-      <div class="fl-collect-h">Avatar items</div>
+      <div class="fl-collect-h">${tr('Avatar items')}</div>
       <div class="fl-items-row">
         ${items.map(it => `<div class="fl-item ${it.earned ? '' : 'locked'}">
             <span class="fl-item-ico">${itemIconSVG(it.id, 18)}</span>
-            <span class="fl-item-name">${esc(it.name)}</span>
+            <span class="fl-item-name">${esc(pickLang(it.name, it.name_lo))}</span>
             <span class="fl-item-req">${it.earned
               ? 'earned'
-              : `visit ${it.need} ${esc(it.where)}${it.have ? ` · ${it.have}/${it.need}` : ''}`}</span>
+              : `${tr('visit {n} {where}', { n: it.need, where: esc(tr(it.where)) })}${it.have ? ` · ${it.have}/${it.need}` : ''}`}</span>
           </div>`).join('')}
       </div>
     </div>`;
@@ -2225,8 +2229,7 @@ function shortDate(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d)) return '';
-  const sameYear = d.getFullYear() === new Date().getFullYear();
-  return d.toLocaleDateString('en-GB', sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+  return fmtDateL(d, { year: d.getFullYear() !== new Date().getFullYear() });
 }
 
 function goalBarHtml(p) {
@@ -2246,12 +2249,12 @@ function nextUpHtml(me, items, stageLabels, stageLo) {
     // promise the city can't keep — say what actually gets you there
     const unfound = state.venues.filter(v => v.pin_status !== 'pending' && !(me.venue_counts || {})[v.id]).length;
     const how = places <= unfound
-      ? `about ${plural(places, 'new place', 'new places')}`
-      : 'new places and going back both count';
+      ? tr('about {n}', { n: plural(places, 'new place', 'new places') })
+      : tr('new places and going back both count');
     goals.push({
       ico: mascotHtml('idle', 'fl-goal-phai'),
-      title: `Phai becomes ${esc(stageLabels[me.next_stage])} · <span class="lao">${esc(stageLo[me.next_stage])}</span>`,
-      sub: `${left} embers to go — ${how}`,
+      title: tr('Phai becomes {stage}', { stage: esc(stageLabels[me.next_stage]) }),
+      sub: tr('{n} embers to go — {how}', { n: left, how }),
       p: (me.embers_total - floor) / Math.max(1, me.next_stage_at - floor),
     });
   }
@@ -2262,7 +2265,7 @@ function nextUpHtml(me, items, stageLabels, stageLo) {
     goals.push({
       ico: `<span class="fl-goal-ico">${itemIconSVG(nextItem.id, 20)}</span>`,
       title: esc(nextItem.name),
-      sub: `${left} more ${esc(nextItem.where)} to unlock it for your avatar`,
+      sub: tr('{n} more {where} to unlock it for your avatar', { n: left, where: esc(tr(nextItem.where)) }),
       p: nextItem.have / nextItem.need,
     });
   }
@@ -2272,23 +2275,23 @@ function nextUpHtml(me, items, stageLabels, stageLo) {
     const n = me.venues_explored || 0;
     goals.push({
       ico: `<span class="fl-goal-ico">${badgeIcon({ id: 'explorer' }, 20)}</span>`,
-      title: 'Explorer badge',
-      sub: `${10 - Math.min(10, n)} more different places`,
+      title: tr('Explorer badge'),
+      sub: tr('{n} more different places', { n: 10 - Math.min(10, n) }),
       p: n / 10,
     });
   } else if (!has.has('regular')) {
     const best = Math.max(0, ...Object.values(me.venue_counts || {}));
     goals.push({
       ico: `<span class="fl-goal-ico">${badgeIcon({ id: 'regular' }, 20)}</span>`,
-      title: 'Regular badge',
-      sub: `${plural(Math.max(0, 5 - best), 'more visit', 'more visits')} to your favourite place`,
+      title: tr('Regular badge'),
+      sub: tr('{n} to your favourite place', { n: plural(Math.max(0, 5 - best), 'more visit', 'more visits') }),
       p: best / 5,
     });
   }
   if (!goals.length) return '';
   return `
     <div class="fl-card fl-card-goals">
-      <div class="fl-card-h">Next up</div>
+      <div class="fl-card-h">${tr('Next up')}</div>
       ${goals.slice(0, 3).map(g => `
         <div class="fl-goal">
           ${g.ico}
@@ -2298,7 +2301,7 @@ function nextUpHtml(me, items, stageLabels, stageLo) {
             <div class="fl-goal-sub">${g.sub}</div>
           </div>
         </div>`).join('')}
-      <div class="fl-goal-tip">A place you've never checked in at earns <b>${me.ember_new_venue || 25} embers</b>; going back earns ${me.ember_repeat || 5}.</div>
+      <div class="fl-goal-tip">${tr("A place you've never checked in at earns {a}; going back earns {b}.", { a: `<b>${me.ember_new_venue || 25} ${tr('embers')}</b>`, b: me.ember_repeat || 5 })}</div>
     </div>`;
 }
 
@@ -2318,7 +2321,7 @@ function yourCityHtml(me) {
     // "regular" is the server's rule (5 in 180 days, _regulars.js), not
     // an all-time count, so it agrees with the venue page and the badge-less
     // regulars list
-    const tag = (me.regular_venues || []).includes(v.id) ? 'regular' : n >= 3 ? 'a favourite' : '';
+    const tag = (me.regular_venues || []).includes(v.id) ? tr('regular') : n >= 3 ? tr('a favourite') : '';
     const thumb = v.photos?.length
       ? `<img src="${esc(cloudinaryUrl(v.photos[0], 120))}" alt="" loading="lazy">`
       : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy">`;
@@ -2326,7 +2329,7 @@ function yourCityHtml(me) {
         <span class="fl-place-img">${thumb}</span>
         <span class="fl-place-body">
           <span class="fl-place-name">${esc(v.short_name || v.name)}${tag ? `<span class="fl-place-tag">${tag}</span>` : ''}</span>
-          <span class="fl-place-sub">${plural(n, 'visit', 'visits')}${last[v.id] ? ` · last ${esc(shortDate(last[v.id]))}` : ''}</span>
+          <span class="fl-place-sub">${plural(n, 'visit', 'visits')}${last[v.id] ? ` · ${tr('last {date}', { date: esc(shortDate(last[v.id])) })}` : ''}</span>
         </span>
         <span class="fl-place-chev" aria-hidden="true">›</span>
       </button>`;
@@ -2334,16 +2337,16 @@ function yourCityHtml(me) {
   // TODO(lao): 'ວຽງຈັນຂອງເຈົ້າ' for "Your Vientiane"
   return `
     <div class="fl-card fl-card-city">
-      <div class="fl-card-h">Your Vientiane · <span class="lao">ວຽງຈັນຂອງເຈົ້າ</span></div>
-      <div class="fl-city-big"><b>${visited.length}</b> of ${live.length} places found</div>
+      <div class="fl-card-h">${tr('Your Vientiane')}</div>
+      <div class="fl-city-big">${tr('{a} of {b} places found', { a: `<b>${visited.length}</b>`, b: live.length })}</div>
       ${goalBarHtml(live.length ? visited.length / live.length : 0)}
       <div class="fl-city-types">${types.map(x =>
-        `<span class="fl-city-type"><b>${x.got}</b>/${x.total} ${esc((VENUE_TYPE_META[x.t]?.label || x.t).toLowerCase())}</span>`).join('')}</div>
+        `<span class="fl-city-type"><b>${x.got}</b>/${x.total} ${esc(LANG === 'lo' ? (VENUE_TYPE_META[x.t]?.label_lo || x.t) : (VENUE_TYPE_META[x.t]?.label || x.t).toLowerCase())}</span>`).join('')}</div>
       ${regularToggleHtml(me)}
       ${rows.length
         ? `<div class="fl-places">${rows.slice(0, 6).join('')}</div>
-           ${rows.length > 6 ? `<details class="fl-more"><summary>Show all ${rows.length}</summary><div class="fl-places">${rows.slice(6).join('')}</div></details>` : ''}`
-        : `<div class="fl-city-empty">Places you check in at collect here, with how often you go back.</div>`}
+           ${rows.length > 6 ? `<details class="fl-more"><summary>${tr('Show all {n}', { n: rows.length })}</summary><div class="fl-places">${rows.slice(6).join('')}</div></details>` : ''}`
+        : `<div class="fl-city-empty">${tr('Places you check in at collect here, with how often you go back.')}</div>`}
     </div>`;
 }
 
@@ -2355,7 +2358,7 @@ function regularToggleHtml(me) {
   if (!n || me.show_regular === null || me.show_regular === undefined) return '';
   return `<label class="fl-reg-toggle">
       <input type="checkbox" data-show-regular ${me.show_regular ? 'checked' : ''}>
-      <span>Show my name on the Regulars list ${n === 1 ? 'at the place' : `at the ${n} places`} I'm a regular at</span>
+      <span>${n === 1 ? tr("Show my name on the Regulars list at the place I'm a regular at") : tr("Show my name on the Regulars list at the {n} places I'm a regular at", { n })}</span>
     </label>`;
 }
 
@@ -2365,7 +2368,7 @@ function savedCardHtml() {
   if (!list.length) return '';
   return `
     <div class="fl-card fl-card-saved" data-saved-card>
-      <div class="fl-card-h">Saved · <span class="lao">ບັນທຶກໄວ້</span></div>
+      <div class="fl-card-h">${tr('Saved')}</div>
       <div class="fl-places">${list.map(v => {
         const st = openStatus(v);
         const thumb = v.photos?.length
@@ -2377,7 +2380,7 @@ function savedCardHtml() {
             <span class="fl-place-name">${esc(v.short_name || v.name)}</span>
             <span class="fl-place-sub${st.open ? ' open' : ''}">${esc(st.label)}</span>
           </span>
-          <button type="button" class="fl-unsave" data-unsave="${esc(v.id)}" aria-label="Remove from saved">${icoHeart(18, true)}</button>
+          <button type="button" class="fl-unsave" data-unsave="${esc(v.id)}" aria-label="${tr('Remove from saved')}">${icoHeart(18, true)}</button>
         </div>`;
       }).join('')}</div>
     </div>`;
@@ -2391,7 +2394,7 @@ function bindSavedCard(root) {
     const card = btn.closest('[data-saved-card]');
     row?.remove();
     if (card && !card.querySelector('.fl-place')) card.remove();
-    showToast('Removed from saved');
+    showToast(tr('Removed from saved'));
   }));
 }
 
@@ -2404,26 +2407,26 @@ function streakLineHtml(me) {
   const n = me.streak_now ?? me.streak_months ?? 0;
   const st = me.streak_state;
   if (st === 'safe' && n > 0) {
-    return `<div class="fl-streak-line">This month counts — your ${n}-month streak is safe.</div>`;
+    return `<div class="fl-streak-line">${tr('This month counts — your {n}-month streak is safe.', { n })}</div>`;
   }
   if (st === 'at_risk' && n > 0) {
     const now = new Date();
     const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
     const daysLeft = Math.max(0, end.getDate() - now.getDate());
     const when = daysLeft === 0 ? 'today'
-      : daysLeft > 6 ? `in ${now.toLocaleString('en-GB', { month: 'long' })}`
-      : `in the next ${plural(daysLeft + 1, 'day', 'days')}`;
-    return `<div class="fl-streak-line at-risk">One check-in ${when} keeps your ${n}-month streak going.</div>`;
+      : daysLeft > 6 ? tr('in {month}', { month: monthNameL(now.getMonth()) })
+      : tr('in the next {n}', { n: plural(daysLeft + 1, 'day', 'days') });
+    return `<div class="fl-streak-line at-risk">${tr('One check-in {when} keeps your {n}-month streak going.', { when, n })}</div>`;
   }
   if (st === 'lapsed') {
-    return `<div class="fl-streak-line">Your streak is resting — one check-in starts a new one.</div>`;
+    return `<div class="fl-streak-line">${tr('Your streak is resting — one check-in starts a new one.')}</div>`;
   }
   return '';
 }
 
 function recapMonthName(ym) {
   const [y, m] = ym.split('-').map(Number);
-  return new Date(y, m - 1, 1).toLocaleString('en-GB', { month: 'long' });
+  return monthNameL(m - 1);
 }
 
 // last month, in four numbers and a place
@@ -2433,14 +2436,14 @@ function recapCardHtml(me) {
   const top = r.top_count >= 2 ? venueById(r.top_venue) : null;
   return `
     <div class="fl-card fl-card-recap">
-      <div class="fl-card-h">Your ${esc(recapMonthName(r.month))}</div>
+      <div class="fl-card-h">${tr('Your {month}', { month: esc(recapMonthName(r.month)) })}</div>
       <div class="fl-recap-stats">
-        <div><b>${r.nights}</b><span>${r.nights === 1 ? 'night out' : 'nights out'}</span></div>
-        <div><b>${r.new_places}</b><span>${r.new_places === 1 ? 'new place' : 'new places'}</span></div>
-        <div><b>${r.checkins}</b><span>${r.checkins === 1 ? 'check-in' : 'check-ins'}</span></div>
+        <div><b>${r.nights}</b><span>${r.nights === 1 ? tr('night out') : tr('nights out')}</span></div>
+        <div><b>${r.new_places}</b><span>${r.new_places === 1 ? tr('new place') : tr('new places')}</span></div>
+        <div><b>${r.checkins}</b><span>${r.checkins === 1 ? tr('check-in') : tr('check-ins')}</span></div>
       </div>
-      ${top ? `<div class="fl-recap-top">Most visited: <b>${esc(top.short_name || top.name)}</b> · ${r.top_count}×</div>` : ''}
-      <button type="button" class="fl-recap-share" data-share-recap>Share my ${esc(recapMonthName(r.month))}</button>
+      ${top ? `<div class="fl-recap-top">${tr('Most visited:')} <b>${esc(top.short_name || top.name)}</b> · ${r.top_count}×</div>` : ''}
+      <button type="button" class="fl-recap-share" data-share-recap>${tr('Share my {month}', { month: esc(recapMonthName(r.month)) })}</button>
     </div>`;
 }
 
@@ -2454,23 +2457,23 @@ async function recapImageBlob(me) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   try { await Promise.all(['700 120px "Space Grotesk"', '500 48px "Space Grotesk"', '700 80px "Noto Sans Lao"'].map(f => document.fonts.load(f))); } catch (e) {}
-  const font = (w, s, fam = 'Space Grotesk') => `${w} ${s}px "${fam}", system-ui, sans-serif`;
+  const font = (w, s, fam = LANG === 'lo' ? 'Noto Sans Lao' : 'Space Grotesk') => `${w} ${s}px "${fam}", system-ui, sans-serif`;
   g.fillStyle = '#FFFCF5'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#FFE9DF'; g.beginPath(); g.arc(W / 2, 760, 330, 0, Math.PI * 2); g.fill();
   g.textAlign = 'center';
   g.fillStyle = '#C94E2E'; g.font = font(700, 40); g.fillText('L I N S H D E E', W / 2, 190);
   g.fillStyle = '#2A2419'; g.font = font(700, 70, 'Noto Sans Lao'); g.fillText(BRAND_LO, W / 2, 290);
-  g.font = font(700, 120); g.fillText(`My ${recapMonthName(r.month)}`, W / 2, 450);
+  g.font = font(700, 120); g.fillText(tr('My {month}', { month: recapMonthName(r.month) }), W / 2, 450);
   const phai = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'assets/mascot/phai-delighted.svg'; });
   if (phai) g.drawImage(phai, W / 2 - 200, 520, 400, 480);
-  const stats = [[r.nights, r.nights === 1 ? 'night out' : 'nights out'], [r.new_places, r.new_places === 1 ? 'new place' : 'new places'], [r.checkins, r.checkins === 1 ? 'check-in' : 'check-ins']];
+  const stats = [[r.nights, r.nights === 1 ? tr('night out') : tr('nights out')], [r.new_places, r.new_places === 1 ? tr('new place') : tr('new places')], [r.checkins, r.checkins === 1 ? tr('check-in') : tr('check-ins')]];
   stats.forEach(([n, l], i) => {
     const x = W / 2 + (i - 1) * 320;
     g.fillStyle = '#C94E2E'; g.font = font(700, 130); g.fillText(String(n), x, 1250);
     g.fillStyle = '#6B6151'; g.font = font(500, 42); g.fillText(l, x, 1320);
   });
   g.fillStyle = '#2A2419'; g.font = font(500, 50);
-  g.fillText(top ? `Most visited: ${top.short_name || top.name}` : 'in Vientiane', W / 2, 1500);
+  g.fillText(top ? `${tr('Most visited:')} ${top.short_name || top.name}` : tr('in Vientiane'), W / 2, 1500);
   g.fillStyle = '#F27A57'; g.beginPath(); if (g.roundRect) g.roundRect(W / 2 - 300, 1690, 600, 110, 55); else g.rect(W / 2 - 300, 1690, 600, 110); g.fill();
   g.fillStyle = '#2A2419'; g.font = font(700, 46); g.fillText(new URL(SITE_ORIGIN).host, W / 2, 1762);
   return new Promise(res => c.toBlob(res, 'image/png'));
@@ -2479,8 +2482,8 @@ async function recapImageBlob(me) {
 async function shareRecap(me) {
   const r = me.recap;
   const top = r.top_count >= 2 ? venueById(r.top_venue) : null;
-  const text = `My ${recapMonthName(r.month)} in Vientiane: ${plural(r.nights, 'night out', 'nights out')}, ` +
-    `${plural(r.new_places, 'new place', 'new places')}${top ? `, most visited ${top.short_name || top.name}` : ''}. ຄືນນີ້ຫຼິ່ນໃສດີ?`;
+  const text = tr('My {month} in Vientiane: {nights}, {places}', { month: recapMonthName(r.month), nights: plural(r.nights, 'night out', 'nights out'), places: plural(r.new_places, 'new place', 'new places') }) +
+    `${top ? tr(', most visited {name}', { name: top.short_name || top.name }) : ''}. ${tr('Where should we hang out tonight?')}`;
   try {
     const blob = await recapImageBlob(me);
     const file = blob && new File([blob], `linshdee-${r.month}.png`, { type: 'image/png' });
@@ -2492,7 +2495,7 @@ async function shareRecap(me) {
     if (e && e.name === 'AbortError') return;
     console.warn('[muan] recap image share failed, sharing text instead', e);
   }
-  return shareOrCopy({ title: 'Linshdee', text, url: SITE_ORIGIN + '/', copied: 'Copied — paste it anywhere' });
+  return shareOrCopy({ title: 'Linshdee', text, url: SITE_ORIGIN + '/', copied: tr('Copied — paste it anywhere') });
 }
 
 /* ---------- Your year (functions/api/me.js buildYearRecap()) ----------
@@ -2519,10 +2522,9 @@ function yearRecapCardHtml(me) {
   if (!y) return '';
   return `<button type="button" class="fl-card yr-card" data-open-year>
       <span class="yr-card-text">
-        <span class="yr-card-lo lao">ປີ ${y.year} ຂອງເຈົ້າ</span>
-        <span class="yr-card-t">Your ${y.year} in Vientiane</span>
+        <span class="yr-card-t">${tr('Your {year} in Vientiane', { year: y.year })}</span>
         <span class="yr-card-s">${plural(y.nights, 'night out', 'nights out')} · ${plural(y.places, 'place', 'places')}</span>
-        <span class="yr-card-cta">See your year ›</span>
+        <span class="yr-card-cta">${tr('See your year ›')}</span>
       </span>
       <img src="assets/mascot/phai-delighted.svg" alt="" class="yr-card-art" width="70" height="84" draggable="false">
     </button>`;
@@ -2534,47 +2536,45 @@ function yearSlides(y) {
   const typeOneL = t => (VENUE_TYPE_META[t]?.one || 'place').toLowerCase();
   const S = [];
   S.push({ tone: 'flame', html: `
-    <div class="yr-lo lao">ປີ ${y.year} ຂອງເຈົ້າ</div>
-    <div class="yr-h">Your ${y.year}<br>in Vientiane</div>
+    <div class="yr-h">${tr('Your {year}<br>in Vientiane', { year: y.year })}</div>
     <img class="yr-phai" src="assets/mascot/phai-delighted.svg" alt="" width="170" height="204" draggable="false">
-    <div class="yr-tap">Tap to keep going</div>` });
+    <div class="yr-tap">${tr('Tap to keep going')}</div>` });
   const bm = y.busiest_month;
   S.push({ tone: 'ink', html: `
-    <div class="yr-kicker">You went out</div>
+    <div class="yr-kicker">${tr('You went out')}</div>
     <div class="yr-big">${y.nights}</div>
-    <div class="yr-unit">${y.nights === 1 ? 'night' : 'nights'}</div>
-    <div class="yr-p">Out in ${y.months_out} of 12 months${bm && bm.nights > 1 ? `. ${esc(recapMonthName(bm.month))} was your biggest, with ${bm.nights} nights.` : '.'}</div>` });
+    <div class="yr-unit">${y.nights === 1 ? tr('night') : tr('nights')}</div>
+    <div class="yr-p">${tr('Out in {n} of 12 months', { n: y.months_out })}${bm && bm.nights > 1 ? `. ${tr('{month} was your biggest, with {n} nights.', { month: esc(recapMonthName(bm.month)), n: bm.nights })}` : '.'}</div>` });
   const pct = y.city_total ? Math.min(100, Math.round(y.places / y.city_total * 100)) : 0;
   S.push({ tone: 'cream', html: `
-    <div class="yr-kicker">You found</div>
+    <div class="yr-kicker">${tr('You found')}</div>
     <div class="yr-big">${y.places}</div>
-    <div class="yr-unit">${y.places === 1 ? 'place' : 'places'}</div>
-    <div class="yr-p">${y.new_places === y.places ? (y.places === 1 ? 'New to you, too.' : 'Every one of them new to you.') : `${y.new_places} of them new to you.`}</div>
-    ${y.city_total ? `<div class="yr-bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="yr-small">${y.places} of the ${y.city_total} places on Linshdee</div>` : ''}` });
+    <div class="yr-unit">${y.places === 1 ? tr('place') : tr('places')}</div>
+    <div class="yr-p">${y.new_places === y.places ? (y.places === 1 ? tr('New to you, too.') : tr('Every one of them new to you.')) : tr('{n} of them new to you.', { n: y.new_places })}</div>
+    ${y.city_total ? `<div class="yr-bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="yr-small">${tr('{a} of the {b} places on Linshdee', { a: y.places, b: y.city_total })}</div>` : ''}` });
   const top = (y.top || []).filter(t => vn(t.venue_id));
   if (top.length) S.push({ tone: 'ink', html: `
-    <div class="yr-kicker">Your places</div>
+    <div class="yr-kicker">${tr('Your places')}</div>
     <ol class="yr-top">${top.map((t, i) => `<li><b>${i + 1}</b><span>${esc(vn(t.venue_id))}</span><em>${t.count}×</em></li>`).join('')}</ol>
-    ${y.regular_at ? `<div class="yr-p">And you're a regular at ${plural(y.regular_at, 'place', 'places')}.</div>` : ''}` });
+    ${y.regular_at ? `<div class="yr-p">${tr("And you're a regular at {n}.", { n: plural(y.regular_at, 'place', 'places') })}</div>` : ''}` });
   const latest = y.latest && vn(y.latest.venue_id);
   if (y.fav_type || latest) S.push({ tone: 'flame', html: `
-    ${y.fav_type ? `<div class="yr-kicker">Mostly</div><div class="yr-h">${esc(cap(typeLabel(y.fav_type.type)))}</div>
-      <div class="yr-p">${plural(y.fav_type.count, `${typeOneL(y.fav_type.type)} check-in`, `${typeOneL(y.fav_type.type)} check-ins`)}</div>` : ''}
-    ${latest ? `${y.fav_type ? '<div class="yr-sep"></div>' : ''}<div class="yr-kicker">Latest night</div>
-      <div class="yr-mid">${esc(fmtClock(y.latest.time))}</div><div class="yr-p">at ${esc(latest)}</div>` : ''}` });
+    ${y.fav_type ? `<div class="yr-kicker">${tr('Mostly')}</div><div class="yr-h">${esc(cap(typeLabel(y.fav_type.type)))}</div>
+      <div class="yr-p">${LANG === 'lo' ? tr('{n} check-ins at {type}', { n: y.fav_type.count, type: VENUE_TYPE_META[y.fav_type.type]?.label_lo || '' }) : plural(y.fav_type.count, `${typeOneL(y.fav_type.type)} check-in`, `${typeOneL(y.fav_type.type)} check-ins`)}</div>` : ''}
+    ${latest ? `${y.fav_type ? '<div class="yr-sep"></div>' : ''}<div class="yr-kicker">${tr('Latest night')}</div>
+      <div class="yr-mid">${esc(fmtClock(y.latest.time))}</div><div class="yr-p">${tr('at {place}', { place: esc(latest) })}</div>` : ''}` });
   S.push({ tone: 'cream', final: true, html: `
-    <div class="yr-lo lao">ປີ ${y.year} ຂອງເຈົ້າ</div>
-    <div class="yr-h yr-h-sm">Your ${y.year}</div>
+    <div class="yr-h yr-h-sm">${tr('Your {year}', { year: y.year })}</div>
     <div class="yr-grid">
-      <div><b>${y.nights}</b><span>${y.nights === 1 ? 'night out' : 'nights out'}</span></div>
-      <div><b>${y.places}</b><span>${y.places === 1 ? 'place' : 'places'}</span></div>
-      <div><b>${y.new_places}</b><span>new to you</span></div>
-      <div><b>${y.embers}</b><span>embers</span></div>
+      <div><b>${y.nights}</b><span>${y.nights === 1 ? tr('night out') : tr('nights out')}</span></div>
+      <div><b>${y.places}</b><span>${y.places === 1 ? tr('place') : tr('places')}</span></div>
+      <div><b>${y.new_places}</b><span>${tr('new to you')}</span></div>
+      <div><b>${y.embers}</b><span>${tr('embers')}</span></div>
     </div>
-    ${top[0] ? `<div class="yr-p">Most visited: <b>${esc(vn(top[0].venue_id))}</b></div>` : ''}
+    ${top[0] ? `<div class="yr-p">${tr('Most visited:')} <b>${esc(vn(top[0].venue_id))}</b></div>` : ''}
     <div class="yr-actions">
-      <button type="button" class="yr-share" data-yr-share>Share my year</button>
-      <button type="button" class="yr-done" data-yr-done>Done</button>
+      <button type="button" class="yr-share" data-yr-share>${tr('Share my year')}</button>
+      <button type="button" class="yr-done" data-yr-done>${tr('Done')}</button>
     </div>` });
   return S;
 }
@@ -2589,12 +2589,12 @@ function openYearRecap(me) {
   ov.className = 'yr';
   ov.setAttribute('role', 'dialog');
   ov.setAttribute('aria-modal', 'true');
-  ov.setAttribute('aria-label', `Your ${y.year} in Vientiane`);
+  ov.setAttribute('aria-label', tr('Your {year} in Vientiane', { year: y.year }));
   ov.innerHTML = `
     <div class="yr-bars" aria-hidden="true">${slides.map(() => '<i></i>').join('')}</div>
-    <button type="button" class="yr-close" aria-label="Close">✕</button>
-    <button type="button" class="yr-prev" aria-label="Previous"></button>
-    <button type="button" class="yr-next" aria-label="Next"></button>
+    <button type="button" class="yr-close" aria-label="${tr('Close')}">✕</button>
+    <button type="button" class="yr-prev" aria-label="${tr('Previous')}"></button>
+    <button type="button" class="yr-next" aria-label="${tr('Next')}"></button>
     <div class="yr-stage" aria-live="polite"></div>`;
   document.body.appendChild(ov);
   const stage = ov.querySelector('.yr-stage');
@@ -2636,26 +2636,25 @@ async function yearImageBlob(y) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   try { await Promise.all(['700 120px "Space Grotesk"', '500 48px "Space Grotesk"', '700 80px "Noto Sans Lao"'].map(f => document.fonts.load(f))); } catch (e) {}
-  const font = (w, sz, fam = 'Space Grotesk') => `${w} ${sz}px "${fam}", system-ui, sans-serif`;
+  const font = (w, sz, fam = LANG === 'lo' ? 'Noto Sans Lao' : 'Space Grotesk') => `${w} ${sz}px "${fam}", system-ui, sans-serif`;
   const top = (y.top || []).map(t => venueById(t.venue_id)).filter(Boolean)[0];
   g.fillStyle = '#FFFCF5'; g.fillRect(0, 0, W, H);
   g.textAlign = 'center';
   g.fillStyle = '#C94E2E'; g.font = font(700, 40); g.fillText('L I N S H D E E', W / 2, 170);
-  g.fillStyle = '#2A2419'; g.font = font(700, 66, 'Noto Sans Lao'); g.fillText(`ປີ ${y.year} ຂອງເຈົ້າ`, W / 2, 270);
-  g.font = font(700, 96); g.fillText(`My ${y.year} in Vientiane`, W / 2, 400);
+  g.fillStyle = '#2A2419'; g.font = font(700, 96); g.fillText(tr('My {year} in Vientiane', { year: y.year }), W / 2, 400);
   g.fillStyle = '#FFE9DF'; g.beginPath(); g.arc(W / 2, 640, 190, 0, Math.PI * 2); g.fill();
   const phai = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/mascot/phai-delighted.svg'; });
   if (phai) g.drawImage(phai, W / 2 - 150, 470, 300, 360);
-  const stats = [[y.nights, y.nights === 1 ? 'night out' : 'nights out'], [y.places, y.places === 1 ? 'place' : 'places'],
-    [y.new_places, 'new to me'], [y.checkins, y.checkins === 1 ? 'check-in' : 'check-ins']];
+  const stats = [[y.nights, y.nights === 1 ? tr('night out') : tr('nights out')], [y.places, y.places === 1 ? tr('place') : tr('places')],
+    [y.new_places, tr('new to me')], [y.checkins, y.checkins === 1 ? tr('check-in') : tr('check-ins')]];
   stats.forEach(([n, l], k) => {
     const x = W / 2 + (k % 2 ? 230 : -230), yy = 1040 + Math.floor(k / 2) * 290;
     g.fillStyle = '#C94E2E'; g.font = font(700, 150); g.fillText(String(n), x, yy);
     g.fillStyle = '#6B6151'; g.font = font(500, 42); g.fillText(l, x, yy + 70);
   });
   g.fillStyle = '#2A2419'; g.font = font(500, 48);
-  if (top) g.fillText(`Most visited: ${top.short_name || top.name}`, W / 2, 1560);
-  if (y.latest) g.fillText(`Latest night: ${fmtClock(y.latest.time)}`, W / 2, 1630);
+  if (top) g.fillText(`${tr('Most visited:')} ${top.short_name || top.name}`, W / 2, 1560);
+  if (y.latest) g.fillText(tr('Latest night: {time}', { time: fmtClock(y.latest.time) }), W / 2, 1630);
   g.fillStyle = '#F27A57'; g.beginPath(); if (g.roundRect) g.roundRect(W / 2 - 300, 1720, 600, 110, 55); else g.rect(W / 2 - 300, 1720, 600, 110); g.fill();
   g.fillStyle = '#2A2419'; g.font = font(700, 46); g.fillText(new URL(SITE_ORIGIN).host, W / 2, 1792);
   return new Promise(res => c.toBlob(res, 'image/png'));
@@ -2663,8 +2662,8 @@ async function yearImageBlob(y) {
 
 async function shareYear(y) {
   const top = (y.top || []).map(t => venueById(t.venue_id)).filter(Boolean)[0];
-  const text = `My ${y.year} in Vientiane: ${plural(y.nights, 'night out', 'nights out')}, ${plural(y.places, 'place', 'places')}` +
-    `${top ? `, most visited ${top.short_name || top.name}` : ''}. ຄືນນີ້ຫຼິ່ນໃສດີ?`;
+  const text = tr('My {year} in Vientiane: {nights}, {places}', { year: y.year, nights: plural(y.nights, 'night out', 'nights out'), places: plural(y.places, 'place', 'places') }) +
+    `${top ? tr(', most visited {name}', { name: top.short_name || top.name }) : ''}. ${tr('Where should we hang out tonight?')}`;
   try {
     const blob = await yearImageBlob(y);
     const file = blob && new File([blob], `linshdee-${y.year}.png`, { type: 'image/png' });
@@ -2676,7 +2675,7 @@ async function shareYear(y) {
     if (e && e.name === 'AbortError') return;
     console.warn('[muan] year image share failed, sharing text instead', e);
   }
-  return shareOrCopy({ title: 'Linshdee', text, url: SITE_ORIGIN + '/', copied: 'Copied — paste it anywhere' });
+  return shareOrCopy({ title: 'Linshdee', text, url: SITE_ORIGIN + '/', copied: tr('Copied — paste it anywhere') });
 }
 
 // the normal You screen — the flame (or an invitation in its place), the
@@ -2691,7 +2690,7 @@ async function shareYear(y) {
    shows the nearest goals; this is the whole map of them.
    All numbers come from /api/me; the client only lays them out. */
 const PHAI_STAGES = ['ember', 'flicker', 'flame', 'blaze', 'naga'];
-const STAGE_LABELS = { ember: 'Ember', flicker: 'Flicker', flame: 'Flame', blaze: 'Blaze', naga: 'Naga fire' };
+const STAGE_LABELS = { ember: tr('Ember'), flicker: tr('Flicker'), flame: tr('Flame'), blaze: tr('Blaze'), naga: tr('Naga fire') };
 const STAGE_LO = { ember: 'ຖ່ານໄຟ', flicker: 'ໄຟວິບວັບ', flame: 'ແປວໄຟ', blaze: 'ໄຟລຸກ', naga: 'ໄຟນາກ' };
 // until Kar's stage art exists (assets/art/phai-stage-N.png), Phai grows
 // through the poses we have, smallest first
@@ -2704,23 +2703,23 @@ function phaiPathHtml(me) {
   return `<div class="pg-path">${PHAI_STAGES.map((st, i) => {
     const state = i < cur ? 'done' : i === cur ? 'now' : 'next';
     let sub;
-    if (state === 'done') sub = `reached · ${t[i]} embers`;
+    if (state === 'done') sub = tr('reached · {n} embers', { n: t[i] });
     else if (state === 'now') {
       sub = i + 1 < PHAI_STAGES.length
-        ? `you are here · ${t[i + 1] - me.embers_total} to ${STAGE_LABELS[PHAI_STAGES[i + 1]]}`
-        : 'you are here · the highest stage';
-    } else sub = `${t[i]} embers`;
+        ? tr('you are here · {n} to {stage}', { n: t[i + 1] - me.embers_total, stage: STAGE_LABELS[PHAI_STAGES[i + 1]] })
+        : tr('you are here · the highest stage');
+    } else sub = `${t[i]} ${tr('embers')}`;
     const p = state === 'now' && i + 1 < t.length
       ? (me.embers_total - t[i]) / Math.max(1, t[i + 1] - t[i]) : null;
     const size = STAGE_SIZE[st];
     return `<div class="pg-stage ${state}">
       <span class="pg-stage-art"><img src="assets/mascot/phai-${STAGE_POSE[st]}.svg" alt="" width="${size}" height="${Math.round(size * 1.2)}" loading="lazy" draggable="false"></span>
       <span class="pg-stage-body">
-        <span class="pg-stage-name">${STAGE_LABELS[st]} · <span class="lao">${STAGE_LO[st]}</span></span>
+        <span class="pg-stage-name">${STAGE_LABELS[st]}</span>
         <span class="pg-stage-sub">${sub}</span>
         ${p !== null ? goalBarHtml(p) : ''}
       </span>
-      ${state === 'done' ? '<span class="pg-tick" aria-label="reached">✓</span>' : ''}
+      ${state === 'done' ? `<span class="pg-tick" aria-label="${tr('reached')}">✓</span>` : ''}
     </div>`;
   }).join('')}</div>`;
 }
@@ -2729,26 +2728,26 @@ function emberSourcesHtml(me) {
   const nw = me.ember_new_venue || 25, rp = me.ember_repeat || 5;
   return `
     <div class="pg-rows">
-      <div class="pg-row"><span>A place you've never checked in at</span><b>+${nw}</b></div>
-      <div class="pg-row"><span>Going back (first 2 times a month)</span><b>+${rp}</b></div>
-      <div class="pg-row"><span>Going back (3rd to 6th time)</span><b>+2</b></div>
-      <div class="pg-row"><span>After that</span><b>+1</b></div>
+      <div class="pg-row"><span>${tr("A place you've never checked in at")}</span><b>+${nw}</b></div>
+      <div class="pg-row"><span>${tr('Going back (first 2 times a month)')}</span><b>+${rp}</b></div>
+      <div class="pg-row"><span>${tr('Going back (3rd to 6th time)')}</span><b>+2</b></div>
+      <div class="pg-row"><span>${tr('After that')}</span><b>+1</b></div>
     </div>
-    <div class="pg-note">Up to 100 embers a day and 6 check-ins a night. New places pay the most, so the city is the game.</div>`;
+    <div class="pg-note">${tr('Up to 100 embers a day and 6 check-ins a night. New places pay the most, so the city is the game.')}</div>`;
 }
 
 function recentCheckinsHtml(me) {
   const rows = (me.recent || []).map(r => {
     const v = venueById(r.venue_id);
-    const name = v ? (v.short_name || v.name) : 'A place no longer listed';
-    const why = r.embers >= (me.ember_new_venue || 25) ? 'first visit'
-      : r.embers === 0 ? 'daily cap reached' : 'going back';
+    const name = v ? (v.short_name || v.name) : tr('A place no longer listed');
+    const why = r.embers >= (me.ember_new_venue || 25) ? tr('first visit')
+      : r.embers === 0 ? tr('daily cap reached') : tr('going back');
     return `<div class="pg-row pg-recent"${v ? ` role="button" tabindex="0" data-open-venue="${esc(v.id)}"` : ''}>
       <span><span class="pg-recent-name">${esc(name)}</span><span class="pg-recent-sub">${esc(shortDate(r.created_at))} · ${why}</span></span>
       <b>+${r.embers}</b></div>`;
   });
   return rows.length ? `<div class="pg-rows">${rows.join('')}</div>`
-    : `<div class="pg-note">Your check-ins and what they earned will list here.</div>`;
+    : `<div class="pg-note">${tr('Your check-ins and what they earned will list here.')}</div>`;
 }
 
 // the last 12 months as dots, lit for months with a check-in; the streak
@@ -2770,13 +2769,13 @@ function streakMonthsHtml(me) {
   const now = me.streak_now ?? 0;
   return `
     <div class="pg-months">${months.map(mo => {
-      const label = new Date(Date.UTC(+mo.slice(0, 4), +mo.slice(5, 7) - 1, 1)).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' });
+      const label = monthNameL(+mo.slice(5, 7) - 1, true);
       return `<span class="pg-month${active.has(mo) ? ' on' : ''}${mo === me.month ? ' cur' : ''}"><i></i>${label.charAt(0)}</span>`;
     }).join('')}</div>
     <div class="pg-streak-nums">
-      <span><b>${now}</b> ${now === 1 ? 'month' : 'months'} now</span>
-      <span><b>${best}</b> best</span>
-      <span><b>${active.size}</b> ${active.size === 1 ? 'month' : 'months'} out in all</span>
+      <span>${tr('{n} now', { n: `<b>${now}</b> ${LANG === 'lo' ? tr('month') : now === 1 ? 'month' : 'months'}` })}</span>
+      <span>${tr('{n} best', { n: `<b>${best}</b>` })}</span>
+      <span>${tr('{n} out in all', { n: `<b>${active.size}</b> ${LANG === 'lo' ? tr('month') : active.size === 1 ? 'month' : 'months'}` })}</span>
     </div>
     ${streakLineHtml(me)}`;
 }
@@ -2794,8 +2793,8 @@ function badgeProgressHtml(me) {
     return `<div class="pg-item${got ? ' got' : ''}">
       <span class="pg-item-ico">${badgeIcon(b, 22)}</span>
       <span class="pg-item-body">
-        <span class="pg-item-name">${esc(b.name)}${got ? `<span class="pg-item-when">${esc(shortDate(got.earned_at))}</span>` : ''}</span>
-        <span class="pg-item-sub">${esc(b.description || '')}</span>
+        <span class="pg-item-name">${esc(badgeNameL(b))}${got ? `<span class="pg-item-when">${esc(shortDate(got.earned_at))}</span>` : ''}</span>
+        <span class="pg-item-sub">${esc(tr(b.description || ''))}</span>
         ${got ? '' : `${goalBarHtml(have / pr.need)}<span class="pg-item-count">${have} / ${pr.need}</span>`}
       </span>
     </div>`;
@@ -2807,8 +2806,8 @@ function itemProgressListHtml(me) {
     <div class="pg-item${it.earned ? ' got' : ''}">
       <span class="pg-item-ico">${itemIconSVG(it.id, 22)}</span>
       <span class="pg-item-body">
-        <span class="pg-item-name">${esc(it.name)} · <span class="lao">${esc(it.name_lo)}</span></span>
-        <span class="pg-item-sub">${it.earned ? 'on your avatar' : `visit ${it.need} ${esc(it.where)}`}</span>
+        <span class="pg-item-name">${esc(pickLang(it.name, it.name_lo))}</span>
+        <span class="pg-item-sub">${it.earned ? tr('on your avatar') : tr('visit {n} {where}', { n: it.need, where: esc(tr(it.where)) })}</span>
         ${it.earned ? '' : `${goalBarHtml(it.have / it.need)}<span class="pg-item-count">${it.have} / ${it.need}</span>`}
       </span>
     </div>`).join('')}</div>`;
@@ -2822,32 +2821,31 @@ function openProgressSheet(me) {
   setSheet(`
     <div class="pg-wrap">
       <div class="pg-head">
-        <button type="button" class="vd-round pg-back" data-back aria-label="Back">${icoBack(17)}</button>
+        <button type="button" class="vd-round pg-back" data-back aria-label="${tr('Back')}">${icoBack(17)}</button>
         <div>
-          <div class="pg-title lao">ຄວາມຄືບໜ້າ</div>
-          <div class="pg-title-en">Your progress</div>
+          <div class="pg-title">${tr('Your progress')}</div>
         </div>
       </div>
 
       <div class="pg-totals">
-        <div><b>${me.embers_total}</b><span>embers</span></div>
-        <div><b>${me.embers_month || 0}</b><span>this month</span></div>
-        <div><b>${me.venues_explored}</b><span>${me.venues_explored === 1 ? 'place' : 'places'}</span></div>
-        <div><b>${me.total_checkins}</b><span>check-ins</span></div>
+        <div><b>${me.embers_total}</b><span>${tr('embers')}</span></div>
+        <div><b>${me.embers_month || 0}</b><span>${tr('this month')}</span></div>
+        <div><b>${me.venues_explored}</b><span>${me.venues_explored === 1 ? tr('place') : tr('places')}</span></div>
+        <div><b>${me.total_checkins}</b><span>${tr('check-ins')}</span></div>
       </div>
 
-      <div class="fl-card"><div class="fl-card-h">Levels</div>${levelLadderHtml(me)}</div>
+      <div class="fl-card"><div class="fl-card-h">${tr("Levels")}</div>${levelLadderHtml(me)}</div>
       ${challengeCardHtml(me)}
       ${nextUpHtml(me, itemProgress(me.venue_counts || {}), STAGE_LABELS, STAGE_LO)}
-      <div class="fl-card"><div class="fl-card-h">Phai's path</div>${phaiPathHtml(me)}</div>
-      <div class="fl-card"><div class="fl-card-h">Monthly streak</div>${streakMonthsHtml(me)}</div>
-      <div class="fl-card"><div class="fl-card-h">Badges · ${(me.badges || []).length} of ${(me.all_badges || []).length || (me.badges || []).length}</div>${badgeProgressHtml(me)}</div>
-      <div class="fl-card"><div class="fl-card-h">Avatar items</div>${itemProgressListHtml(me)}</div>
+      <div class="fl-card"><div class="fl-card-h">${tr("Phai's path")}</div>${phaiPathHtml(me)}</div>
+      <div class="fl-card"><div class="fl-card-h">${tr("Monthly streak")}</div>${streakMonthsHtml(me)}</div>
+      <div class="fl-card"><div class="fl-card-h">${tr('Badges · {a} of {b}', { a: (me.badges || []).length, b: (me.all_badges || []).length || (me.badges || []).length })}</div>${badgeProgressHtml(me)}</div>
+      <div class="fl-card"><div class="fl-card-h">${tr("Avatar items")}</div>${itemProgressListHtml(me)}</div>
       ${myRankingsHtml()}
-      <div class="fl-card"><div class="fl-card-h">Latest check-ins</div>${recentCheckinsHtml(me)}</div>
-      <div class="fl-card"><div class="fl-card-h">How embers work</div>${emberSourcesHtml(me)}</div>
+      <div class="fl-card"><div class="fl-card-h">${tr("Latest check-ins")}</div>${recentCheckinsHtml(me)}</div>
+      <div class="fl-card"><div class="fl-card-h">${tr("How embers work")}</div>${emberSourcesHtml(me)}</div>
 
-      <div class="btn-row"><button class="btn btn-back" data-back style="flex:1;">Back</button></div>
+      <div class="btn-row"><button class="btn btn-back" data-back style="flex:1;">${tr('Back')}</button></div>
     </div>`);
   const sheet = document.getElementById('sheet');
   if (sheet) sheet.scrollTop = 0;
@@ -2891,7 +2889,7 @@ function myRankOf(v) {
 }
 
 function typeOne(type) {
-  return (VENUE_TYPE_META[type]?.one || 'place').toLowerCase();
+  return (VENUE_TYPE_META[type]?.one || tr('place')).toLowerCase();
 }
 
 // the venue page line: "You loved it · your #2 café · Change", or a nudge
@@ -2899,18 +2897,18 @@ function typeOne(type) {
 function myReactionLineHtml(v) {
   if (!state.myCounts?.[v.id]) return '';
   const r = state.myReactions?.[v.id];
-  if (!r) return `<button type="button" class="vd-myrx vd-myrx-ask" data-rate-venue="${esc(v.id)}">How was it? Rate this place ›</button>`;
+  if (!r) return `<button type="button" class="vd-myrx vd-myrx-ask" data-rate-venue="${esc(v.id)}">${tr('How was it? Rate this place ›')}</button>`;
   const label = REACTIONS.find(x => x.id === r.reaction);
   const n = myRankOf(v);
-  return `<div class="vd-myrx">You: <b>${esc(label?.en || '')}</b>${n ? ` · your #${n} ${esc(typeOne(v.type))}` : ''}
-    <button type="button" class="vd-myrx-change" data-rate-venue="${esc(v.id)}">Change</button></div>`;
+  return `<div class="vd-myrx">${tr('You:')} <b>${esc(label ? pickLang(label.en, label.lo) : '')}</b>${n ? ` · ${tr('your #{n} {type}', { n, type: esc(typeOne(v.type)) })}` : ''}
+    <button type="button" class="vd-myrx-change" data-rate-venue="${esc(v.id)}">${tr('Change')}</button></div>`;
 }
 
 function rxSheet(innerHtml) {
   document.querySelector('.rx-pop')?.remove();
   const ov = document.createElement('div');
   ov.className = 'wheel-pop rx-pop';
-  ov.innerHTML = `<div class="wheel-sheet rx-sheet" role="dialog" aria-modal="true" aria-label="How was it?">
+  ov.innerHTML = `<div class="wheel-sheet rx-sheet" role="dialog" aria-modal="true" aria-label="${tr('How was it?')}">
     <div class="wheel-grip"></div>${innerHtml}</div>`;
   document.body.appendChild(ov);
   requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('show')));
@@ -2929,12 +2927,12 @@ async function askHowWasIt(venueId, then) {
   if (!v) { then?.(); return; }
   const done = () => { then?.(); };
   const ov = rxSheet(`
-    <div class="wheel-head"><span class="wheel-title">How was ${esc(v.short_name || v.name)}?</span>
-      <button type="button" class="wheel-close" aria-label="Skip">✕</button></div>
+    <div class="wheel-head"><span class="wheel-title">${tr('How was {name}?', { name: esc(v.short_name || v.name) })}</span>
+      <button type="button" class="wheel-close" aria-label="${tr('Skip')}">✕</button></div>
     <div class="wheel-body rx-body">
       ${REACTIONS.map(r => `<button type="button" class="rx-btn rx-${r.id}" data-rx="${r.id}">
-        <span class="lao">${esc(r.lo)}</span><span>${esc(r.en)}</span></button>`).join('')}
-      <button type="button" class="rx-skip" data-rx-skip>Not now</button>
+        <span>${esc(pickLang(r.en, r.lo))}</span></button>`).join('')}
+      <button type="button" class="rx-skip" data-rx-skip>${tr('Not now')}</button>
     </div>`);
   ov.querySelector('.wheel-close').addEventListener('click', () => { rxClose(ov); done(); });
   ov.querySelector('[data-rx-skip]').addEventListener('click', () => { rxClose(ov); done(); });
@@ -2965,10 +2963,10 @@ async function askHowWasIt(venueId, then) {
       if (!r.ok) throw new Error(r.status);
       state.myReactions = { ...(state.myReactions || {}), [v.id]: { reaction, rank } };
       const n = myRankOf(v);
-      showToast(n ? `${v.short_name || v.name} is your #${n} ${typeOne(v.type)}` : 'Saved');
+      showToast(n ? tr('{name} is your #{n} {type}', { name: v.short_name || v.name, n, type: typeOne(v.type) }) : tr('Saved'));
     } catch (e) {
       console.warn('[muan] reaction not saved', e);
-      showToast("Couldn't save that — try again from the venue page");
+      showToast(tr("Couldn't save that — try again from the venue page"));
     }
     rxClose(ov);
     done();
@@ -2981,11 +2979,11 @@ function rxCompare(ov, v, other) {
   return new Promise(resolve => {
     const sheet = ov.querySelector('.rx-sheet');
     sheet.innerHTML = `<div class="wheel-grip"></div>
-      <div class="wheel-head"><span class="wheel-title">Which did you like more? · <span class="lao">ເຈົ້າມັກບ່ອນໃດກວ່າ?</span></span>
-        <button type="button" class="wheel-close" aria-label="Close">✕</button></div>
+      <div class="wheel-head"><span class="wheel-title">${tr('Which did you like more?')}</span>
+        <button type="button" class="wheel-close" aria-label="${tr('Close')}">✕</button></div>
       <div class="wheel-body">
-        <div class="rx-vs">${rxVenueCard(v, 'data-pick="this"')}<span class="rx-or">or</span>${rxVenueCard(other, 'data-pick="other"')}</div>
-        <button type="button" class="rx-skip" data-pick="same">Too close to call</button>
+        <div class="rx-vs">${rxVenueCard(v, 'data-pick="this"')}<span class="rx-or">${tr('or')}</span>${rxVenueCard(other, 'data-pick="other"')}</div>
+        <button type="button" class="rx-skip" data-pick="same">${tr('Too close to call')}</button>
       </div>`;
     sheet.querySelector('.wheel-close').addEventListener('click', () => resolve(null));
     sheet.querySelectorAll('[data-pick]').forEach(b => b.addEventListener('click', () => resolve(b.dataset.pick)));
@@ -3006,7 +3004,7 @@ const CROWDS = [
   { id: 'lively', en: 'Lively', lo: 'ຄຶກຄື້ນ' },
   { id: 'packed', en: 'Packed', lo: 'ຄົນແໜ້ນ' },
 ];
-const VIBE_WHEN = { now: 'just now', hour: 'in the last hour', earlier: 'earlier tonight' };
+const VIBE_WHEN = { now: tr('just now'), hour: tr('in the last hour'), earlier: tr('earlier tonight') };
 const VIBE_ASK_MS = 3 * 3600 * 1000;      // how long after a check-in you can answer (vibe.js)
 const VIBE_SHOW_MS = 2 * 3600 * 1000;     // how long an answer is shown (vibes-now.js)
 const icoMusic = (s = 14) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true" focusable="false"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg>`;
@@ -3043,11 +3041,11 @@ function canTellVibe(id) {
 function vibeAskHtml(id) {
   const mine = state.myVibes?.[id];
   return `<div class="vibe-ask">
-    <div class="vibe-ask-q">How is it right now? · <span class="lao">ຕອນນີ້ເປັນແນວໃດ?</span></div>
+    <div class="vibe-ask-q">${tr('How is it right now?')}</div>
     <div class="vibe-ask-row">${CROWDS.map(c => `<button type="button" class="vibe-opt vibe-${c.id}" data-crowd="${c.id}" aria-pressed="${mine?.crowd === c.id}">
-      <span class="lao">${esc(c.lo)}</span><span>${esc(c.en)}</span></button>`).join('')}</div>
-    <button type="button" class="vibe-live" data-live aria-pressed="${!!mine?.live}">${icoMusic(15)}<span>Live music on</span></button>
-    <div class="vibe-ask-note" role="status">Shown to others for 2 hours, without your name.</div>
+      <span>${esc(pickLang(c.en, c.lo))}</span></button>`).join('')}</div>
+    <button type="button" class="vibe-live" data-live aria-pressed="${!!mine?.live}">${icoMusic(15)}<span>${tr('Live music on')}</span></button>
+    <div class="vibe-ask-note" role="status">${tr('Shown to others for 2 hours, without your name.')}</div>
   </div>`;
 }
 
@@ -3057,7 +3055,7 @@ function bindVibeAsk(root, id, onSaved) {
   let crowd = state.myVibes?.[id]?.crowd || null, live = !!state.myVibes?.[id]?.live;
   const note = box.querySelector('.vibe-ask-note');
   const send = async () => {
-    if (!crowd) { note.textContent = 'Pick quiet, lively or packed first.'; return; }
+    if (!crowd) { note.textContent = tr('Pick quiet, lively or packed first.'); return; }
     try {
       const r = await apiFetch('/api/vibe', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -3066,12 +3064,12 @@ function bindVibeAsk(root, id, onSaved) {
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) throw new Error(d.error || r.status);
       state.myVibes = { ...(state.myVibes || {}), [id]: { crowd, live, at: Date.now() } };
-      note.textContent = 'Thanks, others can see it now.';
+      note.textContent = tr('Thanks, others can see it now.');
       box.classList.add('sent');
       onSaved?.();
     } catch (e) {
       console.warn('[muan] vibe not saved', e);
-      note.textContent = "Couldn't send that. Try again.";
+      note.textContent = tr("Couldn't send that. Try again.");
     }
   };
   box.querySelectorAll('[data-crowd]').forEach(b => b.addEventListener('click', () => {
@@ -3093,19 +3091,19 @@ function vibeNowHtml(v) {
   if (!vb && !tell) return '';
   const c = vb && CROWDS.find(x => x.id === vb.crowd);
   return `<div class="vd-now">
-    ${c ? `<div class="vd-now-main"><span class="vd-now-dot vd-now-${c.id}" aria-hidden="true"></span><b>${esc(c.en)}</b>&nbsp;right now${vb.live ? ` <span class="vd-now-live">${icoMusic(13)} live music</span>` : ''}</div>
-      <div class="vd-now-sub">From people who checked in · ${esc(VIBE_WHEN[vb.when] || '')}</div>`
-      : `<div class="vd-now-main">You're here. How is it?</div>`}
-    ${tell ? `<button type="button" class="vd-now-tell" data-tell-vibe>${state.myVibes?.[v.id] ? 'Update how it is' : 'Tell others how it is'}</button>` : ''}
+    ${c ? `<div class="vd-now-main"><span class="vd-now-dot vd-now-${c.id}" aria-hidden="true"></span>${tr('{crowd} right now', { crowd: `<b>${esc(pickLang(c.en, c.lo))}</b>` })}${vb.live ? ` <span class="vd-now-live">${icoMusic(13)} ${tr('live music')}</span>` : ''}</div>
+      <div class="vd-now-sub">${tr('From people who checked in · {when}', { when: esc(VIBE_WHEN[vb.when] || '') })}</div>`
+      : `<div class="vd-now-main">${tr("You're here. How is it?")}</div>`}
+    ${tell ? `<button type="button" class="vd-now-tell" data-tell-vibe>${state.myVibes?.[v.id] ? tr('Update how it is') : tr('Tell others how it is')}</button>` : ''}
   </div>`;
 }
 
 function openVibeSheet(v, then) {
   const ov = rxSheet(`
     <div class="wheel-head"><span class="wheel-title">${esc(v.short_name || v.name)}</span>
-      <button type="button" class="wheel-close" aria-label="Close">✕</button></div>
+      <button type="button" class="wheel-close" aria-label="${tr('Close')}">✕</button></div>
     <div class="wheel-body">${vibeAskHtml(v.id)}
-      <button type="button" class="rx-skip" data-vibe-done>Done</button></div>`);
+      <button type="button" class="rx-skip" data-vibe-done>${tr('Done')}</button></div>`);
   bindVibeAsk(ov, v.id);
   const close = () => { rxClose(ov); then?.(); };
   ov.querySelector('.wheel-close').addEventListener('click', close);
@@ -3125,9 +3123,9 @@ function regularLineHtml(v) {
   if (!n) return '';
   const need = me.regular_visits || 5;
   if ((me.regular_venues || []).includes(v.id)) {
-    return `<div class="vd-reg is"><span class="vd-reg-badge">Regular</span>You're a regular here · <span class="lao">ລູກຄ້າປະຈຳ</span></div>`;
+    return `<div class="vd-reg is"><span class="vd-reg-badge">${tr('Regular')}</span>${tr("You're a regular here")}</div>`;
   }
-  return `<div class="vd-reg">${plural(need - n, 'more visit', 'more visits')} to be a regular here <span class="vd-reg-n">· ${n} of ${need} in 6 months</span></div>`;
+  return `<div class="vd-reg">${tr('{n} to be a regular here', { n: plural(need - n, 'more visit', 'more visits') })} <span class="vd-reg-n">· ${tr('{a} of {b} in 6 months', { a: n, b: need })}</span></div>`;
 }
 
 function regularsListHtml(r, v) {
@@ -3146,26 +3144,26 @@ function regularsListHtml(r, v) {
     ? `<img src="${esc(cloudinaryAvatarUrl(p.avatar_url, 64))}" alt="" width="28" height="28" loading="lazy">`
     : `<span class="regs-init" aria-hidden="true">${esc((p.handle || '?').slice(0, 1).toUpperCase())}</span>`;
   return `<div class="busy-card regs-card">
-    <div class="busy-h">Regulars · <span class="lao">ລູກຄ້າປະຈຳ</span></div>
+    <div class="busy-h">${tr('Regulars')}</div>
     <div class="regs-row">
       ${shown.map(p => `<span class="regs-p">${face(p)}<span>${esc(p.handle)}</span></span>`).join('')}
-      ${rest > 0 ? `<span class="regs-more">${shown.length ? `+${rest} more` : plural(rest, 'regular', 'regulars')}</span>` : ''}
+      ${rest > 0 ? `<span class="regs-more">${shown.length ? tr('+{n} more', { n: rest }) : plural(rest, 'regular', 'regulars')}</span>` : ''}
     </div>
-    <div class="busy-sub">${plural(count, 'person comes', 'people come')} back here often · 5 visits in 6 months makes you a regular</div>
+    <div class="busy-sub">${LANG === 'lo' ? tr('{n} people come back here often', { n: count }) : `${plural(count, 'person comes', 'people come')} back here often`} · ${tr('5 visits in 6 months makes you a regular')}</div>
   </div>`;
 }
 
 const REG_ASKED_KEY = 'psd-regular-asked';
 function askRegularVisibility(venueName, then) {
   try { localStorage.setItem(REG_ASKED_KEY, '1'); } catch (e) {}
-  const handle = state.me?.handle || 'your name';
+  const handle = state.me?.handle || tr('your name');
   const ov = rxSheet(`
-    <div class="wheel-head"><span class="wheel-title">You're a regular at ${esc(venueName)}</span>
-      <button type="button" class="wheel-close" aria-label="Close">✕</button></div>
+    <div class="wheel-head"><span class="wheel-title">${tr("You're a regular at {name}", { name: esc(venueName) })}</span>
+      <button type="button" class="wheel-close" aria-label="${tr('Close')}">✕</button></div>
     <div class="wheel-body rx-body">
-      <p class="reg-ask-p">Show <b>${esc(handle)}</b> on its Regulars list? Anyone looking at the place will see it. You can change this on You any time.</p>
-      <button type="button" class="rx-btn rx-loved" data-reg="1"><span>Show my name</span><span>On every place I'm a regular at</span></button>
-      <button type="button" class="rx-btn" data-reg="0"><span>Keep it private</span><span>You stay a regular, just unnamed</span></button>
+      <p class="reg-ask-p">${tr('Show {name} on its Regulars list? Anyone looking at the place will see it. You can change this on You any time.', { name: `<b>${esc(handle)}</b>` })}</p>
+      <button type="button" class="rx-btn rx-loved" data-reg="1"><span>${tr('Show my name')}</span><span>${tr("On every place I'm a regular at")}</span></button>
+      <button type="button" class="rx-btn" data-reg="0"><span>${tr('Keep it private')}</span><span>${tr('You stay a regular, just unnamed')}</span></button>
     </div>`);
   const done = () => { rxClose(ov); then?.(); };
   ov.querySelector('.wheel-close').addEventListener('click', done);
@@ -3185,10 +3183,10 @@ async function setShowRegular(show) {
     });
     if (!r.ok) throw new Error(r.status);
     if (state.me) state.me.show_regular = show;
-    showToast(show ? 'Your name shows on Regulars lists' : 'Your name is hidden from Regulars lists');
+    showToast(show ? tr('Your name shows on Regulars lists') : tr('Your name is hidden from Regulars lists'));
     return true;
   } catch (e) {
-    showToast("Couldn't change that. Try again.");
+    showToast(tr("Couldn't change that. Try again."));
     return false;
   }
 }
@@ -3202,14 +3200,13 @@ function challengeCardHtml(me) {
   const daysLeft = end ? Math.max(0, Math.ceil((end - Date.now()) / 86400000)) : null;
   return `<div class="fl-card fl-card-challenge${c.done ? ' done' : ''}">
     <div class="ch-top">
-      <span class="ch-label">This month's challenge</span>
-      <span class="ch-reward">${c.done ? 'done' : `+${c.embers} embers`}</span>
+      <span class="ch-label">${tr("This month's challenge")}</span>
+      <span class="ch-reward">${c.done ? tr('done') : `+${c.embers} ${tr('embers')}`}</span>
     </div>
-    <div class="ch-title">${esc(c.title)}</div>
-    ${c.title_lo ? `<div class="ch-title-lo lao">${esc(c.title_lo)}</div>` : ''}
+    <div class="ch-title">${esc(pickLang(c.title, c.title_lo))}</div>
     ${c.done
-      ? `<div class="ch-sub">Done — ${c.embers} embers added. A new one starts next month.</div>`
-      : `${goalBarHtml(c.have / c.need)}<div class="ch-sub">${c.have} of ${c.need}${daysLeft !== null ? ` · ${plural(daysLeft, 'day', 'days')} left` : ''}</div>`}
+      ? `<div class="ch-sub">${tr('Done — {n} embers added. A new one starts next month.', { n: c.embers })}</div>`
+      : `${goalBarHtml(c.have / c.need)}<div class="ch-sub">${tr('{a} of {b}', { a: c.have, b: c.need })}${daysLeft !== null ? ` · ${tr('{n} left', { n: plural(daysLeft, 'day', 'days') })}` : ''}</div>`}
   </div>`;
 }
 
@@ -3218,28 +3215,28 @@ function myRankingsHtml() {
   const types = ['bar', 'cafe', 'restaurant', 'venue'].map(t => ({ t, list: myRanked(t).slice(0, 3) })).filter(x => x.list.length);
   if (!types.length) return '';
   return `<div class="fl-card fl-card-rankings">
-    <div class="fl-card-h">Your rankings</div>
+    <div class="fl-card-h">${tr('Your rankings')}</div>
     ${types.map(({ t, list }) => `
       <div class="rk-type">${esc(VENUE_TYPE_META[t]?.label || t)}</div>
       ${list.map((x, i) => `<button type="button" class="rk-row" data-open-venue="${esc(x.v.id)}">
         <span class="rk-n">${i + 1}</span><span class="rk-name">${esc(x.v.short_name || x.v.name)}</span>
-        <span class="rk-rx">${esc(REACTIONS.find(r => r.id === x.reaction)?.en || '')}</span></button>`).join('')}`).join('')}
-    <div class="pg-note">From your "How was it?" answers. Rate a place from its page any time.</div>
+        <span class="rk-rx">${esc((rx => rx ? pickLang(rx.en, rx.lo) : '')(REACTIONS.find(r => r.id === x.reaction)))}</span></button>`).join('')}`).join('')}
+    <div class="pg-note">${tr('From your "How was it?" answers. Rate a place from its page any time.')}</div>
   </div>`;
 }
 
 function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues: [] }, pendingVenuesResult = { ok: true, venues: [] }) {
-  const stageLabels = { ember:'Ember', flicker:'Flicker', flame:'Flame', blaze:'Blaze', naga:'Naga fire' };
+  const stageLabels = STAGE_LABELS;
   const stageLo = { ember:'ຖ່ານໄຟ', flicker:'ໄຟວິບວັບ', flame:'ແປວໄຟ', blaze:'ໄຟລຸກ', naga:'ໄຟນາກ' };
   const heatLines = {
-    cold: 'your flame has cooled — a night out relights it',
-    glowing: 'still glowing',
-    warm: 'burning steady',
-    burning: 'burning bright',
-    roaring: 'roaring 🔥'
+    cold: tr('your flame has cooled — a night out relights it'),
+    glowing: tr('still glowing'),
+    warm: tr('burning steady'),
+    burning: tr('burning bright'),
+    roaring: tr('roaring') + ' 🔥'
   };
 
-  const monthName = new Date().toLocaleString('en',{month:'long'});
+  const monthName = monthNameL(new Date().getMonth());
   const avatarIndex = localStorage.getItem('muan-avatar');
   const items = itemProgress(me.venue_counts || {});
   // the one branch the whole screen turns on — see FLAME_INVITE_BELOW
@@ -3269,27 +3266,27 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
       <div class="fl-links">
         ${!myVenuesResult.ok ? `
         <div class="fl-fetch-error">
-          Couldn't load your venues.
-          <button type="button" class="fl-retry" data-retry-flame>Try again</button>
+          ${tr("Couldn't load your venues.")}
+          <button type="button" class="fl-retry" data-retry-flame>${tr('Try again')}</button>
         </div>` : myVenuesResult.venues.length ? `
         <div class="fl-manage">
-          <div class="fl-manage-h">Manage your venue</div>
+          <div class="fl-manage-h">${tr('Manage your venue')}</div>
           ${myVenuesResult.venues.map(v => `<button class="fl-manage-item" data-manage-venue="${v.id}">
-              <span>${esc(v.short_name || v.name)}${v.pin_status === 'pending' ? '<span class="fl-manage-pending"> · pending</span>' : ''}${v.pin_status === 'rejected' ? '<span class="fl-manage-rejected"> · rejected</span>' : ''}</span><span class="fl-manage-arrow">›</span>
+              <span>${esc(v.short_name || v.name)}${v.pin_status === 'pending' ? `<span class="fl-manage-pending"> · ${tr('pending')}</span>` : ''}${v.pin_status === 'rejected' ? `<span class="fl-manage-rejected"> · ${tr('rejected')}</span>` : ''}</span><span class="fl-manage-arrow">›</span>
             </button>`).join('')}
         </div>` : ''}
 
-        <button class="fl-avatar-link" data-list-venue>+ List your venue</button>
+        <button class="fl-avatar-link" data-list-venue>${tr('+ List your venue')}</button>
 
         ${me.is_admin ? (pendingVenuesResult.ok
-          ? `<button class="fl-avatar-link" data-admin-pending>Pending venues (${pendingVenuesResult.venues.length})</button>`
-          : `<button class="fl-avatar-link" data-retry-flame>Pending venues — couldn't load, tap to retry</button>`
+          ? `<button class="fl-avatar-link" data-admin-pending>${tr('Pending venues ({n})', { n: pendingVenuesResult.venues.length })}</button>`
+          : `<button class="fl-avatar-link" data-retry-flame>${tr("Pending venues — couldn't load, tap to retry")}</button>`
         ) : ''}
       </div>
 
-      <div class="btn-row"><button class="btn btn-back" data-home style="flex:1;">Done</button></div>
-      <button class="fl-signout" data-sign-out>Sign out</button>
-      <p class="fl-legal"><a href="legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a> · <a href="legal/terms.html" target="_blank" rel="noopener">Terms of Use</a> · <button type="button" class="fl-delete-link" data-delete-account>Delete account</button></p>
+      <div class="btn-row"><button class="btn btn-back" data-home style="flex:1;">${tr('Done')}</button></div>
+      <button class="fl-signout" data-sign-out>${tr('Sign out')}</button>
+      <p class="fl-legal"><a href="legal/privacy.html" target="_blank" rel="noopener">${tr('Privacy Policy')}</a> · <a href="legal/terms.html" target="_blank" rel="noopener">${tr('Terms of Use')}</a> · <button type="button" class="fl-delete-link" data-delete-account>${tr('Delete account')}</button></p>
     </div>
   `);
   const sheet = document.getElementById('sheet');
@@ -3662,6 +3659,7 @@ const WEATHER_LABELS_LO = {
   'partly-cloudy': 'ມີເມກບາງສ່ວນ',  // TODO(lao): check — intended "partly cloudy"
   cloudy: 'ມີເມກ',                  // TODO(lao): check — intended "cloudy/overcast"
 };
+const WEATHER_LABELS_EN = { clear: 'clear', 'partly-cloudy': 'partly cloudy', cloudy: 'cloudy' };
 
 // at or above this, the temperature is the story and the sky is not
 const HOT_C = 33;
@@ -3686,25 +3684,25 @@ const HOT_C = 33;
 // anywhere "fine for sitting outside" stops being true, and inventing a
 // cold threshold would mean inventing the copy that goes with it.
 function weatherReadHtml(cat, tempC, isDay) {
-  if (tempC >= HOT_C) return 'too hot to walk far';
+  if (tempC >= HOT_C) return tr('too hot to walk far');
   // "looks": the sky here is Open-Meteo's grid model, not an observation —
   // see the note on rainPartOfDay() below for why that matters in Vientiane.
-  if (cat === 'clear') return isDay ? 'looks fine for sitting out' : 'looks like a rooftop night';
-  return 'mild out';
+  if (cat === 'clear') return isDay ? tr('looks fine for sitting out') : tr('looks like a rooftop night');
+  return tr('mild out');
 }
 // "8pm", not "20:00" or "8:00pm" — matches the one-line, glance-length copy
 // the card is built for
-const formatHour12 = h => `${h % 12 === 0 ? 12 : h % 12}${h >= 12 ? 'pm' : 'am'}`;
+const formatHour12 = h => LANG === 'lo' ? `${h % 24}:00` : `${h % 12 === 0 ? 12 : h % 12}${h >= 12 ? 'pm' : 'am'}`;
 // the rain line names a stretch of the day, not an hour (see
 // weatherWidgetHtml()). The forecast window is six hours, so a start hour
 // can be past midnight: an hour earlier in the clock than now, but 5am or
 // later, is tomorrow morning, and "this morning" at 11pm would be wrong.
 function rainPartOfDay(h, nowH = new Date().getHours()) {
-  if (h < nowH && h >= 5) return 'early tomorrow';
-  if (h >= 5 && h < 12) return 'this morning';
-  if (h >= 12 && h < 17) return 'this afternoon';
-  if (h >= 17 && h < 21) return 'this evening';
-  return 'tonight';
+  if (h < nowH && h >= 5) return tr('early tomorrow');
+  if (h >= 5 && h < 12) return tr('this morning');
+  if (h >= 12 && h < 17) return tr('this afternoon');
+  if (h >= 17 && h < 21) return tr('this evening');
+  return tr('tonight');
 }
 // state.weather is either a trimmed {ok:true, ...} body or null — boot()'s
 // fetch hasn't resolved yet, or failed. Either way, rendering nothing here
@@ -3784,10 +3782,10 @@ function weatherWidgetHtml() {
     // rather than "likely"/"now". Was 'raining now' / 'rain likely from
     // 8pm' / 'rain likely within the hour' / 'rain likely later'.
     // precip_start_hour is still what picks the part of the day.
-    const enNow = 'rain around now';
-    const enSoon = from == null ? 'rain around later'
-      : from === new Date().getHours() ? 'rain around soon'
-      : `rain around ${rainPartOfDay(from)}`;
+    const enNow = tr('rain around now');
+    const enSoon = from == null ? tr('rain around later')
+      : from === new Date().getHours() ? tr('rain around soon')
+      : tr('rain around {when}', { when: rainPartOfDay(from) });
     // ຝົນຕົກຢູ່ = "rain is falling" (ຢູ່ marks it as happening now).
     // ຝົນອາດຕົກ = "rain may fall" — ອາດ is the hedge, and it is doing the
     // same job "likely" does in the English half. See the report on why
@@ -3801,7 +3799,7 @@ function weatherWidgetHtml() {
     return `
       <div class="weather-bar weather-rain">
         <div class="weather-ico">${weatherIconHtml(cat, w.is_day, 20)}</div>
-        <div class="weather-rain-text"><span class="lao">${lo}</span> · ${esc(en)}</div>
+        <div class="weather-rain-text">${esc(en)}</div>
       </div>`;
   }
 
@@ -3821,7 +3819,7 @@ function weatherWidgetHtml() {
     <div class="weather-bar weather-dry">
       <div class="weather-disc">${weatherIconHtml(cat, w.is_day, 17)}</div>
       <div class="weather-dry-text">
-        <div class="weather-dry-now">${Math.round(w.temp_c)}&deg; &middot; <span class="lao">${WEATHER_LABELS_LO[cat] || WEATHER_LABELS_LO.cloudy}</span></div>
+        <div class="weather-dry-now">${Math.round(w.temp_c)}&deg; &middot; ${LANG === 'lo' ? (WEATHER_LABELS_LO[cat] || WEATHER_LABELS_LO.cloudy) : (WEATHER_LABELS_EN[cat] || WEATHER_LABELS_EN.cloudy)}</div>
         <div class="weather-dry-read">${esc(weatherReadHtml(cat, w.temp_c, w.is_day))}</div>
       </div>
     </div>`;
@@ -3843,7 +3841,7 @@ function weatherWidgetHtml() {
 // the rain may well be planning tomorrow.
 function outdoorNoteHtml(v) {
   if (v.outdoor !== true || !rainState()) return '';
-  return '<div class="t-note">open-air &middot; may close in rain</div>';
+  return `<div class="t-note">${tr('open-air · may close in rain')}</div>`;
 }
 // Open-Meteo's terms ask for attribution wherever the data shows — same
 // small dim treatment as the OpenStreetMap routing credit (#routeAttribution
@@ -3852,7 +3850,7 @@ function outdoorNoteHtml(v) {
 // the same state.weather check as the widget itself: crediting a source for
 // data that isn't currently on screen would be worse than not crediting it.
 const weatherAttributionHtml = () =>
-  state.weather ? '<div class="hint">forecast &middot; Open-Meteo &middot; local showers can differ</div>' : '';
+  state.weather ? `<div class="hint">${tr('forecast · Open-Meteo · local showers can differ')}</div>` : '';
 
 /* mobile bottom nav — same stroke-icon style as icoLocate/icoSun/icoMoon
    above (24x24 viewBox, stroke-width 2, currentColor) rather than emoji,
@@ -4081,7 +4079,7 @@ function renderMarkers() {
     el.innerHTML = `
       ${pinSVG(hot ? 'var(--flame)' : COLORS[v.type] || 'var(--mute)', hot ? 1.25 : 1, variant)}
       <div class="m-label">${esc(markerLabel(v))}</div>
-      ${hot ? `<div class="m-sub" style="color:var(--flame)">tonight</div>` : ''}`;
+      ${hot ? `<div class="m-sub" style="color:var(--flame)">${tr('tonight')}</div>` : ''}`;
     el.addEventListener('click', () => openVenue(v.id));
 
     /* visual de-overlap only — real coords stay in data and directions */
@@ -4203,7 +4201,7 @@ function openStatus(v) {
   // hours_note covers venues with genuinely no daily schedule (e.g. an
   // exhibition centre that only opens for events) — "hours unconfirmed"
   // would wrongly imply nobody checked
-  if (!v.hours) return { open: false, label: v.hours_note || 'hours unconfirmed' };
+  if (!v.hours) return { open: false, label: v.hours_note ? tr(v.hours_note) : tr('hours unconfirmed') };
   const now = new Date();
   const today = DAYS[now.getDay()];
   const yesterday = DAYS[(now.getDay() + 6) % 7];
@@ -4212,18 +4210,18 @@ function openStatus(v) {
   // spillover from yesterday (e.g. "17:00-25:30" = open till 1:30 am)
   const y = parseHours(v.hours[yesterday]);
   if (y && y.close > 1440 && mins < y.close - 1440) {
-    return { open: true, label: `open until ${fmtTime(y.close - 1440)}` };
+    return { open: true, label: tr('open until {time}', { time: fmtTime(y.close - 1440) }) };
   }
   const t = parseHours(v.hours[today]);
-  if (!t) return { open: false, label: 'closed today' };
+  if (!t) return { open: false, label: tr('closed today') };
   if (mins < t.open) {
     // openingSoon: within the hour — see statusPillHtml()'s flame tier
-    return { open: false, openingSoon: t.open - mins <= 60, label: `opens ${fmtTime(t.open)}` };
+    return { open: false, opensLater: true, openingSoon: t.open - mins <= 60, label: tr('opens {time}', { time: fmtTime(t.open) }) };
   }
   if (mins < Math.min(t.close, 1440) || t.close > 1440) {
-    return { open: true, label: `open until ${fmtTime(t.close % 1440)}` };
+    return { open: true, label: tr('open until {time}', { time: fmtTime(t.close % 1440) }) };
   }
-  return { open: false, label: 'closed' };
+  return { open: false, label: tr('closed') };
 }
 
 // small "Open"/"Opens 5 pm"/"Closed" pill for a card's photo corner — a
@@ -4243,11 +4241,11 @@ function statusPillHtml(v, full) {
     // "Open · lively" when someone who checked in said so lately
     const vb = vibeFor(v.id);
     const c = vb && CROWDS.find(x => x.id === vb.crowd);
-    if (c) return `<span class="status-pill open">Open · ${esc(c.en.toLowerCase())}${vb.live ? ` ${icoMusic(10)}` : ''}</span>`;
-    return `<span class="status-pill open">${esc(full ? cap(st.label) : 'Open')}</span>`;
+    if (c) return `<span class="status-pill open">${tr('Open')} · ${esc(LANG === 'lo' ? c.lo : c.en.toLowerCase())}${vb.live ? ` ${icoMusic(10)}` : ''}</span>`;
+    return `<span class="status-pill open">${esc(full ? cap(st.label) : tr('Open'))}</span>`;
   }
   if (st.openingSoon) return `<span class="status-pill soon">${esc(cap(st.label))}</span>`;
-  return `<span class="status-pill closed">Closed</span>`;
+  return `<span class="status-pill closed">${tr('Closed')}</span>`;
 }
 
 // wraps a card's photo <img> so statusPillHtml() can sit absolutely
@@ -4335,12 +4333,8 @@ function parseHours(str) {
   return { open: toMins(a), close: toMins(b) };
 }
 const toMins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
-const fmtTime = m => {
-  const h = Math.floor(m / 60) % 24, mm = m % 60;
-  const ap = h >= 12 ? 'pm' : 'am';
-  const hh = h % 12 === 0 ? 12 : h % 12;
-  return mm ? `${hh}:${String(mm).padStart(2, '0')} ${ap}` : `${hh} ${ap}`;
-};
+// "11:30 pm" in English, "23:30" in Lao (clockL in js/i18n.js)
+const fmtTime = m => clockL(m);
 
 /* ---------- sheet: home ---------- */
 function opensLate(v) {
@@ -4387,7 +4381,8 @@ function bigCard(v, sub, photoOverride) {
   // (which is venueLine()'s "distance · status") because the status is
   // already on the photo's pill, and repeating it here is what made the
   // line too long to also carry a name.
-  const lo = (v.name_lo || '').trim();
+  // the Lao name leads in Lao; English mode shows the English name only
+  const lo = LANG === 'lo' ? (v.name_lo || '').trim() : '';
   const enName = esc(v.short_name || v.name);
   const d = distanceTo(v);
   const nameHtml = lo
@@ -4629,7 +4624,7 @@ function wheelResultCardHtml(v) {
         <span class="wheel-card-name">${esc(v.short_name || v.name)}</span>
         <span class="wheel-card-sub">${esc(cap(st.label))}${v.area ? ' · ' + esc(v.area) : ''}</span>
       </span>
-      <span class="wheel-card-go">Open ›</span>
+      <span class="wheel-card-go">${tr('Open ›')}</span>
     </button>`;
 }
 
@@ -4647,17 +4642,17 @@ function wheelClosedResultHtml(v) {
   const st = openStatus(v);
   let line;
   if (!v.hours) {
-    line = `${name} won — its hours aren't confirmed, so check before you go`;
-  } else if (st.label.startsWith('opens ')) {
-    line = `${name} won — it's closed now, ${st.label}`;
+    line = tr("{name} won — its hours aren't confirmed, so check before you go", { name });
+  } else if (st.opensLater) {
+    line = tr("{name} won — it's closed now, {opens}", { name, opens: st.label });
   } else {
     const t = parseHours(v.hours[DAYS[(new Date().getDay() + 1) % 7]]);
-    line = `${name} won — it's closed now${t ? `, opens ${fmtTime(t.open)} tomorrow` : ''}`;
+    line = t ? tr("{name} won — it's closed now, opens {time} tomorrow", { name, time: fmtTime(t.open) }) : tr("{name} won — it's closed now", { name });
   }
   return `
     <div class="wheel-closed" role="status">
       <span class="wheel-closed-line">${esc(line)}</span>
-      <button type="button" class="wheel-closed-hours" data-wheel-open="${esc(v.id)}">Hours ›</button>
+      <button type="button" class="wheel-closed-hours" data-wheel-open="${esc(v.id)}">${tr('Hours ›')}</button>
     </div>`;
 }
 
@@ -4713,15 +4708,15 @@ function openWheel(opts = {}) {
   if (!shared && slices.length < 2) {
     const one = (VENUE_TYPE_META[filter]?.one || 'place').toLowerCase();
     showToast(slices.length === 1
-      ? `Only one ${one} open right now — ${slices[0].short_name || slices[0].name}`
-      : `No ${one}s open right now — nothing to spin yet`);
+      ? tr('Only one {type} open right now — {name}', { type: one, name: slices[0].short_name || slices[0].name })
+      : tr('No {type}s open right now — nothing to spin yet', { type: one }));
     return;
   }
 
   const spinnable = slices.length >= 2 && !!winner;
 
   closeWheel();
-  const title = `Which one ${isNight() ? 'tonight' : 'today'}? · <span class="lao">ເລືອກບ່ອນໃດດີ?</span>`;
+  const title = isNight() ? tr('Which one tonight?') : tr('Which one today?');
 
   /* The closed note, verbatim from the brief's shape. Only ever shown for a
      shared wheel, because a local one is built from open venues and can
@@ -4729,14 +4724,14 @@ function openWheel(opts = {}) {
      venues: the point is "this link is a bit stale", not a roll-call. */
   const closedNote = closedCount
     ? `<div class="wheel-note">${closedCount === 1
-        ? '1 place on this wheel is closed now'
-        : `${closedCount} places on this wheel are closed now`} — ${closedCount === 1 ? 'it has' : 'they have'} been left off.</div>`
+        ? tr('1 place on this wheel is closed now — it has been left off.')
+        : tr('{n} places on this wheel are closed now — they have been left off.', { n: closedCount })}</div>`
     : '';
 
   const emptyNote = spinnable ? '' :
     `<div class="wheel-note wheel-note-empty">${openCount === 1
-      ? 'Only one place on this wheel is open right now, so there is nothing to spin.'
-      : 'Nothing on this wheel is open right now.'}</div>`;
+      ? tr('Only one place on this wheel is open right now, so there is nothing to spin.')
+      : tr('Nothing on this wheel is open right now.')}</div>`;
   // nothing to spin AND the fixed winner is shut: still say who won, rather
   // than leaving the friend to wonder what everyone else is looking at
   const staticResult = !spinnable && winnerClosed ? wheelClosedResultHtml(winner) : '';
@@ -4744,11 +4739,11 @@ function openWheel(opts = {}) {
   const ov = document.createElement('div');
   ov.className = 'wheel-pop';
   ov.innerHTML = `
-    <div class="wheel-sheet" role="dialog" aria-modal="true" aria-label="Spin the wheel">
+    <div class="wheel-sheet" role="dialog" aria-modal="true" aria-label="${tr('Spin the wheel')}">
       <div class="wheel-grip"></div>
       <div class="wheel-head">
         <span class="wheel-title">${title}</span>
-        <button type="button" class="wheel-close" aria-label="Close">✕</button>
+        <button type="button" class="wheel-close" aria-label="${tr('Close')}">✕</button>
       </div>
       <div class="wheel-body">
         ${spinnable ? `
@@ -4767,11 +4762,11 @@ function openWheel(opts = {}) {
         ${spinnable ? `
         <div class="wheel-result" aria-live="polite"></div>
         <div class="wheel-actions">
-          <button type="button" class="wheel-btn wheel-btn-go" data-wheel-spin>Spin</button>
-          <button type="button" class="wheel-btn wheel-btn-2nd" data-wheel-share>Share this wheel</button>
+          <button type="button" class="wheel-btn wheel-btn-go" data-wheel-spin>${tr('Spin')}</button>
+          <button type="button" class="wheel-btn wheel-btn-2nd" data-wheel-share>${tr('Share this wheel')}</button>
         </div>` : `
         <div class="wheel-actions">
-          <button type="button" class="wheel-btn wheel-btn-2nd" data-wheel-browse>See what's open</button>
+          <button type="button" class="wheel-btn wheel-btn-2nd" data-wheel-browse>${tr("See what's open")}</button>
         </div>`}
       </div>
     </div>`;
@@ -4832,7 +4827,7 @@ function spinWheel() {
   const btn = ov.querySelector('[data-wheel-spin]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (btn) { btn.disabled = true; btn.textContent = 'Spinning…'; }
+  if (btn) { btn.disabled = true; btn.textContent = tr('Spinning…'); }
 
   if (g) {
     g.style.transition = reduced ? 'none' : 'transform 3s cubic-bezier(.16,.84,.26,1)';
@@ -4859,7 +4854,7 @@ function spinWheel() {
       // is nothing to spin again. A local one re-rolls with a fresh seed.
       if (shared) { btn.remove(); }
       else {
-        btn.textContent = 'Spin again';
+        btn.textContent = tr('Spin again');
         btn.classList.remove('wheel-btn-go');
         btn.classList.add('wheel-btn-2nd');
         btn.onclick = () => openWheel({ filter: state.filter });
@@ -4927,12 +4922,11 @@ function pickBannerHtml(v) {
   return `<div class="pick-banner" role="status">
     <img class="pick-phai" src="assets/mascot/phai-delighted.svg" alt="" width="200" height="240" draggable="false">
     <div class="pick-text">
-      <div class="pick-lo lao">ໄຟເລືອກໃຫ້ແລ້ວ!</div>
-      <div class="pick-en">Phai picked this one</div>
+      <div class="pick-en">${tr('Phai picked this one')}</div>
     </div>
     <div class="pick-actions">
-      ${p.shared ? '' : '<button type="button" class="pick-btn" data-pick-again>Spin again</button>'}
-      <button type="button" class="pick-btn pick-btn-share" data-pick-share aria-label="Share the result">${icoShare(16)}</button>
+      ${p.shared ? '' : `<button type="button" class="pick-btn" data-pick-again>${tr('Spin again')}</button>`}
+      <button type="button" class="pick-btn pick-btn-share" data-pick-share aria-label="${tr('Share the result')}">${icoShare(16)}</button>
     </div>
   </div>`;
 }
@@ -4948,10 +4942,10 @@ function bindPickBanner() {
     const v = venueById(p.id);
     const name = v ? (v.short_name || v.name) : '';
     return shareOrCopy({
-      title: 'Linshdee — the wheel picked',
-      text: `ໄຟເລືອກ ${name} ໃຫ້ແລ້ວ!\nThe wheel picked ${name}. Same wheel, same answer:`,
+      title: tr('Linshdee — the wheel picked'),
+      text: tr('The wheel picked {name}. Same wheel, same answer:', { name }),
       url: wheelShareUrl(p.ids, p.seed),
-      copied: 'Link copied — paste it to the group',
+      copied: tr('Link copied — paste it to the group'),
     });
   });
 }
@@ -4968,11 +4962,11 @@ function shareWheel() {
   // here and in the overlay title and functions/index.js's og block so the
   // link, the preview and the page all say the same thing. Not yet checked
   // by a native speaker.
-  const text = `ເລືອກບ່ອນໃດດີ?\nWhich one ${isNight() ? 'tonight' : 'today'}? Spin the wheel:`;
+  const text = isNight() ? tr('Which one tonight? Spin the wheel:') : tr('Which one today? Spin the wheel:');
   return shareOrCopy({
-    title: 'Linshdee — spin the wheel',
+    title: tr('Linshdee — spin the wheel'),
     text, url,
-    copied: 'Wheel link copied — paste it to the group',
+    copied: tr('Wheel link copied — paste it to the group'),
   });
 }
 
@@ -5137,7 +5131,7 @@ function skRow() {
 // the You screen while /api/me (and the bits that come with it) load:
 // flame card, challenge card, then a short list, as on the real screen
 function youSkeletonHtml() {
-  return `<div class="fl-wrap sk-page" aria-busy="true" aria-label="Loading">
+  return `<div class="fl-wrap sk-page" aria-busy="true" aria-label="${tr('Loading')}">
     <div class="fl-card sk-card sk-center">
       <div class="sk sk-circle"></div>${skLine(38, 'sk-lg')}${skLine(26, 'sk-sm')}${skLine(60)}
     </div>
@@ -5185,7 +5179,7 @@ function lightboxRender() {
   const { photos, index, ov } = lightbox;
   const img = ov.querySelector('.lightbox-img');
   img.src = cloudinaryUrl(photos[index], 1600);
-  img.alt = `Photo ${index + 1} of ${photos.length}`;
+  img.alt = tr('Photo {a} of {b}', { a: index + 1, b: photos.length });
   ov.querySelector('.lightbox-count').textContent = photos.length > 1 ? `${index + 1} / ${photos.length}` : '';
   ov.querySelector('.lightbox-prev').hidden = photos.length <= 1;
   ov.querySelector('.lightbox-next').hidden = photos.length <= 1;
@@ -5222,11 +5216,11 @@ function openLightbox(photos, index) {
   const ov = document.createElement('div');
   ov.className = 'lightbox';
   ov.innerHTML = `
-    <button type="button" class="lightbox-close" aria-label="Close">✕</button>
-    <button type="button" class="lightbox-prev" aria-label="Previous photo">‹</button>
+    <button type="button" class="lightbox-close" aria-label="${tr('Close')}">✕</button>
+    <button type="button" class="lightbox-prev" aria-label="${tr('Previous photo')}">‹</button>
     <img class="lightbox-img" alt="">
     <!-- alt is filled in by lightboxRender() once the index is known -->
-    <button type="button" class="lightbox-next" aria-label="Next photo">›</button>
+    <button type="button" class="lightbox-next" aria-label="${tr('Next photo')}">›</button>
     <div class="lightbox-count"></div>`;
   document.body.appendChild(ov);
   lightbox = { photos, index, ov };
@@ -5385,9 +5379,9 @@ function observeCollageCards() {
 // honestly at a glance
 function collageStatusLine(v) {
   const st = openStatus(v);
-  const statusPart = (st.open || /^closed/.test(st.label) || !v.hours)
+  const statusPart = (st.open || !st.opensLater || !v.hours)
     ? st.label
-    : `closed · ${st.label}`;
+    : `${tr('closed')} · ${st.label}`;
   // reachable in principle even for a pending venue (no confirmed lat/lng —
   // see CLAUDE.md's pin_status rule) reached via openVibePop()'s unfiltered
   // café list — same null-coordinate guard as venueLine()
@@ -5467,7 +5461,7 @@ function collageCardHtml(v) {
   const facts = [];
   if (v.contact?.phone) facts.push('📞');
   if (v.parking?.note) facts.push('🅿');
-  if (photos.length) facts.push(`${photos.length} photo${photos.length === 1 ? '' : 's'}`);
+  if (photos.length) facts.push(plural(photos.length, 'photo', 'photos'));
   // closed venues stay visible, just dimmed (item 1: never hide, someone
   // looking at 4pm for tonight still wants to see a bar that opens at 8)
   return `
@@ -5495,6 +5489,14 @@ function collageCardHtml(v) {
 // hardcoded here, so a key mismatch would just show a 0-count tag rather
 // than silently misbehave. label_lo stays null until Kar writes it himself —
 // do not machine-translate (see CLAUDE.md).
+// the label in the current language: label_lo where Kar wrote one, else the
+// English through the dictionary (js/lo.js)
+const labelL = o => LANG === 'lo' ? (o.label_lo || tr(o.label)) : o.label;
+
+// a badge's name in the current language: the server's name_lo (Kar's own,
+// migrations 003/019) where it came with one, else the dictionary
+const badgeNameL = b => LANG === 'lo' ? (b.name_lo || tr(b.name)) : b.name;
+
 const VIBE_TAGS = [
   { key: 'under-trees', label: 'Under the trees', label_lo: null }, // TODO(Kar): Lao label
   { key: 'tucked-away', label: 'Small and quiet', label_lo: null }, // TODO(Kar): Lao label
@@ -5624,12 +5626,11 @@ function restartAnim(el, cls) {
 // that type in state.venues: real data, not a popularity figure (CLAUDE.md).
 function typeCardHtml(t) {
   const count = state.venues.filter(v => v.type === t.key).length;
-  const lo = t.label_lo ? ` · <span class="lao">${esc(t.label_lo)}</span>` : '';
   return `<button type="button" class="vibe-card ms-type-card" data-mood-type="${t.key}" ${count === 0 ? 'disabled' : ''}>
     <span class="vibe-card-illus">${MOOD_TYPE_ILLUS[t.key] || ''}</span>
     <span class="vibe-card-body">
-      <span class="vibe-card-label">${esc(t.label)}${lo}</span>
-      <span class="vibe-card-count">${count} place${count === 1 ? '' : 's'}</span>
+      <span class="vibe-card-label">${esc(labelL(t))}</span>
+      <span class="vibe-card-count">${plural(count, 'place', 'places')}</span>
     </span>
   </button>`;
 }
@@ -5647,8 +5648,8 @@ function vibeCardHtml(t, venues) {
   return `<button type="button" class="vibe-card" data-vibe-tag="${t.key}" ${count === 0 ? 'disabled' : ''}>
     <span class="vibe-card-illus">${MOOD_ILLUS[t.key]}</span>
     <span class="vibe-card-body">
-      <span class="vibe-card-label">${esc(t.label)}</span>
-      <span class="vibe-card-count">${count} place${count === 1 ? '' : 's'}</span>
+      <span class="vibe-card-label">${esc(labelL(t))}</span>
+      <span class="vibe-card-count">${plural(count, 'place', 'places')}</span>
     </span>
   </button>`;
 }
@@ -5771,12 +5772,11 @@ const TYPE_LIST_ILLUS = {
 // empty list never reaches here (see typeListsFor()). The count is a plain
 // count of the venues in the list, not a popularity figure (CLAUDE.md).
 function listCardHtml(def, venues) {
-  const lo = def.label_lo ? ` · <span class="lao">${esc(def.label_lo)}</span>` : '';
   return `<button type="button" class="vibe-card ms-type-card" data-list-key="${def.key}">
     <span class="vibe-card-illus">${TYPE_LIST_ILLUS[def.key] || ''}</span>
     <span class="vibe-card-body">
-      <span class="vibe-card-label">${esc(def.label)}${lo}</span>
-      <span class="vibe-card-count">${venues.length} place${venues.length === 1 ? '' : 's'}</span>
+      <span class="vibe-card-label">${esc(labelL(def))}</span>
+      <span class="vibe-card-count">${plural(venues.length, 'place', 'places')}</span>
     </span>
   </button>`;
 }
@@ -5816,8 +5816,8 @@ const WELCOME_SLIDES = [
     photoLight: 'v1788348856/cafecard1_egqeb6',
     phai: 'phai-idle',
     titleLo: 'ຫຼິ່ນໃສດີ?',
-    title: 'Where should we hang out?',
-    body: 'Cafés, bars and what’s on in Vientiane, every place added by hand, not scraped off the internet.',
+    title: tr('Where should we hang out?'),
+    body: tr('Cafés, bars and what’s on in Vientiane, every place added by hand, not scraped off the internet.'),
   },
   {
     key: 'open',
@@ -5827,8 +5827,8 @@ const WELCOME_SLIDES = [
     photoLight: 'v1788348889/ilustait2_u0sfrv',
     phai: 'phai-delighted',
     titleLo: 'ເປີດຢູ່ບໍ່?',
-    title: 'Know what’s open',
-    body: 'Real opening hours for every place, so you never walk up to a shut door.',
+    title: tr('Know what’s open'),
+    body: tr('Real opening hours for every place, so you never walk up to a shut door.'),
   },
   {
     key: 'near',
@@ -5836,15 +5836,15 @@ const WELCOME_SLIDES = [
     photoLight: 'v1788348856/cafecard2_tuubpu',
     phai: 'phai-looking-over',
     titleLo: 'ໃກ້ຂ້ອຍ',
-    title: 'Close to you',
-    body: 'Turn on location to sort places by distance and get directions. It stays on your phone, and only reaches us when you check in or ask for directions.',
+    title: tr('Close to you'),
+    body: tr('Turn on location to sort places by distance and get directions. It stays on your phone, and only reaches us when you check in or ask for directions.'),
   },
   {
     key: 'flame',
     phai: 'phai-idle',
     titleLo: 'ເຊັກອິນ',
-    title: 'Check in, level up',
-    body: 'At a place? Check in. A new place earns 25 embers, embers raise your level, and there are badges and a new challenge every month. You have to really be there. Sign in with Google from the You tab whenever you like.',
+    title: tr('Check in, level up'),
+    body: tr('At a place? Check in. A new place earns 25 embers, embers raise your level, and there are badges and a new challenge every month. You have to really be there. Sign in with Google from the You tab whenever you like.'),
   },
   // Nov 2026: what a person should know before they hand over location and
   // a Google account, and the one place the terms and privacy policy are
@@ -5853,13 +5853,13 @@ const WELCOME_SLIDES = [
   {
     key: 'privacy',
     phai: 'phai-looking-over',
-    chip: 'Private by default',
+    chip: tr('Private by default'),
     titleLo: 'ຂໍ້ມູນຂອງເຈົ້າ',
-    title: 'Your data stays yours',
+    title: tr('Your data stays yours'),
     points: [
-      'Browsing needs no account.',
-      'Your check-ins, ratings and rankings are only visible to you. Places show counts, never names.',
-      'Signing in keeps your Google ID and a username. No email, no contacts.',
+      tr('Browsing needs no account.'),
+      tr('Your check-ins, ratings and rankings are only visible to you. Places show counts, never names.'),
+      tr('Signing in keeps your Google ID and a username. No email, no contacts.'),
     ],
   },
 ];
@@ -5882,15 +5882,15 @@ function welcomeOpenLine() {
   const live = state.venues.filter(v => v.pin_status !== 'pending');
   const open = live.filter(v => openStatus(v).open).length;
   if (open > 0) {
-    return `<div class="mi-live"><span class="mi-live-dot" aria-hidden="true"></span>${open} ${open === 1 ? 'place is' : 'places are'} open right now</div>`;
+    return `<div class="mi-live"><span class="mi-live-dot" aria-hidden="true"></span>${open === 1 ? tr('1 place is open right now') : tr('{n} places are open right now', { n: open })}</div>`;
   }
-  return live.length ? `<div class="mi-live mi-live-quiet">Hours for all ${live.length} places</div>` : '';
+  return live.length ? `<div class="mi-live mi-live-quiet">${tr('Hours for all {n} places', { n: live.length })}</div>` : '';
 }
 
 // "Terms of Use and Privacy Policy", each opening its page in a new tab
 // (legal/*.html, shipped with the website and the app's copy of it)
 function legalLinks() {
-  return `<a href="legal/terms.html" target="_blank" rel="noopener">Terms of Use</a> and <a href="legal/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>`;
+  return `<a href="legal/terms.html" target="_blank" rel="noopener">${tr('Terms of Use')}</a> ${tr('and')} <a href="legal/privacy.html" target="_blank" rel="noopener">${tr('Privacy Policy')}</a>`;
 }
 
 function welcomeSlideHtml(s, i) {
@@ -5902,17 +5902,16 @@ function welcomeSlideHtml(s, i) {
          <span class="mi-glow"></span>
          ${[0, 1, 2, 3, 4, 5].map(n => `<span class="mi-ember mi-ember-${n}"></span>`).join('')}
          <img class="mi-phai-big" src="assets/mascot/${s.phai}.svg" alt="" width="200" height="240" draggable="false">
-         <span class="mi-chip${s.chip ? ' mi-chip-quiet' : ''}">${esc(s.chip || '+25 embers · first visit')}</span>
+         <span class="mi-chip${s.chip ? ' mi-chip-quiet' : ''}">${esc(s.chip || tr('+25 embers · first visit'))}</span>
        </div>`;
   const extra = s.key === 'open' ? welcomeOpenLine()
     : s.key === 'near' ? '<div class="mi-loc" data-mi-loc aria-live="polite"></div>'
-    : s.key === 'privacy' ? `<p class="mi-agree">By using Linshdee you agree to the ${legalLinks()}.</p>`
+    : s.key === 'privacy' ? `<p class="mi-agree">${tr('By using Linshdee you agree to the {links}.', { links: legalLinks() })}</p>`
     : '';
   return `<div class="mi-slide mi-slide-${s.key}" data-mi-index="${i}">
     <div class="mi-art">${art}</div>
     <div class="mi-copy">
-      <div class="mi-title lao">${esc(s.titleLo)}</div>
-      <div class="mi-title-en">${esc(s.title)}</div>
+      <div class="mi-title${LANG === 'lo' ? ' lao' : ''}">${esc(LANG === 'lo' ? s.titleLo : s.title)}</div>
       ${s.body ? `<p class="mi-sub">${esc(s.body)}</p>` : ''}
       ${s.points ? `<ul class="mi-points">${s.points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       ${extra}
@@ -6035,17 +6034,17 @@ function showMoodIntro({ startAtMood = false } = {}) {
             <div class="ms-step on" data-ms-step="type">
               <div class="vibe-chooser">
                 <div class="vibe-chooser-h">
-                  <div class="vibe-chooser-title lao">ຢາກໄປໃສດີ?</div>
-                  <div class="vibe-chooser-sub">Pick what you feel like.</div>
+                  <div class="vibe-chooser-title${LANG === 'lo' ? ' lao' : ''}">${tr('Where do you feel like going?')}</div>
+                  <div class="vibe-chooser-sub">${tr('Pick what you feel like.')}</div>
                 </div>
                 <div class="vibe-cards ms-type-cards">${MOOD_TYPES.map(typeCardHtml).join('')}</div>
-                <button type="button" class="vibe-any" data-mood-intro-skip>Just show me around</button>
+                <button type="button" class="vibe-any" data-mood-intro-skip>${tr('Just show me around')}</button>
               </div>
             </div>
             <div class="ms-step" data-ms-step="mood">
               <div class="vibe-chooser">
                 <div class="vibe-chooser-h ms-mood-h">
-                  <button type="button" class="ms-back" data-ms-back aria-label="Back">‹</button>
+                  <button type="button" class="ms-back" data-ms-back aria-label="${tr('Back')}">‹</button>
                   <div>
                     <div class="vibe-chooser-title" data-ms-mood-title></div>
                     <div class="vibe-chooser-sub" data-ms-mood-sub></div>
@@ -6062,18 +6061,18 @@ function showMoodIntro({ startAtMood = false } = {}) {
   ov.className = 'mood-intro';
   ov.setAttribute('role', 'dialog');
   ov.setAttribute('aria-modal', 'true');
-  ov.setAttribute('aria-label', 'Welcome to Linshdee');
+  ov.setAttribute('aria-label', tr('Welcome to Linshdee'));
   ov.innerHTML = `
     <div class="mi-viewport" data-mi-viewport>
       ${WELCOME_SLIDES.map((s, i) => welcomeSlideHtml(s, i)).join('')}
       ${moodSlideHtml}
     </div>
-    <button type="button" class="mi-skip" data-mi-skip>Skip</button>
+    ${langBtnHtml('mi-lang')}<button type="button" class="mi-skip" data-mi-skip>${tr('Skip')}</button>
     <div class="mi-controls">
       ${miDotsHtml(totalSlides, startIndex)}
       <div class="mi-actions">
-        <button type="button" class="mi-btn mi-btn-2nd" data-mi-later hidden>Not now</button>
-        <button type="button" class="mi-btn mi-btn-go" data-mi-next>Next</button>
+        <button type="button" class="mi-btn mi-btn-2nd" data-mi-later hidden>${tr('Not now')}</button>
+        <button type="button" class="mi-btn mi-btn-go" data-mi-next>${tr('Next')}</button>
       </div>
     </div>`;
   document.body.appendChild(ov);
@@ -6092,9 +6091,9 @@ function showMoodIntro({ startAtMood = false } = {}) {
   // location page state: 'idle' | 'asking' | 'on' | 'blocked' | 'failed'
   let locState = state.userPos ? 'on' : 'idle';
   const LOC_COPY = {
-    on: '<span class="mi-loc-ok">✓</span> Location is on — places are sorted by distance.',
-    blocked: 'Location is blocked for this site. You can allow it later in your browser settings — everything else still works.',
-    failed: 'Couldn’t get a fix just now. You can try again any time from “near me”.',
+    on: '<span class="mi-loc-ok">✓</span> ' + tr('Location is on — places are sorted by distance.'),
+    blocked: tr('Location is blocked for this site. You can allow it later in your browser settings — everything else still works.'),
+    failed: tr('Couldn’t get a fix just now. You can try again any time from “near me”.'),
   };
   const renderLoc = () => {
     if (!locBox) return;
@@ -6111,8 +6110,8 @@ function showMoodIntro({ startAtMood = false } = {}) {
     laterBtn.hidden = !asking;
     nextBtn.disabled = locState === 'asking' && idx === nearIndex;
     nextBtn.textContent = asking
-      ? (locState === 'asking' ? 'Finding you…' : 'Use my location')
-      : (idx === lastIndex ? 'Let’s go' : 'Next');
+      ? (locState === 'asking' ? tr('Finding you…') : tr('Use my location'))
+      : (idx === lastIndex ? tr('Let’s go') : tr('Next'));
   };
 
   // permission already granted (a returning browser, or a second device):
@@ -6254,9 +6253,8 @@ function showMoodIntro({ startAtMood = false } = {}) {
   const fillMoodStep = (t) => {
     if (moodType === t.key) return;
     moodType = t.key;
-    const lo = t.label_lo ? ` · <span class="lao">${esc(t.label_lo)}</span>` : '';
-    moodTitleEl.innerHTML = `${esc(t.label)}${lo}`;
-    moodSubEl.textContent = t.moods ? 'What kind of place?' : 'What are you after?';
+    moodTitleEl.innerHTML = esc(labelL(t));
+    moodSubEl.textContent = t.moods ? tr('What kind of place?') : tr('What are you after?');
     moodCardsEl.classList.toggle('ms-type-cards', !t.moods);
     moodCardsEl.innerHTML = t.moods
       ? VIBE_TAGS.map(tag => vibeCardHtml(tag, state.venues.filter(v => v.type === t.key))).join('')
@@ -6300,7 +6298,7 @@ function showMoodIntro({ startAtMood = false } = {}) {
 // someone's looking for it
 function moodRelinkHtml() {
   if (!anyVibeTagged()) return '';
-  return `<button type="button" class="mood-relink lao" data-mood-relink>ຢາກໄປໃສດີ?</button>`;
+  return `<button type="button" class="mood-relink${LANG === 'lo' ? ' lao' : ''}" data-mood-relink>${tr('Where do you feel like going?')}</button>`;
 }
 
 // drops someone on the home list already filtered to one venue type — used
@@ -6361,9 +6359,7 @@ function openVibePop(tagKey, type = 'cafe') {
     : tagKey === 'any' ? pool
     : pool.filter(v => (v.vibe || []).includes(tagKey));
   const def = VIBE_TAGS.find(t => t.key === tagKey);
-  const title = listDef ? listDef.label : def ? def.label : 'Anything';
-  const titleLo = listDef ? listDef.label_lo : def ? def.label_lo : null;
-  const titleHtml = `${esc(title)}${titleLo ? ` · <span class="lao">${esc(titleLo)}</span>` : ''}`;
+  const titleHtml = esc(listDef ? labelL(listDef) : def ? labelL(def) : tr('Anything'));
 
   const ov = document.createElement('div');
   ov.className = 'vibe-pop';
@@ -6372,13 +6368,13 @@ function openVibePop(tagKey, type = 'cafe') {
       <div class="vibe-pop-grip"></div>
       <div class="vibe-pop-head">
         <span class="vibe-pop-title">${titleHtml} <span class="vibe-pop-count">· ${matches.length}</span></span>
-        <button type="button" class="vibe-pop-close" aria-label="Close">✕</button>
+        <button type="button" class="vibe-pop-close" aria-label="${tr('Close')}">✕</button>
       </div>
       <div class="vibe-pop-body">
         ${matches.length
           ? matches.map(v => collageCardHtml(v)).join('')
-          : `<div class="sec-empty">Nothing here right now.</div>`}
-        <button type="button" class="vibe-pop-all" data-vibe-see-all>See all · <span class="lao">ເບິ່ງທັງໝົດ</span></button>
+          : `<div class="sec-empty">${tr('Nothing here right now.')}</div>`}
+        <button type="button" class="vibe-pop-all" data-vibe-see-all>${tr('See all')}</button>
       </div>
     </div>`;
   document.body.appendChild(ov);
@@ -6736,15 +6732,15 @@ function homeDiscoverHeaderHtml() {
     <div class="s-subrow home-top">
       <div class="home-top-brand">${brandTagHtml()}</div>
       ${weatherWidgetHtml()}
+      ${langBtnHtml()}
     </div>
-    <h1 class="home-q"><span class="home-q-lo lao">${night ? 'ຄືນນີ້' : 'ມື້ນີ້'}ຫຼິ່ນໃສດີ?</span>
-      <span class="home-q-en">Where should we hang out ${night ? 'tonight' : 'today'}?</span></h1>
+    <h1 class="home-q"><span class="home-q-lo${LANG === 'lo' ? ' lao' : ''}">${night ? tr('Where should we hang out tonight?') : tr('Where should we hang out today?')}</span></h1>
     <div id="homeSearchSentinel"></div>
     <div class="home-search-bar">
       <label class="home-search" role="search">
         <span class="home-search-ico">${icoSearch(18)}</span>
         <input id="homeSearch" type="search" autocomplete="off" enterkeyhint="search"
-          placeholder="Search places &amp; events" aria-label="Search places and events">
+          placeholder="${tr('Search places & events')}" aria-label="${tr('Search places and events')}">
       </label>
     </div>
     <div id="homeBody">
@@ -6777,9 +6773,9 @@ function typeHeroHeaderHtml(f) {
   return `
     <div class="s-subrow home-top">
       <div class="home-top-brand">${brandTagHtml()}</div>
+      ${langBtnHtml()}
     </div>
-    <h1 class="home-q"><span class="home-q-lo lao">${esc(lo)}</span>
-      <span class="home-q-en">${esc(en)}</span></h1>`;
+    <h1 class="home-q"><span class="home-q-lo${LANG === 'lo' ? ' lao' : ''}">${esc(LANG === 'lo' ? lo : en)}</span></h1>`;
 }
 
 // round category buttons, one per filter the chip row offers — Bars, Cafes,
@@ -6839,10 +6835,10 @@ function homeCategoriesHtml() {
   const keys = FILTER_ORDER.filter(k => k !== 'all' && !chipBarEl.querySelector(`.chip[data-filter="${k}"]`)?.hidden);
   const label = k => k === 'event'
     ? { lo: 'ອີເວັນ', en: 'Events' }
-    : { lo: VENUE_TYPE_META[k].label_lo, en: VENUE_TYPE_META[k].label };
+    : { lo: VENUE_TYPE_META[k].label_lo, en: VENUE_TYPE_META[k].label_en || VENUE_TYPE_META[k].label };
   const tile = (attrs, icon, lo, en) => `<button type="button" class="home-cat" ${attrs}>
         <span class="home-cat-disc"><svg viewBox="0 0 48 48" aria-hidden="true">${icon}</svg></span>
-        <span class="home-cat-lo lao">${esc(lo)}</span><span class="home-cat-en">${esc(en)}</span>
+        <span class="home-cat-lo${LANG === 'lo' ? ' lao' : ''}">${esc(LANG === 'lo' ? lo : en)}</span>
       </button>`;
   return `<div class="home-cats">${keys.map(k => {
     const l = label(k);
@@ -6862,12 +6858,11 @@ function decideCardHtml() {
   return `<div class="decide-card">
     <img class="decide-phai" src="assets/mascot/phai-wink.svg" alt="" width="64" height="77" draggable="false">
     <div class="decide-body">
-      <div class="decide-lo lao">ເລືອກບໍ່ຖືກບໍ?</div>
-      <div class="decide-en">Can't decide?</div>
-      <div class="decide-sub">Phai picks one of the ${n} places open right now.</div>
+      <div class="decide-lo${LANG === 'lo' ? ' lao' : ''}">${tr("Can't decide?")}</div>
+      <div class="decide-sub">${tr('Phai picks one of the {n} places open right now.', { n })}</div>
     </div>
     <button type="button" class="decide-go" data-wheel>
-      ${icoSurprise(18)}<span>Let Phai pick</span>
+      ${icoSurprise(18)}<span>${tr('Let Phai pick')}</span>
     </button>
   </div>`;
 }
@@ -6902,13 +6897,13 @@ function topRowHtml({ v, by }, i) {
     ? `<img src="${esc(cloudinaryUrl(v.photos[0], 160))}" alt="" loading="lazy">`
     : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy">`;
   const why = by === 'visits'
-    ? `${plural(v.people_30d, 'person', 'people')} this month`
-    : 'our pick';
+    ? tr('{n} this month', { n: plural(v.people_30d, 'person', 'people') })
+    : tr('our pick');
   return `<button type="button" class="top-row${st.open ? '' : ' closed'}" data-open-venue="${esc(v.id)}">
     <span class="top-rank">${i + 1}</span>
     <span class="top-thumb">${thumb}</span>
     <span class="top-body">
-      <span class="top-name">${esc(v.short_name || v.name)}${state.myCounts?.[v.id] ? '<span class="top-been">been</span>' : ''}</span>
+      <span class="top-name">${esc(v.short_name || v.name)}${state.myCounts?.[v.id] ? `<span class="top-been">${tr('been')}</span>` : ''}</span>
       <span class="top-why${by === 'visits' ? ' counted' : ''}">${why}</span>
       <span class="top-hours${st.open ? ' open' : ''}">${esc(st.label)}${d != null ? ` · ${fmtDist(d)}` : ''}</span>
     </span>
@@ -6921,10 +6916,10 @@ function topNoteHtml(lists) {
   const all = lists.flat();
   const been = state.myCounts ? all.filter(x => state.myCounts[x.v.id]).length : null;
   const tally = been !== null && all.length
-    ? `<div class="top-tally">You've been to <b>${been}</b> of ${all.length}</div>` : '';
+    ? `<div class="top-tally">${tr("You've been to {a} of {b}", { a: `<b>${been}</b>`, b: all.length })}</div>` : '';
   return tally + `<div class="top-note">${anyCounted
-    ? 'Ranked by how many people checked in this month, then our picks.'
-    : 'Our picks for now. As people check in, real visits take over the order.'}</div>`;
+    ? tr('Ranked by how many people checked in this month, then our picks.')
+    : tr('Our picks for now. As people check in, real visits take over the order.')}</div>`;
 }
 
 // Home (All): one list at a time, with a switch between the types that
@@ -6939,7 +6934,7 @@ function homeTopListsHtml(secH) {
         <button class="seg-btn ${t === cur ? 'on' : ''}" data-top-type="${t}" role="tab" aria-selected="${t === cur}">${esc(VENUE_TYPE_META[t].label)}</button>`).join('')}
       </div>`
     : '';
-  return secH('Top lists · ອັນດັບ') + seg +
+  return secH(tr('Top lists')) + seg +
     `<div class="top-list">${list.map(topRowHtml).join('')}</div>` + topNoteHtml([list]);
 }
 
@@ -6948,7 +6943,7 @@ function typeTopListHtml(type, secH) {
   const list = topListFor(type);
   if (!list.length) return '';
   const meta = VENUE_TYPE_META[type];
-  return secH(`Top ${meta.label.toLowerCase()} · ອັນດັບ${meta.label_lo}`) +
+  return secH(LANG === 'lo' ? `ອັນດັບ${meta.label_lo}` : `Top ${meta.label.toLowerCase()}`) +
     `<div class="top-list">${list.map(topRowHtml).join('')}</div>` + topNoteHtml([list]);
 }
 
@@ -6987,15 +6982,15 @@ function themeCardHtml(t) {
   const been = state.myCounts ? t.list.filter(v => state.myCounts[v.id]).length : null;
   return `<button type="button" class="theme-card" data-theme-list="${esc(t.id)}">
     <span class="theme-pics">${pics.map(p => `<img src="${esc(p)}" alt="" loading="lazy">`).join('')}</span>
-    <span class="theme-title">${esc(t.title)}</span>
-    <span class="theme-sub"><span class="lao">${esc(t.title_lo || '')}</span> · ${plural(t.list.length, 'place', 'places')}${been ? ` · been to ${been}` : ''}</span>
+    <span class="theme-title">${esc(pickLang(t.title, t.title_lo))}</span>
+    <span class="theme-sub">${plural(t.list.length, 'place', 'places')}${been ? ` · ${tr('been to {n}', { n: been })}` : ''}</span>
   </button>`;
 }
 
 function homeThemesHtml(secH) {
   const themes = allThemes();
   if (!themes.length) return '';
-  return secH('Lists · ລາຍການ') + `<div class="theme-rail">${themes.map(themeCardHtml).join('')}</div>`;
+  return secH(tr('Lists')) + `<div class="theme-rail">${themes.map(themeCardHtml).join('')}</div>`;
 }
 
 function openThemeList(id) {
@@ -7006,12 +7001,12 @@ function openThemeList(id) {
   setSheetView({ type: 'theme', venueId: null });
   setSheet(`
     <div class="pg-head">
-      <button type="button" class="vd-round pg-back" data-back aria-label="Back">${icoBack(17)}</button>
-      <div><div class="pg-title lao">${esc(t.title_lo || t.title)}</div><div class="pg-title-en">${esc(t.title)}</div></div>
+      <button type="button" class="vd-round pg-back" data-back aria-label="${tr('Back')}">${icoBack(17)}</button>
+      <div><div class="pg-title${LANG === 'lo' ? ' lao' : ''}">${esc(pickLang(t.title, t.title_lo))}</div></div>
     </div>
-    ${been !== null ? `<div class="top-tally" style="margin:0 0 12px;">You've been to <b>${been}</b> of ${list.length}</div>` : ''}
+    ${been !== null ? `<div class="top-tally" style="margin:0 0 12px;">${tr("You've been to {a} of {b}", { a: `<b>${been}</b>`, b: list.length })}</div>` : ''}
     ${list.map(v => isMobile() ? rowCard(v) : plainListCardHtml(v)).join('')}
-    <div class="btn-row"><button class="btn btn-back" data-back style="flex:1;">Back</button></div>`);
+    <div class="btn-row"><button class="btn btn-back" data-back style="flex:1;">${tr('Back')}</button></div>`);
   const sh = document.getElementById('sheet');
   if (sh) sh.scrollTop = 0;
   document.querySelectorAll('#sheetInner [data-back]').forEach(b => b.addEventListener('click', () => {
@@ -7046,39 +7041,39 @@ function featureSlides() {
   const yr = me?.year_recap;
   if (yr) slides.push({ kind: 'art', tone: 'flame', act: 'year',
     art: `<img src="assets/mascot/phai-delighted.svg" alt="" width="92" height="110" draggable="false">`,
-    eyebrow: 'Your year', lo: `ປີ ${yr.year} ຂອງເຈົ້າ`, title: `Your ${yr.year} in Vientiane is ready`,
-    sub: `${plural(yr.nights, 'night out', 'nights out')} · ${plural(yr.places, 'place', 'places')}`, cta: 'See your year' });
+    eyebrow: tr('Your year'), title: tr('Your {year} in Vientiane is ready', { year: yr.year }),
+    sub: `${plural(yr.nights, 'night out', 'nights out')} · ${plural(yr.places, 'place', 'places')}`, cta: tr('See your year') });
   for (const f of state.picks?.featured || []) {
     const v = venueById(f.venue);
     if (!v || v.pin_status === 'pending') continue;
     const photo = f.photo || v.photos?.[0];
     if (!photo) continue;
     slides.push({ kind: 'photo', act: 'venue:' + v.id, photo: cloudinaryUrl(photo, 900),
-      eyebrow: 'Featured', title: v.short_name || v.name, lo: f.line_lo || '', sub: f.line || '' });
+      eyebrow: tr('Featured'), title: v.short_name || v.name, sub: pickLang(f.line || '', f.line_lo) });
   }
   const live = state.venues.filter(v => v.pin_status !== 'pending').length;
   const { photo } = heroVariant(HOME_HERO);
   slides.push({ kind: 'photo', act: 'map', photo: photo ? cloudinaryUrl(photo, 900) : '',
-    eyebrow: 'Vientiane', title: `${live} places on one map`, lo: 'ເບິ່ງແຜນທີ່', cta: 'Open the map' });
+    eyebrow: tr('Vientiane'), title: tr('{n} places on one map', { n: live }), cta: tr('Open the map') });
   slides.push({ kind: 'art', tone: 'flame', act: 'you', art: `<img src="assets/mascot/phai-delighted.svg" alt="" width="92" height="110" draggable="false">`,
-    title: 'Your flame grows every time you go out', lo: 'ໄຟຂອງເຈົ້າ',
-    cta: me ? 'See your flame' : 'Start your flame' });
+    title: tr('Your flame grows every time you go out'),
+    cta: me ? tr('See your flame') : tr('Start your flame') });
   const ch = me?.challenge;
   slides.push({ kind: 'art', tone: 'gold', act: me ? 'progress' : 'you', art: FEAT_ICON_FLAG,
-    eyebrow: "This month's challenge", lo: 'ສິ່ງທ້າທາຍປະຈຳເດືອນ',
-    title: ch ? ch.title : 'A new challenge every month',
-    sub: ch ? (ch.done ? 'Done · +50 embers added' : `${ch.have} of ${ch.need} done · +${ch.embers} embers`) : 'Finish it for +50 embers',
+    eyebrow: tr("This month's challenge"),
+    title: ch ? pickLang(ch.title, ch.title_lo) : tr('A new challenge every month'),
+    sub: ch ? (ch.done ? tr('Done · +50 embers added') : tr('{a} of {b} done · +{n} embers', { a: ch.have, b: ch.need, n: ch.embers })) : tr('Finish it for +50 embers'),
     progress: ch && !ch.done ? Math.min(1, ch.have / ch.need) : null });
   const open = wheelCandidates('all').length;
   if (open >= 2) slides.push({ kind: 'art', tone: 'ink', act: 'wheel',
     art: `<svg viewBox="0 0 48 48" width="70" height="70" aria-hidden="true" class="feat-wheel">${CAT_ICONS.wheel}</svg>`,
-    title: "Can't decide? Let Phai pick", lo: 'ເລືອກບໍ່ຖືກບໍ?', sub: `One of the ${open} places open right now` });
+    title: tr("Can't decide? Let Phai pick"), sub: tr('One of the {n} places open right now', { n: open }) });
   slides.push({ kind: 'art', tone: 'gold', act: me ? 'progress' : 'you',
     art: `<span class="feat-badges">${['night-owl', 'bar-hopper', 'sunset'].map(id => `<span>${badgeIcon({ id }, 26)}</span>`).join('')}</span>`,
-    title: '13 badges to unlock', lo: 'ສະສົມຫຼຽນ', sub: 'Night Owl, Bar Hopper, Sunset…' });
+    title: tr('13 badges to unlock'), sub: `${tr('Night Owl')}, ${tr('Bar Hopper')}, ${tr('Sunset')}…` });
   slides.push({ kind: 'art', tone: 'ink', act: 'top',
     art: `<span class="feat-rank"><b>1</b><b>2</b><b>3</b></span>`,
-    title: 'Where Vientiane went this month', lo: 'ອັນດັບ', sub: 'Top bars and cafés, by real check-ins' });
+    title: tr('Where Vientiane went this month'), sub: tr('Top bars and cafés, by real check-ins') });
   return slides;
 }
 
@@ -7100,7 +7095,7 @@ function featureBannerHtml() {
       : `<button type="button" class="feat-slide feat-${x.tone}" data-feat="${esc(x.act)}" aria-label="${esc(x.title)}">
           ${text}<span class="feat-art">${x.art}</span></button>`;
   };
-  return `<div class="feat" aria-roledescription="carousel" aria-label="Featured">
+  return `<div class="feat" aria-roledescription="carousel" aria-label="${tr('Featured')}">
     <div class="feat-rail">${slides.map(slide).join('')}</div>
     <div class="feat-dots" aria-hidden="true">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
   </div>`;
@@ -7186,21 +7181,21 @@ function openProvinces() {
   const live = state.venues.filter(v => v.pin_status !== 'pending').length;
   const card = p => p.live
     ? `<button type="button" class="prov-card live" data-prov-live>
-        <span class="prov-lo lao">${esc(p.lo)}</span><span class="prov-en">${esc(p.en)}</span>
-        <span class="prov-status">${live} places</span></button>`
+        <span class="prov-lo${LANG === 'lo' ? ' lao' : ''}">${esc(pickLang(p.en, p.lo))}</span>
+        <span class="prov-status">${plural(live, 'place', 'places')}</span></button>`
     : `<div class="prov-card" aria-disabled="true">
-        <span class="prov-lo lao">${esc(p.lo)}</span><span class="prov-en">${esc(p.en)}</span>
-        <span class="prov-status"><span class="lao">ໄວໆນີ້</span> · soon</span></div>`;
+        <span class="prov-lo${LANG === 'lo' ? ' lao' : ''}">${esc(pickLang(p.en, p.lo))}</span>
+        <span class="prov-status">${tr('soon')}</span></div>`;
   setSheet(`
     <div class="pg-head">
-      <button type="button" class="vd-round pg-back" data-back aria-label="Back">${icoBack(17)}</button>
-      <div><div class="pg-title lao">ແຂວງ</div><div class="pg-title-en">Provinces</div></div>
+      <button type="button" class="vd-round pg-back" data-back aria-label="${tr('Back')}">${icoBack(17)}</button>
+      <div><div class="pg-title${LANG === 'lo' ? ' lao' : ''}">${tr('Provinces')}</div></div>
     </div>
-    <p class="prov-intro">Places worth going to in every province, picked by us. Vientiane Capital is here now, more provinces are on the way.</p>
+    <p class="prov-intro">${tr('Places worth going to in every province, picked by us. Vientiane Capital is here now, more provinces are on the way.')}</p>
     ${REGIONS.map(r => `
-      <div class="prov-region"><span class="lao">${esc(r.lo)}</span> · ${esc(r.en)}</div>
+      <div class="prov-region">${esc(pickLang(r.en, r.lo))}</div>
       <div class="prov-grid">${PROVINCES.filter(p => p.region === r.id).map(card).join('')}</div>`).join('')}
-    <div class="btn-row"><button class="btn btn-back" data-back style="flex:1;">Back</button></div>`);
+    <div class="btn-row"><button class="btn btn-back" data-back style="flex:1;">${tr('Back')}</button></div>`);
   const sh = document.getElementById('sheet');
   if (sh) sh.scrollTop = 0;
   const home = () => { state.filter = 'all'; renderHomeSheet(); };
@@ -7225,7 +7220,7 @@ function observeSearchPin() {
    Vientiane time. The server only sends numbers once a venue has enough
    check-ins from enough different people; otherwise nothing is drawn (no
    "not enough data" box). */
-const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DAY_SHORT = LANG === 'lo' ? DAYS_LO.slice(1).concat(DAYS_LO[0]) : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function busyPeakHours(byHour) {
   // the busiest three-hour stretch, which reads better than one hour
@@ -7245,14 +7240,14 @@ function venueBusyHtml(stats) {
   const busiest = DAY_SHORT.filter((_, i) => stats.by_day[i] === top);
   const hours = busyPeakHours(stats.by_hour || []);
   return `<div class="busy-card">
-    <div class="busy-h">When people go <span>· last 3 months</span></div>
-    <div class="busy-bars" role="img" aria-label="Busiest on ${busiest.join(' and ')}">
+    <div class="busy-h">${tr('When people go')} <span>· ${tr('last 3 months')}</span></div>
+    <div class="busy-bars" role="img" aria-label="${tr('Busiest on {days}', { days: busiest.join(` ${tr('and')} `) })}">
       ${stats.by_day.map((n, i) => `<div class="busy-col${i === today ? ' today' : ''}">
         <span class="busy-track"><span class="busy-bar" style="height:${Math.max(6, Math.round(n / max * 100))}%"></span></span>
         <span class="busy-day">${DAY_SHORT[i]}</span>
       </div>`).join('')}
     </div>
-    <div class="busy-sub">Busiest on ${busiest.join(' and ')}${hours ? `, mostly ${hours}` : ''} · check-ins by ${plural(stats.people, 'person', 'people')}</div>
+    <div class="busy-sub">${tr('Busiest on {days}', { days: busiest.join(` ${tr('and')} `) })}${hours ? tr(', mostly {hours}', { hours }) : ''} · ${tr('check-ins by {n}', { n: plural(stats.people, 'person', 'people') })}</div>
   </div>`;
 }
 
@@ -7278,7 +7273,7 @@ async function loadVenueBusy(v) {
 const REVIEWS_SHOWN = 5;
 const starsText = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
 const reviewDate = iso => {
-  try { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  try { return fmtDateL(new Date(iso), { year: true }); }
   catch (e) { return ''; }
 };
 
@@ -7305,26 +7300,26 @@ function reviewItemHtml(rv, d) {
   const edited = rv.updated_at && rv.created_at && rv.updated_at.slice(0, 16) !== rv.created_at.slice(0, 16);
   const actions = [];
   if (rv.own) {
-    actions.push(`<button type="button" class="rv-link" data-rv-edit>Edit</button>`);
-    actions.push(`<button type="button" class="rv-link" data-rv-delete>Delete</button>`);
+    actions.push(`<button type="button" class="rv-link" data-rv-edit>${tr('Edit')}</button>`);
+    actions.push(`<button type="button" class="rv-link" data-rv-delete>${tr('Delete')}</button>`);
   } else if (d.handle) {
     actions.push(rv.reported
-      ? `<span class="rv-done">Reported</span>`
-      : `<button type="button" class="rv-link" data-rv-report="${rv.id}">Report</button>`);
+      ? `<span class="rv-done">${tr('Reported')}</span>`
+      : `<button type="button" class="rv-link" data-rv-report="${rv.id}">${tr('Report')}</button>`);
   }
   if (d.is_admin) {
-    actions.push(`<button type="button" class="rv-link" data-rv-mod="${rv.id}" data-hide="${rv.hidden ? 0 : 1}">${rv.hidden ? 'Unhide' : 'Hide'}</button>`);
+    actions.push(`<button type="button" class="rv-link" data-rv-mod="${rv.id}" data-hide="${rv.hidden ? 0 : 1}">${rv.hidden ? tr('Unhide') : tr('Hide')}</button>`);
   }
   return `
     <div class="rv-item${rv.own ? ' rv-own' : ''}${rv.hidden ? ' rv-hidden' : ''}">
       <div class="rv-top">
         ${reviewAvatarHtml(rv)}
         <div class="rv-who">
-          <div class="rv-name">${esc(rv.handle)}${rv.own ? ' <span class="rv-you">you</span>' : ''}</div>
-          <div class="rv-meta"><span class="rv-stars" aria-label="${rv.stars} out of 5">${starsText(rv.stars)}</span> · ${esc(reviewDate(rv.updated_at))}${edited ? ' · edited' : ''}${rv.visited ? ' · <span class="rv-visited">✓ checked in here</span>' : ''}</div>
+          <div class="rv-name">${esc(rv.handle)}${rv.own ? ` <span class="rv-you">${tr('you')}</span>` : ''}</div>
+          <div class="rv-meta"><span class="rv-stars" aria-label="${tr('{n} out of 5', { n: rv.stars })}">${starsText(rv.stars)}</span> · ${esc(reviewDate(rv.updated_at))}${edited ? ` · ${tr('edited')}` : ''}${rv.visited ? ` · <span class="rv-visited">✓ ${tr('checked in here')}</span>` : ''}</div>
         </div>
       </div>
-      ${rv.hidden ? `<div class="rv-hidden-note">${rv.own ? 'Hidden after reports. Only you can see it.' : 'Hidden'}</div>` : ''}
+      ${rv.hidden ? `<div class="rv-hidden-note">${rv.own ? tr('Hidden after reports. Only you can see it.') : tr('Hidden')}</div>` : ''}
       ${rv.body ? `<p class="rv-body">${esc(rv.body)}</p>` : ''}
       ${actions.length ? `<div class="rv-actions">${actions.join('')}</div>` : ''}
     </div>`;
@@ -7334,16 +7329,16 @@ function reviewFormHtml(d, mine) {
   const stars = mine ? mine.stars : 0;
   return `
     <form class="rv-form" id="rvForm" novalidate>
-      <div class="rv-form-h">${mine ? 'Edit your review' : 'Your review'} · <span class="lao">ລີວິວຂອງເຈົ້າ</span></div>
-      <div class="rv-pick" role="radiogroup" aria-label="Your rating">
+      <div class="rv-form-h">${mine ? tr('Edit your review') : tr('Your review')}</div>
+      <div class="rv-pick" role="radiogroup" aria-label="${tr('Your rating')}">
         ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="rv-star${n <= stars ? ' on' : ''}" data-star="${n}" role="radio" aria-checked="${n === stars}" aria-label="${plural(n, 'star', 'stars')}">★</button>`).join('')}
       </div>
-      <textarea class="rv-text" id="rvText" maxlength="500" rows="3" placeholder="What's it like? (optional)">${esc(mine?.body || '')}</textarea>
+      <textarea class="rv-text" id="rvText" maxlength="500" rows="3" placeholder="${tr("What's it like? (optional)")}">${esc(mine?.body || '')}</textarea>
       <div class="rv-form-foot">
-        <span class="rv-note">Shows publicly as <b>${esc(d.handle)}</b> · <span id="rvCount">${(mine?.body || '').length}</span>/500</span>
+        <span class="rv-note">${tr('Shows publicly as {name}', { name: `<b>${esc(d.handle)}</b>` })} · <span id="rvCount">${(mine?.body || '').length}</span>/500</span>
         <span class="rv-form-btns">
-          <button type="button" class="rv-cancel" id="rvCancel">Cancel</button>
-          <button type="submit" class="rv-post" id="rvPost" ${stars ? '' : 'disabled'}>${mine ? 'Save' : 'Post'}</button>
+          <button type="button" class="rv-cancel" id="rvCancel">${tr('Cancel')}</button>
+          <button type="submit" class="rv-post" id="rvPost" ${stars ? '' : 'disabled'}>${mine ? tr('Save') : tr('Post')}</button>
         </span>
       </div>
     </form>`;
@@ -7372,25 +7367,25 @@ function renderVenueReviews(v, { showAll = false, editing = false } = {}) {
         </div>
       </div>`;
   } else {
-    summary = `<p class="rv-empty">No reviews yet. Been here? Say what it's like.</p>`;
+    summary = `<p class="rv-empty">${tr("No reviews yet. Been here? Say what it's like.")}</p>`;
   }
 
   let cta = '';
   if (editing && d.can_review) cta = reviewFormHtml(d, mine);
   else if (!mine) {
-    if (d.why_not === 'sign_in') cta = `<button type="button" class="rv-write" data-rv-signin>Sign in to write a review</button>`;
-    else if (d.why_not === 'owner') cta = `<p class="rv-empty">You run this place, so you can't review it.</p>`;
-    else if (d.can_review) cta = `<button type="button" class="rv-write" data-rv-write>★ Write a review</button>`;
+    if (d.why_not === 'sign_in') cta = `<button type="button" class="rv-write" data-rv-signin>${tr('Sign in to write a review')}</button>`;
+    else if (d.why_not === 'owner') cta = `<p class="rv-empty">${tr("You run this place, so you can't review it.")}</p>`;
+    else if (d.can_review) cta = `<button type="button" class="rv-write" data-rv-write>★ ${tr('Write a review')}</button>`;
   }
 
   const list = (mine && !editing ? [mine] : []).concat(others);
   const shown = showAll ? list : list.slice(0, REVIEWS_SHOWN);
   box.innerHTML = `
-    <div class="rv-h"><span class="lao">ລີວິວ</span> · Reviews</div>
+    <div class="rv-h">${tr('Reviews')}</div>
     ${summary}
     ${cta}
     <div class="rv-list">${shown.map(rv => reviewItemHtml(rv, d)).join('')}</div>
-    ${list.length > shown.length ? `<button type="button" class="rv-more" data-rv-all>Show all ${list.length} reviews</button>` : ''}`;
+    ${list.length > shown.length ? `<button type="button" class="rv-more" data-rv-all>${tr('Show all {n} reviews', { n: list.length })}</button>` : ''}`;
   bindVenueReviews(v, { showAll, editing });
 }
 
@@ -7415,7 +7410,7 @@ function bindRatingJump() {
   line.dataset.bound = '1';
   line.setAttribute('role', 'button');
   line.tabIndex = 0;
-  line.title = 'See reviews';
+  line.title = tr('See reviews');
   const go = () => document.getElementById('vdReviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   line.addEventListener('click', go);
   line.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
@@ -7433,20 +7428,20 @@ function bindVenueReviews(v, { showAll, editing }) {
   const del = box.querySelector('[data-rv-delete]');
   del?.addEventListener('click', async () => {
     // two taps instead of a confirm() dialog
-    if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Tap again to delete'; return; }
+    if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = tr('Tap again to delete'); return; }
     del.disabled = true;
     try {
       const r = await apiFetch(`/api/reviews?venue=${encodeURIComponent(v.id)}`, { method: 'DELETE' });
       const data = await r.json();
       if (!data.ok) throw new Error(data.error);
       applyReviewAggregate(v, data);
-      showToast('Review deleted');
+      showToast(tr('Review deleted'));
       loadVenueReviews(v, { showAll });
-    } catch (e) { del.disabled = false; showToast("Couldn't delete it — try again"); }
+    } catch (e) { del.disabled = false; showToast(tr("Couldn't delete it — try again")); }
   });
 
   box.querySelectorAll('[data-rv-report]').forEach(b => b.addEventListener('click', async () => {
-    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Report as inappropriate?'; return; }
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = tr('Report as inappropriate?'); return; }
     b.disabled = true;
     try {
       const r = await apiFetch('/api/reviews/report', {
@@ -7455,8 +7450,8 @@ function bindVenueReviews(v, { showAll, editing }) {
       });
       const data = await r.json();
       if (!data.ok) throw new Error(data.error);
-      b.outerHTML = '<span class="rv-done">Reported — thanks</span>';
-    } catch (e) { b.disabled = false; showToast("Couldn't send the report — try again"); }
+      b.outerHTML = `<span class="rv-done">${tr('Reported — thanks')}</span>`;
+    } catch (e) { b.disabled = false; showToast(tr("Couldn't send the report — try again")); }
   }));
 
   box.querySelectorAll('[data-rv-mod]').forEach(b => b.addEventListener('click', async () => {
@@ -7470,7 +7465,7 @@ function bindVenueReviews(v, { showAll, editing }) {
       if (!data.ok) throw new Error(data.error);
       applyReviewAggregate(v, data);
       loadVenueReviews(v, { showAll });
-    } catch (e) { b.disabled = false; showToast("Couldn't update it"); }
+    } catch (e) { b.disabled = false; showToast(tr("Couldn't update it")); }
   }));
 
   const form = box.querySelector('#rvForm');
@@ -7492,7 +7487,7 @@ function bindVenueReviews(v, { showAll, editing }) {
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!stars) return;
-    post.disabled = true; post.textContent = 'Posting…';
+    post.disabled = true; post.textContent = tr('Posting…');
     try {
       const r = await apiFetch('/api/reviews', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -7502,11 +7497,11 @@ function bindVenueReviews(v, { showAll, editing }) {
       if (r.status === 401 || data.need_auth) { openFlameSheet(); return; }
       if (!data.ok) throw new Error(data.error || 'failed');
       applyReviewAggregate(v, data);
-      showToast('Review posted — thank you');
+      showToast(tr('Review posted — thank you'));
       loadVenueReviews(v, { showAll });
     } catch (err) {
-      post.disabled = false; post.textContent = 'Post';
-      showToast(err.message && err.message !== 'failed' ? err.message : "Couldn't post it — try again");
+      post.disabled = false; post.textContent = tr('Post');
+      showToast(err.message && err.message !== 'failed' ? tr(err.message) : tr("Couldn't post it — try again"));
     }
   });
   text.focus({ preventScroll: true });
@@ -7552,13 +7547,13 @@ function updatedLineHtml(v) {
   if (!v.updated || !/^\d{4}-\d{2}-\d{2}/.test(v.updated)) return '';
   const d = new Date(v.updated.slice(0, 10) + 'T00:00');
   const sameYear = d.getFullYear() === new Date().getFullYear();
-  const label = d.toLocaleDateString('en-GB', sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
-  return `<div class="vd-updated">info updated ${esc(label)}</div>`;
+  const label = fmtDateL(d, { year: !sameYear });
+  return `<div class="vd-updated">${tr('info updated {date}', { date: esc(label) })}</div>`;
 }
 function saveBtnHtml(v) {
   const on = isSaved(v.id);
   return `<button class="vd-round vd-save${on ? ' on' : ''}" data-save="${esc(v.id)}"
-    aria-pressed="${on}" aria-label="${on ? 'Remove from saved' : 'Save this place'}">${icoHeart(18, on)}</button>`;
+    aria-pressed="${on}" aria-label="${on ? tr('Remove from saved') : tr('Save this place')}">${icoHeart(18, on)}</button>`;
 }
 
 // On fire's carousel card, to the mockup's shape: photo on top, then name and
@@ -7593,13 +7588,13 @@ function eventRowHtml(ev) {
     ? `<img class="thumb" src="${esc(cloudinaryUrl(photo, 300))}" alt="" loading="lazy">`
     : `<img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy">`;
   const date = eventDate(ev);
-  const when = (date === todayISO() ? 'Tonight' : fmtDate(date)) + (ev.start_time ? ` · ${fmtTime(toMins(ev.start_time))}` : '');
+  const when = (date === todayISO() ? tr('Tonight') : fmtDate(date)) + (ev.start_time ? ` · ${fmtTime(toMins(ev.start_time))}` : '');
   const where = v ? esc(v.short_name || v.name) : (ev.short ? esc(ev.short) : '');
   return `<div class="card row-card event-row${v ? '' : ' event-row-static'}"${v ? ` data-open-venue="${v.id}"` : ''}>
     <div class="photo-wrap">${thumb}</div>
     <div class="card-body">
-      <span class="t-name">${esc(ev.title)}</span>
-      <div class="t-sub">${esc(when)}${ev.verified ? '' : ' · unconfirmed'}</div>
+      <span class="t-name">${esc(pickLang(ev.title, ev.title_lo))}</span>
+      <div class="t-sub">${esc(when)}${ev.verified ? '' : ` · ${tr('unconfirmed')}`}</div>
       ${where ? `<div class="t-sub">${where}</div>` : ''}
     </div>
     ${v ? '<span class="event-row-chev" aria-hidden="true">›</span>' : ''}
@@ -7644,7 +7639,7 @@ function renderHomeSearchResults() {
     // nothing is not an error, and this is the one empty state the user
     // caused themselves by typing. No data-empty-svg here, so
     // injectEmptyIcons() below simply finds nothing to fill in.
-    : `<div class="sec-empty">${mascotHtml('looking-over', 'sec-empty-phai')}Nothing matches “${esc(state.homeQuery.trim())}”.</div>`;
+    : `<div class="sec-empty">${mascotHtml('looking-over', 'sec-empty-phai')}${tr('Nothing matches “{q}”.', { q: esc(state.homeQuery.trim()) })}</div>`;
   box.querySelectorAll('[data-open-venue]').forEach(el => el.addEventListener('click', () => openVenue(el.dataset.openVenue)));
   body.hidden = true;
   box.hidden = false;
@@ -7663,7 +7658,7 @@ function renderHomeSearchResults() {
 // there is no fix, and comes back when one arrives. The map's markers are
 // not filtered: this is the list's filter, the map already shows distance.
 const DISTANCE_FILTERS = [null, 500, 1000, 3000, 5000];
-const distanceLabel = m => (m == null ? 'Any' : m < 1000 ? `${m}m` : `${m / 1000}km`);
+const distanceLabel = m => (m == null ? tr('Any') : m < 1000 ? tr('{n} m', { n: m }) : tr('{n} km', { n: m / 1000 }));
 const distanceFilterActive = () => state.distanceFilterM != null && !!state.userPos;
 function withinDistance(v) {
   if (!distanceFilterActive()) return true;
@@ -7682,16 +7677,16 @@ function openToggleHtml(list) {
   const n = list.filter(v => openStatus(v).open).length;
   const on = state.openOnly;
   return `<button type="button" class="open-toggle${on ? ' on' : ''}" data-open-only aria-pressed="${on}">
-    <span class="open-toggle-dot" aria-hidden="true"></span>Open now<span class="open-toggle-n">${n}</span></button>`;
+    <span class="open-toggle-dot" aria-hidden="true"></span>${tr('Open now')}<span class="open-toggle-n">${n}</span></button>`;
 }
 function openOnlyEmptyHtml() {
-  return `<div class="sec-empty">${mascotHtml('looking-over', 'sec-empty-phai')}Nothing in this list is open right now. ` +
-    `<button type="button" class="sec-empty-action" data-open-only>Show everything</button></div>`;
+  return `<div class="sec-empty">${mascotHtml('looking-over', 'sec-empty-phai')}${tr('Nothing in this list is open right now.')} ` +
+    `<button type="button" class="sec-empty-action" data-open-only>${tr('Show everything')}</button></div>`;
 }
 
 function distanceRowHtml() {
   if (!state.userPos) return '';
-  return `<div class="dist-row" role="group" aria-label="Distance">${DISTANCE_FILTERS.map(m => {
+  return `<div class="dist-row" role="group" aria-label="${tr('Distance')}">${DISTANCE_FILTERS.map(m => {
     const on = state.distanceFilterM === m;
     return `<button type="button" class="dist-btn${on ? ' on' : ''}" data-dist="${m ?? ''}" aria-pressed="${on}">${distanceLabel(m)}</button>`;
   }).join('')}</div>`;
@@ -7707,10 +7702,10 @@ function typeListEmptyHtml() {
   // injectEmptyIcons()) because that one really can mean something is wrong.
   if (distanceFilterActive()) {
     return `<div class="sec-empty">${mascotHtml('looking-over', 'sec-empty-phai')}` +
-      `Nothing within ${distanceLabel(state.distanceFilterM)} of you. ` +
-      `<button type="button" class="sec-empty-action" data-dist="">Show any distance</button></div>`;
+      `${tr('Nothing within {d} of you.', { d: distanceLabel(state.distanceFilterM) })} ` +
+      `<button type="button" class="sec-empty-action" data-dist="">${tr('Show any distance')}</button></div>`;
   }
-  return `<div class="sec-empty"><div class="sec-empty-ico" data-empty-svg></div>Nothing here right now — try another filter.</div>`;
+  return `<div class="sec-empty"><div class="sec-empty-ico" data-empty-svg></div>${tr('Nothing here right now — try another filter.')}</div>`;
 }
 
 /* The wheel's entry point, in the slot "Surprise me" used to occupy — same
@@ -7723,7 +7718,7 @@ function typeListEmptyHtml() {
    TODO(lao): the restaurant one ('ຮ້ານອາຫານໃດກໍໄດ້') is that pattern
    applied, not something Kar wrote — check it reads naturally. */
 function wheelButtonHtml(filter) {
-  const label = `Spin the wheel · ${VENUE_TYPE_META[filter].label_lo}ໃດກໍໄດ້`;
+  const label = LANG === 'lo' ? `${VENUE_TYPE_META[filter].label_lo}ໃດກໍໄດ້` : `Spin the wheel`;
   return `<button class="surprise-btn" data-wheel>
     ${icoSurprise(20)}<span class="surprise-label">${label}</span>
   </button>`;
@@ -7802,12 +7797,12 @@ function renderHomeSheet() {
      differed from the rest, and a mark that differs is a mark that has to be
      read. Every header takes the same dot now. */
   const secH = (label, note) => {
+    // 'English · ລາວ' labels show one side, by language (js/i18n.js)
     const [en, lo] = label.split(' · ');
-    const lead = lo || en;
+    const lead = LANG === 'lo' ? (lo || (/[A-Za-z]/.test(en) ? tr(en) : en)) : en;
     const mark = `<span class="dot"></span>`;
     return `<div class="sec-h">`
-      + `<span class="sec-h-lo${lo ? ' lao' : ''}">${mark}${lead}</span>`
-      + (lo ? `<span class="sec-h-en">${en}</span>` : '')
+      + `<span class="sec-h-lo${LANG === 'lo' ? ' lao' : ''}">${mark}${lead}</span>`
       + (note ? `<span class="sec-note">${note}</span>` : '')
       + `</div>`;
   };
@@ -7820,9 +7815,7 @@ function renderHomeSheet() {
   // stays on the span rather than moving back onto the .s-sub wrapper: that
   // wrapper now shares a flex row with the weather widget (.s-subrow in
   // style.css), whose English label must not inherit Noto Sans Lao.
-  const sub = isNight()
-    ? '<span class="lao">ຄືນນີ້ຫຼິ່ນໃສດີ?</span>'
-    : '<span class="lao">ມື້ນີ້ຫຼິ່ນໃສດີ?</span>';
+  const sub = isNight() ? tr('Where should we hang out tonight?') : tr('Where should we hang out today?');
 
   /* The header above the chip row on a NON-All tab. A tab with a hero shows
      it in place of the greeting; a tab without one (restaurant, until a
@@ -7839,7 +7832,7 @@ function renderHomeSheet() {
     ? `${typeHeroHeaderHtml(filter)}
       <div class="s-subrow home-weather">${weatherWidgetHtml()}</div>`
     : `${greetEyebrowHtml()}
-      <div class="s-title s-greet">${dayGreeting()}, Vientiane</div>
+      <div class="s-title s-greet">${dayGreeting()}, ${tr('Vientiane')}</div>
       <div class="s-subrow"><div class="s-sub">${sub}</div>${weatherWidgetHtml()}</div>`;
 
   if (VENUE_TYPE_META[f]?.chip) {
@@ -7856,8 +7849,8 @@ function renderHomeSheet() {
     if (f === 'cafe') {
       html += `
         <div class="seg" role="tablist">
-          <button class="seg-btn ${cafeTab === 'recommended' ? 'on' : ''}" data-cafe-tab="recommended" role="tab" aria-selected="${cafeTab === 'recommended'}">Photos</button>
-          <button class="seg-btn ${cafeTab === 'all' ? 'on' : ''}" data-cafe-tab="all" role="tab" aria-selected="${cafeTab === 'all'}">All cafés</button>
+          <button class="seg-btn ${cafeTab === 'recommended' ? 'on' : ''}" data-cafe-tab="recommended" role="tab" aria-selected="${cafeTab === 'recommended'}">${tr('Photos')}</button>
+          <button class="seg-btn ${cafeTab === 'all' ? 'on' : ''}" data-cafe-tab="all" role="tab" aria-selected="${cafeTab === 'all'}">${tr('All cafés')}</button>
         </div>`;
     }
     const typePool = state.venues.filter(v => v.type === f && withinDistance(v));
@@ -7925,8 +7918,8 @@ function renderHomeSheet() {
           <div class="card card-big">
             ${media}
             <div class="card-body">
-              <div class="cb-name">${esc(ev.title)}</div>
-              <div class="t-sub">${evLine}${ev.short ? ' · ' + esc(ev.short) : ''}${ev.verified ? '' : ' · unconfirmed'}</div>
+              <div class="cb-name">${esc(pickLang(ev.title, ev.title_lo))}</div>
+              <div class="t-sub">${evLine}${ev.short ? ' · ' + esc(pickLang(ev.short, ev.short_lo)) : ''}${ev.verified ? '' : ` · ${tr('unconfirmed')}`}</div>
             </div>
           </div>`;
         continue;
@@ -7945,8 +7938,8 @@ function renderHomeSheet() {
         <div class="card card-big${openStatus(v).open ? '' : ' closed'}" data-open-venue="${v.id}">
           ${photoWrap(media, v, true)}
           <div class="card-body">
-            <div class="cb-name">${esc(ev.title)} — ${esc(v.short_name || v.name)}</div>
-            <div class="t-sub">${evLine} · ${venueLine(v, esc(v.area || ''))}${ev.verified ? '' : ' · unconfirmed'}</div>
+            <div class="cb-name">${esc(pickLang(ev.title, ev.title_lo))} — ${esc(v.short_name || v.name)}</div>
+            <div class="t-sub">${evLine} · ${venueLine(v, esc(v.area || ''))}${ev.verified ? '' : ` · ${tr('unconfirmed')}`}</div>
           </div>
         </div>`;
     }
@@ -7962,8 +7955,8 @@ function renderHomeSheet() {
        there is nothing on tonight when we simply do not know. */
     html += secH('Tonight · ຄືນນີ້') +
       (state.eventsFailed
-        ? `<div class="sec-empty"><div class="sec-empty-ico" data-empty-svg></div>Couldn't load what's on — check your connection and reload. The venues below still work.</div>`
-        : `<div class="sec-empty"><div class="sec-empty-ico" data-empty-svg></div>Nothing verified yet — new list every Thursday.</div>`);
+        ? `<div class="sec-empty"><div class="sec-empty-ico" data-empty-svg></div>${tr("Couldn't load what's on — check your connection and reload. The venues below still work.")}</div>`
+        : `<div class="sec-empty"><div class="sec-empty-ico" data-empty-svg></div>${tr('Nothing verified yet — new list every Thursday.')}</div>`);
   }
 
   // Saved — the person's own hearts, first on All because they are the
@@ -7974,7 +7967,7 @@ function renderHomeSheet() {
     rendered = true;
     const railed = mobile && ON_FIRE_CAROUSEL;
     const cards = saved.map(v => railed ? railCardHtml(v) : rowCard(v)).join('');
-    html += secH('Saved · ບັນທຶກໄວ້', `${saved.length} ${saved.length === 1 ? 'place' : 'places'}`) +
+    html += secH('Saved · ບັນທຶກໄວ້', plural(saved.length, 'place', 'places')) +
       (railed ? `<div class="fire-rail">${cards}</div>` : cards);
   }
 
@@ -7984,9 +7977,9 @@ function renderHomeSheet() {
     const railed = mobile && ON_FIRE_CAROUSEL;
     const fireCards = pickVenuesQ.map(v => railed ? railCardHtml(v) : bigCard(v, venueLine(v, esc(v.area || '')))).join('');
     // was 'On fire · ໄຟລຸກ'; renamed ແນະນຳ (recommended) on 13 Nov 2026 at Kar's call
-    html += secH('Recommended · ແນະນຳ', esc(state.picks?.note_en)) +
+    html += secH('Recommended · ແນະນຳ', esc(pickLang(state.picks?.note_en || '', state.picks?.note_lo))) +
       (railed ? `<div class="fire-rail">${fireCards}</div>` : fireCards) +
-      `<div style="font-size:10.5px;color:var(--secondary);margin-top:8px;">picked by us, not ranked by check-ins</div>`;
+      `<div style="font-size:10.5px;color:var(--secondary);margin-top:8px;">${tr('picked by us, not ranked by check-ins')}</div>`;
   }
 
   if (f === 'all' && !state.homeQuery) {
@@ -8032,14 +8025,14 @@ function renderHomeSheet() {
     if (state.eventsFailed) {
       rendered = true;
       html += secH("What's happening · ອີເວັນ") +
-        `<div class="sec-empty"><div class="sec-empty-ico" data-empty-svg></div>Couldn't load what's on — check your connection and reload. The venues below still work.</div>`;
+        `<div class="sec-empty"><div class="sec-empty-ico" data-empty-svg></div>${tr("Couldn't load what's on — check your connection and reload. The venues below still work.")}</div>`;
     } else if (happening.length) {
       rendered = true;
       // TODO(lao): ທຸກອາທິດ is "every week" applied, not something Kar
       // wrote — same flag as wheelButtonHtml()'s restaurant label.
       const repeatsOnly = happening.every(ev => repeatDays(ev).length > 0);
       const heading = repeatsOnly ? 'Every week · ທຸກອາທິດ' : "What's happening · ອີເວັນ";
-      const seeAll = '<button type="button" class="sec-see-all" data-see-all="event">See all</button>';
+      const seeAll = `<button type="button" class="sec-see-all" data-see-all="event">${tr('See all')}</button>`;
       html += secH(heading, seeAll) + happening.slice(0, HAPPENING_MAX).map(eventRowHtml).join('');
     }
   }
@@ -8047,9 +8040,9 @@ function renderHomeSheet() {
   const busyVenuesQ = sortEditorial(busyVenues);
   if (showVenueSections && busyVenuesQ.length) {
     rendered = true;
-    html += secH('Busy spots · ບ່ອນຄົນຫຼາຍ', esc(state.picks?.busy_note_en)) +
+    html += secH('Busy spots · ບ່ອນຄົນຫຼາຍ', esc(pickLang(state.picks?.busy_note_en || '', state.picks?.busy_note_lo))) +
       sectionWrap(busyVenuesQ.map(v => mobile ? rowCard(v) : sectionCard(v, venueLine(v, esc(v.area || '')))).join('')) +
-      `<div style="font-size:10.5px;color:var(--secondary);margin-top:8px;">our picks, not live counts</div>`;
+      `<div style="font-size:10.5px;color:var(--secondary);margin-top:8px;">${tr('our picks, not live counts')}</div>`;
   }
 
   if (f === 'event' && upcoming.length) {
@@ -8065,13 +8058,13 @@ function renderHomeSheet() {
           // rest flush. No .photo-wrap status pill: there is no venue here
           // to have hours, which is the whole reason this branch exists.
           ? `<div class="card row-card"><div class="photo-wrap"><img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy"></div>
-              <div class="card-body"><span class="t-name">${esc(ev.title)}</span>
-              <div class="t-sub">${fmtDate(eventDate(ev))}${ev.short ? ' · ' + esc(ev.short) : ''}</div></div></div>`
+              <div class="card-body"><span class="t-name">${esc(pickLang(ev.title, ev.title_lo))}</span>
+              <div class="t-sub">${fmtDate(eventDate(ev))}${ev.short ? ' · ' + esc(pickLang(ev.short, ev.short_lo)) : ''}</div></div></div>`
           : `<div class="hcard">
             ${ev.photo ? `<img class="thumb" src="${esc(cloudinaryUrl(ev.photo, 200))}" alt="" loading="lazy">` : `<img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy">`}
             <div>
-              <div style="font-size:12.5px;font-weight:700;">${esc(ev.title)}</div>
-              <div class="hc-sub" style="font-size:11px;color:var(--mute);">${fmtDate(eventDate(ev))}${ev.short ? ' · ' + esc(ev.short) : ''}</div>
+              <div style="font-size:12.5px;font-weight:700;">${esc(pickLang(ev.title, ev.title_lo))}</div>
+              <div class="hc-sub" style="font-size:11px;color:var(--mute);">${fmtDate(eventDate(ev))}${ev.short ? ' · ' + esc(pickLang(ev.short, ev.short_lo)) : ''}</div>
             </div>
           </div>`;
       }
@@ -8134,7 +8127,7 @@ function renderHomeSheet() {
 
 
   if (!rendered) {
-    html += `<div class="sec-empty"><div class="sec-empty-ico" data-empty-svg></div>Nothing here right now — try another filter.</div>`;
+    html += `<div class="sec-empty"><div class="sec-empty-ico" data-empty-svg></div>${tr('Nothing here right now — try another filter.')}</div>`;
   }
 
   if (f === 'all') html += `</div><div id="homeResults" class="home-results" hidden></div>`;
@@ -8169,24 +8162,24 @@ function renderHomeSheet() {
 function travelLineHtml(v) {
   // owner-submitted venue awaiting Kar's pin (migrations/009_pin_status.sql)
   // — no confirmed lat/lng, so there is no distance to state
-  if (v.pin_status === 'pending') return 'Location being confirmed';
+  if (v.pin_status === 'pending') return tr('Location being confirmed');
   // a route drawn to THIS venue owns the line (see toggleRoute()); its
   // routed distance/time is better than our straight line, so keep it
   if (state.routeVenueId === v.id && state.currentRouteGeometry && state.routeLabel) {
     return state.routeLabel;
   }
-  if (state.userPos) return `${fmtDist(haversine(state.userPos, v))} away`;
+  if (state.userPos) return tr('{d} away', { d: fmtDist(haversine(state.userPos, v)) });
   if (state.geoError === 'unsupported') {
     // nothing to tap and nothing to turn on — do not send someone to a
     // control that cannot help them
-    return `<span class="vd-dim">distance unavailable here</span>`;
+    return `<span class="vd-dim">${tr('distance unavailable here')}</span>`;
   }
   if (state.geoError === 'blocked') {
     // "tap near me" is still the right next step (the pill explains how to
     // unblock), but it must not pretend the tap will produce a distance
-    return `<span class="vd-dim">location off — tap "near me" to fix</span>`;
+    return `<span class="vd-dim">${tr('location off — tap "near me" to fix')}</span>`;
   }
-  return `<span class="vd-dim">tap "near me" for distance</span>`;
+  return `<span class="vd-dim">${tr('tap "near me" for distance')}</span>`;
 }
 
 /* the ONE entry point for "state.userPos (or state.geoError) changed while a
@@ -8224,11 +8217,11 @@ function updateCheckinButton(v) {
     // and told someone to enable a permission they had already granted, and
     // 'unsupported' told them to enable one that does not exist here.
     lbl.textContent =
-        state.geoError === 'blocked'     ? 'Location blocked'
-      : state.geoError === 'unsupported' ? 'Location not available here'
+        state.geoError === 'blocked'     ? tr('Location blocked')
+      : state.geoError === 'unsupported' ? tr('Location not available here')
       : (state.geoError === 'timeout' || state.geoError === 'unavailable'
-         || state.geoError === 'failed') ? "Can't find you"
-      : 'Enable location to check in';
+         || state.geoError === 'failed') ? tr("Can't find you")
+      : tr('Enable location to check in');
   } else {
     /* the radius is the SERVER's (state.checkinRadiusM, from /api/venues —
        see functions/api/_checkin-config.js). This was a hardcoded 150 that
@@ -8241,9 +8234,9 @@ function updateCheckinButton(v) {
     if (radius == null || d <= radius) {
       cbtn.disabled = false;
       cbtn.classList.add('ready');
-      lbl.textContent = radius == null ? 'Check in' : "You're here — check in";
+      lbl.textContent = radius == null ? tr('Check in') : tr("You're here — check in");
     } else {
-      lbl.textContent = `${fmtDist(d)} away — get closer`;
+      lbl.textContent = tr('{d} away — get closer', { d: fmtDist(d) });
     }
   }
   // there is exactly one primary action on the page, and it is never a
@@ -8294,7 +8287,7 @@ function askAFriendMessage(v) {
   const night = isNight();
   const lao = night ? `ຄືນນີ້ໄປ ${name} ບໍ່?` : `ມື້ນີ້ໄປ ${name} ບໍ່?`;
   const en = `${name} ${night ? 'tonight' : 'today'}?`;
-  return `${lao}\n${en}`;
+  return LANG === 'lo' ? lao : en;
 }
 
 /* navigator.share where available, clipboard + toast where not.
@@ -8331,7 +8324,7 @@ async function shareOrCopy({ title, text, url, copied }) {
     showToast(copied);
   } catch (e) {
     console.warn('[muan] clipboard write failed', e);
-    showToast("Couldn't copy — select the link in the address bar instead");
+    showToast(tr("Couldn't copy — select the link in the address bar instead"));
   }
 }
 
@@ -8340,7 +8333,7 @@ function askAFriend(v) {
     title: `${v.short_name || v.name} — Linshdee`,
     text: askAFriendMessage(v),
     url: venueShareUrl(v),
-    copied: 'Message copied — paste it to a friend',
+    copied: tr('Message copied — paste it to a friend'),
   });
 }
 
@@ -8417,13 +8410,13 @@ function openVenue(id) {
     <div class="vd-hero${photos.length ? ' vd-hero-tap' : ''}">
       ${collagePhotosHtml(v, v.name)}
       <div class="vd-hero-tl">
-        <button class="vd-round" data-home aria-label="Back">${icoBack(17)}</button>
+        <button class="vd-round" data-home aria-label="${tr('Back')}">${icoBack(17)}</button>
         ${statusPillHtml(v, true)}
       </div>
       <div class="vd-hero-tr">
-        ${isNo1(v) ? '<span class="vd-tonight">TONIGHT</span>' : ''}
+        ${isNo1(v) ? `<span class="vd-tonight">${tr('TONIGHT')}</span>` : ''}
         ${saveBtnHtml(v)}
-        <button class="vd-round" data-home aria-label="Close">✕</button>
+        <button class="vd-round" data-home aria-label="${tr('Close')}">✕</button>
       </div>
     </div>`;
 
@@ -8434,11 +8427,12 @@ function openVenue(id) {
   const order = ['mon','tue','wed','thu','fri','sat','sun'];
   const todayKey = DAYS[new Date().getDay()];
   const week = !v.hours
-    ? '<div>hours not yet confirmed</div>'
+    ? `<div>${tr('hours not yet confirmed')}</div>`
     : order.map(d => {
     const h = parseHours(v.hours[d]);
-    const label = h ? `${fmtTime(h.open)} – ${fmtTime(h.close % 1440)}` : 'closed';
-    return `<div class="${d === todayKey ? 'today' : ''}"><span>${d}</span><span>${label}</span></div>`;
+    const label = h ? `${fmtTime(h.open)} – ${fmtTime(h.close % 1440)}` : tr('closed');
+    const dayName = LANG === 'lo' ? DAYS_LO[DAYS.indexOf(d)] : d;
+    return `<div class="${d === todayKey ? 'today' : ''}"><span>${dayName}</span><span>${label}</span></div>`;
   }).join('');
 
   // tagline · distance on one line — distance decides whether someone goes,
@@ -8470,14 +8464,14 @@ function openVenue(id) {
      instead of a bare URL. See askAFriend(). */
   const actionsHtml = isPending
     ? `<div class="vd-actions">
-        <button class="vd-btn vd-btn-secondary" id="shareBtn">${icoShare(16)}<span>Ask a friend</span></button>
+        <button class="vd-btn vd-btn-secondary" id="shareBtn">${icoShare(16)}<span>${tr('Ask a friend')}</span></button>
       </div>`
     : `<div class="vd-actions">
         <button class="vd-btn vd-btn-secondary" id="checkinBtn" data-venue="${v.id}" disabled>
-          <span id="checkinLabel">Check in</span>
+          <span id="checkinLabel">${tr('Check in')}</span>
         </button>
-        <button class="vd-btn vd-btn-secondary" id="dirBtn"><span id="dirLbl">Directions</span></button>
-        <button class="vd-btn vd-btn-icon" id="shareBtn" aria-label="Share" title="Share">${icoShare(16)}<span class="vd-share-lbl">Share</span></button>
+        <button class="vd-btn vd-btn-secondary" id="dirBtn"><span id="dirLbl">${tr('Directions')}</span></button>
+        <button class="vd-btn vd-btn-icon" id="shareBtn" aria-label="${tr('Share')}" title="${tr('Share')}">${icoShare(16)}<span class="vd-share-lbl">${tr('Share')}</span></button>
       </div>`;
 
   /* "Why you'll like it" (migrations/017_why_rating.sql): Kar's short
@@ -8491,7 +8485,7 @@ function openVenue(id) {
      checked by a native speaker. */
   const whyHtml = (typeof v.why === 'string' && v.why.trim()) ? `
     <div class="vd-why">
-      <div class="vd-why-h"><span class="lao">ເປັນຫຍັງຄວນໄປ</span> · Why you'll like it</div>
+      <div class="vd-why-h">${tr("Why you'll like it")}</div>
       <p class="vd-why-body">${esc(v.why.trim())}</p>
     </div>` : '';
 
@@ -8499,7 +8493,7 @@ function openVenue(id) {
   const descHtml = !descFirst ? '' : `
     <div class="vd-desc" id="vdDesc">
       <span>${esc(descFirst)}</span>${descRest ? `<span class="vd-desc-rest"> ${esc(descRest)}</span>
-      <button type="button" class="vd-more" id="descMore">More</button>` : ''}
+      <button type="button" class="vd-more" id="descMore">${tr('More')}</button>` : ''}
     </div>`;
 
   // ---- the factual group: one divider above it, each row now its own card
@@ -8510,7 +8504,7 @@ function openVenue(id) {
   detail.push(vdRow(icoClock(20), `
     <span class="vd-status">${esc(st.label)}</span>
     <span class="vd-dot">·</span>
-    <button type="button" class="vd-more" id="hoursToggle">all hours</button>
+    <button type="button" class="vd-more" id="hoursToggle">${tr('all hours')}</button>
     <div class="hours-week" id="hoursWeek">${week}</div>
     ${updatedLineHtml(v)}`));
   /* open-air. The card note (outdoorNoteHtml()) only speaks when rain is
@@ -8532,26 +8526,26 @@ function openVenue(id) {
     const rain = rainState();
     // softened with the widget — see weatherWidgetHtml(). Was 'raining now
     // — it may be shut' / 'rain likely tonight — it may shut'.
-    const sub = rain === 'now'   ? 'rain around — it may be shut'
-              : rain === 'likely' ? 'rain around later — it may shut'
-              : 'no cover if the weather turns';
+    const sub = rain === 'now'   ? tr('rain around — it may be shut')
+              : rain === 'likely' ? tr('rain around later — it may shut')
+              : tr('no cover if the weather turns');
     detail.push(vdRow(icoPartlyCloudy(20), `
-      <div class="vd-row-label">Open-air · <span class="lao">ກາງແຈ້ງ</span></div>
+      <div class="vd-row-label">${tr('Open-air')}</div>
       <div class="vd-row-sub">${esc(sub)}</div>`));
   }
   if (v.parking?.note) detail.push(vdRow(icoParking(20), esc(v.parking.note)));
   if (v.contact?.phone) detail.push(vdRow(icoPhone(20), `
     <a href="tel:${esc(v.contact.phone)}" class="vd-phone">${esc(v.contact.phone_display || v.contact.phone)}</a>
-    <div class="vd-row-sub">call to book a table</div>`));
+    <div class="vd-row-sub">${tr('call to book a table')}</div>`));
   const links = [];
   // the old fourth action button folded in here — Maps is a link, not an
   // action that should compete with Check in for the eye
   if (v.links?.maps) links.push(`<a id="vdMapsLink" href="${esc(v.links.maps)}" target="_blank" rel="noopener">Google Maps</a>`);
-  if (v.links?.facebook) links.push(`<a href="${esc(v.links.facebook)}" target="_blank" rel="noopener">Facebook page</a>`);
-  if (v.links?.website) links.push(`<a href="${esc(v.links.website)}" target="_blank" rel="noopener">Website</a>`);
+  if (v.links?.facebook) links.push(`<a href="${esc(v.links.facebook)}" target="_blank" rel="noopener">${tr('Facebook page')}</a>`);
+  if (v.links?.website) links.push(`<a href="${esc(v.links.website)}" target="_blank" rel="noopener">${tr('Website')}</a>`);
   if (links.length) detail.push(vdRow(icoLink(20), `<div class="vd-links">${links.join('')}</div>`));
   if (v.signature?.length) detail.push(vdRow(icoSpoon(20), `
-    <div class="vd-row-label">Try this · <span class="lao">ລອງອັນນີ້</span></div>
+    <div class="vd-row-label">${tr('Try this')}</div>
     <div class="v-sig-list">
       ${v.signature.map(it => `
         <div class="v-sig-item">
@@ -8582,7 +8576,7 @@ function openVenue(id) {
   const logoHtml = logoSrc
     ? `<span class="vd-logo"><img src="${esc(cloudinaryAvatarUrl(logoSrc, logoPx * 2))}" alt="" width="${logoPx}" height="${logoPx}" draggable="false"></span>`
     : '';
-  const titleHtml = `<div class="vd-title">${v.name_lo ? `<span class="vd-title-lo lao">${esc(v.name_lo)}</span><span class="vd-title-sep"> · </span>` : ''}${esc(v.name)}</div>`;
+  const titleHtml = `<div class="vd-title">${LANG === 'lo' && v.name_lo ? `<span class="vd-title-lo lao">${esc(v.name_lo)}</span><span class="vd-title-sep"> · </span>` : ''}${esc(v.name)}</div>`;
   const metaHtml = `<div class="vd-meta">${metaBits.join(' <span class="vd-dot">·</span> ')}</div>`;
   // the three header shapes. Without a logo the first branch reproduces the
   // pre-logo markup verbatim, so nothing about an ordinary venue moves.
@@ -8601,7 +8595,7 @@ function openVenue(id) {
     ${myReactionLineHtml(v)}
     ${regularLineHtml(v)}
     ${vibeNowHtml(v)}
-    ${vibes.length ? `<div class="vd-vibes">${vibes.map(t => `<span class="vd-vibe">${esc(t.label)}</span>`).join('')}</div>` : ''}
+    ${vibes.length ? `<div class="vd-vibes">${vibes.map(t => `<span class="vd-vibe">${esc(labelL(t))}</span>`).join('')}</div>` : ''}
     ${actionsHtml}
     ${whyHtml}
     ${descHtml}`;
@@ -8609,9 +8603,9 @@ function openVenue(id) {
   for (const ev of evs) {
     html += `
       <div class="card" style="cursor:default;">
-        <span class="tag">${eventDate(ev) === todayISO() ? 'TONIGHT' : fmtDate(eventDate(ev))}</span>
-        <div style="font-size:13px;font-weight:700;margin-top:3px;">${esc(ev.title)}</div>
-        <div class="t-sub">${ev.start_time ? fmtTime(toMins(ev.start_time)) + ' · ' : ''}${fmtPrice(ev.price)}${ev.verified ? '' : ' · unconfirmed'}</div>
+        <span class="tag">${eventDate(ev) === todayISO() ? tr('TONIGHT') : fmtDate(eventDate(ev))}</span>
+        <div style="font-size:13px;font-weight:700;margin-top:3px;">${esc(pickLang(ev.title, ev.title_lo))}</div>
+        <div class="t-sub">${ev.start_time ? fmtTime(toMins(ev.start_time)) + ' · ' : ''}${fmtPrice(ev.price)}${ev.verified ? '' : ` · ${tr('unconfirmed')}`}</div>
       </div>`;
   }
 
@@ -8619,7 +8613,7 @@ function openVenue(id) {
     <div class="vd-details">${detail.join('')}</div>
     <div id="vdBusy"></div>
     ${isPending ? '' : '<div id="vdReviews" class="vd-reviews"></div>'}
-    ${v.verified ? '' : '<div class="hint">details unconfirmed — hours may differ</div>'}
+    ${v.verified ? '' : `<div class="hint">${tr('details unconfirmed — hours may differ')}</div>`}
     <div id="routeAttribution"></div>`;
 
   setSheet(html);
@@ -8701,9 +8695,9 @@ function openVenue(id) {
     // them back so "Hide route" still works and the map stays framed on
     // the route instead of re-centring on the venue
     dirBtn.dataset.showing = '1';
-    document.getElementById('dirLbl').textContent = 'Hide route';
+    document.getElementById('dirLbl').textContent = tr('Hide route');
     const attr = document.getElementById('routeAttribution');
-    if (attr) attr.innerHTML = '<div class="hint">routing © OpenStreetMap contributors</div>';
+    if (attr) attr.innerHTML = `<div class="hint">${tr('routing © OpenStreetMap contributors')}</div>`;
   } else if (state.map && v.lat != null && v.lng != null) {
     /* `state.map &&` is not defensive padding. maplibre-gl.js is loaded
        async from a CDN and boot() is explicitly written to carry on without
@@ -8735,7 +8729,7 @@ async function toggleRoute(v) {
   }
 
   if (!state.userPos) {
-    lbl.textContent = 'Finding you…';
+    lbl.textContent = tr('Finding you…');
     dirBtn.disabled = true;
     const pos = await requestLocation();
     dirBtn.disabled = false;
@@ -8751,24 +8745,24 @@ async function toggleRoute(v) {
          through scrollBehavior() for the same reason. */
       const mapsLink = document.getElementById('vdMapsLink');
       if (mapsLink && state.geoError !== 'timeout') {
-        lbl.textContent = 'Use Google Maps ↓';
+        lbl.textContent = tr('Use Google Maps ↓');
         mapsLink.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
         mapsLink.classList.add('vd-link-ring');
         setTimeout(() => mapsLink.classList.remove('vd-link-ring'), 3000);
-        setTimeout(() => { if (lbl.isConnected) lbl.textContent = 'Directions'; }, 4000);
+        setTimeout(() => { if (lbl.isConnected) lbl.textContent = tr('Directions'); }, 4000);
         return;
       }
       lbl.textContent =
-        state.geoError === 'blocked' ? 'Location blocked' :
-        state.geoError === 'timeout' ? 'Timed out — retry' : 'No location';
-      setTimeout(() => { lbl.textContent = 'Directions'; }, 2500);
+        state.geoError === 'blocked' ? tr('Location blocked') :
+        state.geoError === 'timeout' ? tr('Timed out — retry') : tr('No location');
+      setTimeout(() => { lbl.textContent = tr('Directions'); }, 2500);
       return;
     }
     // requestLocation() has already relabelled both the check-in button and
     // the distance line from the new fix (refreshOpenVenueLocationUi())
   }
 
-  lbl.innerHTML = `${loadingRing(14)}Finding route…`;
+  lbl.innerHTML = `${loadingRing(14)}${tr('Finding route…')}`;
   dirBtn.disabled = true;
   // instant feedback: straight-line distance now, routed distance/time once
   // the fetch below lands — the user gets something useful in well under a
@@ -8780,8 +8774,8 @@ async function toggleRoute(v) {
   const travelEl = document.getElementById('travelLine');
   if (travelEl) {
     travelEl.dataset.measuring = '1';
-    travelEl.innerHTML = `${fmtDist(haversine(state.userPos, v))} away · straight line` +
-      `<span class="travel-measuring">measuring route…</span>`;
+    travelEl.innerHTML = tr('{d} away · straight line', { d: fmtDist(haversine(state.userPos, v)) }) +
+      `<span class="travel-measuring">${tr('measuring route…')}</span>`;
   }
   try {
     const p = new URLSearchParams({
@@ -8799,15 +8793,15 @@ async function toggleRoute(v) {
     if (!data.ok || !data.geometry) throw new Error('no route');
 
     const mins = Math.max(1, Math.round(data.duration_s / 60));
-    const label = `${fmtDist(data.distance_m)} · ${mins} min drive`;
+    const label = `${fmtDist(data.distance_m)} · ${tr('{n} min drive', { n: mins })}`;
     if (travelEl) { delete travelEl.dataset.measuring; travelEl.innerHTML = label; }
     const attr = document.getElementById('routeAttribution');
-    if (attr) attr.innerHTML = '<div class="hint">routing © OpenStreetMap contributors</div>';
+    if (attr) attr.innerHTML = `<div class="hint">${tr('routing © OpenStreetMap contributors')}</div>`;
 
     // beyond this range the line on the map is unreadable and unfencing the
     // map to fit it is disorienting — the distance/time above is enough
     if (data.distance_m > 40000) {
-      lbl.textContent = 'Too far to map';
+      lbl.textContent = tr('Too far to map');
     } else if (isMobile()) {
       // the venue detail covers the whole screen here with no map visible
       // behind it (#map itself is never hidden — see the mobile screen-
@@ -8832,19 +8826,19 @@ async function toggleRoute(v) {
       state.routeLabel = label;
       showRoute(data.geometry, v.id);
       showRouteBar(label);
-      lbl.textContent = 'Hide route';
+      lbl.textContent = tr('Hide route');
       dirBtn.dataset.showing = '1';
     }
   } catch (e) {
     dirBtn.disabled = false;
-    lbl.textContent = 'Route unavailable';
+    lbl.textContent = tr('Route unavailable');
     if (travelEl) {
       delete travelEl.dataset.measuring;
-      travelEl.innerHTML = `${fmtDist(haversine(state.userPos, v))} away · straight line`;
+      travelEl.innerHTML = tr('{d} away · straight line', { d: fmtDist(haversine(state.userPos, v)) });
     }
     setTimeout(() => {
       const l = document.getElementById('dirLbl');
-      if (l && l.textContent === 'Route unavailable') l.textContent = 'Directions';
+      if (l && l.textContent === tr('Route unavailable')) l.textContent = tr('Directions');
     }, 2000);
   }
 }
@@ -8996,8 +8990,8 @@ function showMapUnavailable() {
   if (!el || el.querySelector('.map-unavailable')) return;
   el.innerHTML = `
     <div class="map-unavailable">
-      <div class="map-unavailable-h">The map didn't load</div>
-      <div>This is usually the connection. The venue list still works — tap Home.</div>
+      <div class="map-unavailable-h">${tr("The map didn't load")}</div>
+      <div>${tr('This is usually the connection. The venue list still works — tap Home.')}</div>
     </div>`;
 }
 
@@ -9028,9 +9022,9 @@ function showDataFailure() {
   inner.innerHTML = `
     <div class="sec-empty" style="padding:38px 8px;">
       <div class="sec-empty-ico" data-empty-svg></div>
-      <div style="font-weight:700;margin-bottom:6px;">Couldn't load any venues</div>
-      <div>This is usually the connection. Nothing is lost — try again.</div>
-      <button type="button" id="dataFailRetry" class="btn btn-go" style="margin:16px auto 0;max-width:220px;">Try again</button>
+      <div style="font-weight:700;margin-bottom:6px;">${tr("Couldn't load any venues")}</div>
+      <div>${tr('This is usually the connection. Nothing is lost — try again.')}</div>
+      <button type="button" id="dataFailRetry" class="btn btn-go" style="margin:16px auto 0;max-width:220px;">${tr('Try again')}</button>
     </div>`;
   // same helper every other empty state uses; it is document-wide and
   // fire-and-forget, so a slow assets/404.svg cannot hold this message up
@@ -9053,7 +9047,7 @@ function clearRoute() {
   const dirBtn = document.getElementById('dirBtn');
   if (dirBtn && dirBtn.dataset.showing === '1') {
     dirBtn.dataset.showing = '';
-    document.getElementById('dirLbl').textContent = 'Directions';
+    document.getElementById('dirLbl').textContent = tr('Directions');
     const attr = document.getElementById('routeAttribution');
     if (attr) attr.innerHTML = '';
   }
@@ -9061,7 +9055,7 @@ function clearRoute() {
 
 async function doCheckin(v) {
   const btn = document.getElementById('checkinBtn');
-  if (btn) { btn.disabled = true; document.getElementById('checkinLabel').textContent = 'Checking in…'; }
+  if (btn) { btn.disabled = true; document.getElementById('checkinLabel').textContent = tr('Checking in…'); }
   try {
     const res = await apiFetch('/api/checkin', {
       method: 'POST',
@@ -9070,7 +9064,7 @@ async function doCheckin(v) {
     });
     const data = await res.json();
     if (res.status === 401 || data.need_auth) {
-      document.getElementById('checkinLabel').textContent = 'Sign in to check in';
+      document.getElementById('checkinLabel').textContent = tr('Sign in to check in');
       if (btn) btn.disabled = false;
       openFlameSheet();
     } else if (data.ok) {
@@ -9092,59 +9086,59 @@ async function doCheckin(v) {
       }
       showCelebration(data);
     } else if (data.already) {
-      document.getElementById('checkinLabel').textContent = 'Already checked in tonight';
+      document.getElementById('checkinLabel').textContent = tr('Already checked in tonight');
     } else if (data.too_far) {
       if (Number.isFinite(data.radius_m)) state.checkinRadiusM = data.radius_m;
-      document.getElementById('checkinLabel').textContent = 'Too far to check in';
+      document.getElementById('checkinLabel').textContent = tr('Too far to check in');
     } else if (data.closed) {
-      document.getElementById('checkinLabel').textContent = data.message || 'that place is closed right now';
+      document.getElementById('checkinLabel').textContent = tr(data.message || 'that place is closed right now');
     } else if (data.same_spot) {
-      document.getElementById('checkinLabel').textContent = data.message || "you haven't moved since your last check-in";
+      document.getElementById('checkinLabel').textContent = tr(data.message || "you haven't moved since your last check-in");
     } else if (data.limit) {
       // functions/api/checkin.js's nightly cap. Had no branch, so it fell to
       // the else below — "Check-in failed, try again" with the button
       // re-enabled, inviting a retry the server will refuse every time.
-      document.getElementById('checkinLabel').textContent = data.message || 'check-in limit reached for tonight';
+      document.getElementById('checkinLabel').textContent = tr(data.message || 'check-in limit reached for tonight');
     } else {
-      document.getElementById('checkinLabel').textContent = 'Check-in failed, try again';
+      document.getElementById('checkinLabel').textContent = tr('Check-in failed, try again');
       if (btn) btn.disabled = false;
     }
   } catch (e) {
-    document.getElementById('checkinLabel').textContent = 'Connection error, try again';
+    document.getElementById('checkinLabel').textContent = tr('Connection error, try again');
     if (btn) btn.disabled = false;
   }
 }
 
 function showCelebration(data) {
-  const stageLabels = { ember:'Ember', flicker:'Flicker', flame:'Flame', blaze:'Blaze', naga:'Naga fire' };
+  const stageLabels = STAGE_LABELS;
   const hasNewBadges = data.new_badges?.length > 0;
   const ov = document.createElement('div');
   ov.className = 'celebrate';
   ov.innerHTML = `
     <div class="cel-card">
       <img class="cel-flame cel-phai" src="assets/mascot/phai-delighted.svg" alt="" width="200" height="240" draggable="false">
-      <div class="cel-title">Checked in!</div>
+      <div class="cel-title">${tr('Checked in!')}</div>
       <div class="cel-venue">${esc(data.venue)}</div>
-      <div class="cel-embers"><span class="cel-num" data-target="${data.embers_earned}">0</span><span class="cel-unit">embers</span></div>
+      <div class="cel-embers"><span class="cel-num" data-target="${data.embers_earned}">0</span><span class="cel-unit">${tr('embers')}</span></div>
       ${hasNewBadges ? '<div class="cel-badge-unlock" data-badge-svg></div>' : ''}
       <div class="cel-rows">
-        <div class="cel-row"><span>Streak</span><b>${data.streak_months} month${data.streak_months>1?'s':''}</b></div>
-        <div class="cel-row"><span>Your flame</span><b>${stageLabels[data.phai_stage]||data.phai_stage}</b></div>
-        ${data.heat_level && data.heat_level !== data.prev_heat_level ? `<div class="cel-row"><span>Heat</span><b>${cap(data.heat_level)}</b></div>` : ''}
-        ${data.first_visit ? '<div class="cel-row cel-new"><span>First visit here</span><b>+bonus</b></div>' : `<div class="cel-row"><span>Visits here</span><b>${data.venue_checkins}</b></div>`}
-        ${data.became_regular ? `<div class="cel-row cel-new"><span>You're a regular here now</span><b class="lao">ລູກຄ້າປະຈຳ</b></div>`
-          : data.visits_180 >= 2 && data.visits_180 < 5 ? `<div class="cel-row"><span>To be a regular</span><b>${plural(5 - data.visits_180, 'more visit', 'more visits')}</b></div>` : ''}
+        <div class="cel-row"><span>${tr('Streak')}</span><b>${plural(data.streak_months, 'month', 'months')}</b></div>
+        <div class="cel-row"><span>${tr('Your flame')}</span><b>${stageLabels[data.phai_stage]||data.phai_stage}</b></div>
+        ${data.heat_level && data.heat_level !== data.prev_heat_level ? `<div class="cel-row"><span>${tr('Heat')}</span><b>${cap(tr(data.heat_level))}</b></div>` : ''}
+        ${data.first_visit ? `<div class="cel-row cel-new"><span>${tr('First visit here')}</span><b>${tr('+bonus')}</b></div>` : `<div class="cel-row"><span>${tr('Visits here')}</span><b>${data.venue_checkins}</b></div>`}
+        ${data.became_regular ? `<div class="cel-row cel-new"><span>${tr("You're a regular here now")}</span><b>${tr('Regular')}</b></div>`
+          : data.visits_180 >= 2 && data.visits_180 < 5 ? `<div class="cel-row"><span>${tr('To be a regular')}</span><b>${plural(5 - data.visits_180, 'more visit', 'more visits')}</b></div>` : ''}
         ${data.new_badges?.length ? data.new_badges.map(b =>
-          `<div class="cel-row cel-badge"><span class="cel-badge-label">${badgeIcon(b, 16)}${esc(b.name)}</span><b>unlocked</b></div>`
+          `<div class="cel-row cel-badge"><span class="cel-badge-label">${badgeIcon(b, 16)}${esc(badgeNameL(b))}</span><b>${tr('unlocked')}</b></div>`
         ).join('') : ''}
         ${data.new_items?.length ? data.new_items.map(it =>
-          `<div class="cel-row cel-badge"><span>${esc(it.name)} unlocked</span><b>new</b></div>`
+          `<div class="cel-row cel-badge"><span>${tr('{item} unlocked', { item: esc(pickLang(it.name, it.name_lo)) })}</span><b>${tr('new')}</b></div>`
         ).join('') : ''}
       </div>
-      ${data.challenge_done ? `<div class="cel-challenge">Monthly challenge done · <b>+${data.challenge_done.embers}</b><span>${esc(data.challenge_done.title)}</span></div>` : ''}
-      ${data.capped ? '<div class="cel-capped">daily ember cap reached — check-in still counted</div>' : ''}
+      ${data.challenge_done ? `<div class="cel-challenge">${tr('Monthly challenge done')} · <b>+${data.challenge_done.embers}</b><span>${esc(pickLang(data.challenge_done.title, data.challenge_done.title_lo))}</span></div>` : ''}
+      ${data.capped ? `<div class="cel-capped">${tr('daily ember cap reached — check-in still counted')}</div>` : ''}
       ${data.venue_id ? vibeAskHtml(data.venue_id) : ''}
-      <button class="btn cel-done">Nice</button>
+      <button class="btn cel-done">${tr('Nice')}</button>
       <div class="cel-confetti" data-confetti-svg></div>
     </div>`;
   document.body.appendChild(ov);
@@ -9537,10 +9531,10 @@ function setSheet(html) {
       const on = toggleSaved(el.dataset.save);
       el.classList.toggle('on', on);
       el.setAttribute('aria-pressed', String(on));
-      el.setAttribute('aria-label', on ? 'Remove from saved' : 'Save this place');
+      el.setAttribute('aria-label', on ? tr('Remove from saved') : tr('Save this place'));
       el.innerHTML = icoHeart(18, on);
       if (on) restartAnim(el, 'pop');
-      showToast(on ? 'Saved — it’s at the top of Home' : 'Removed from saved');
+      showToast(on ? tr('Saved — it’s at the top of Home') : tr('Removed from saved'));
     }));
   inner.querySelectorAll('[data-home]').forEach(el =>
     el.addEventListener('click', () => {
@@ -9623,21 +9617,21 @@ function bindChips() {
 /* short labels so the pill's width barely moves between states — "located"
    reuses "near me" and relies on .is-on (colour) to read as active */
 const LOCATE_LABELS = {
-  idle: 'near me',
-  locating: 'finding you',
-  located: 'near me',
-  blocked: 'location off',
-  timeout: 'try again',
-  unavailable: 'no signal',
+  idle: tr('near me'),
+  locating: tr('finding you'),
+  located: tr('near me'),
+  blocked: tr('location off'),
+  timeout: tr('try again'),
+  unavailable: tr('no signal'),
   // every state.geoError value needs a key here — see the list on
   // requestLocation(). 'failed' was missing, and because the lookup falls
   // back to `idle`, a location attempt that threw put the pill back to
   // "near me", which is what it says when nothing has been tried at all.
-  failed: 'try again',
+  failed: tr('try again'),
   // unreachable in practice (the pill hides itself when there is no
   // geolocation API) but present so the set is complete rather than
   // complete-by-accident
-  unsupported: 'no location',
+  unsupported: tr('no location'),
 };
 
 // reads state.userPos/state.geoError directly rather than taking an explicit
@@ -9660,8 +9654,8 @@ function showLocationBlockedMessage() {
   toggleSheet(false);
   setSheet(`
     <div class="s-sub" style="text-align:center;padding:30px 14px;">
-      Location is blocked for this site.<br>
-      Tap the padlock next to the address bar → Permissions → Location → Allow, then reload.
+      ${tr('Location is blocked for this site.')}<br>
+      ${tr('Tap the padlock next to the address bar → Permissions → Location → Allow, then reload.')}
     </div>
   `);
 }
@@ -9718,7 +9712,7 @@ function startTracking(v) {
   const chip = document.getElementById('trackChip');
   if (chip) {
     chip.classList.add('on');
-    chip.textContent = 'locating…';
+    chip.textContent = tr('locating…');
     chip.onclick = stopTracking;
   }
 }
@@ -9728,7 +9722,7 @@ function updateTrack(v, pos) {
   const m = haversine(pos, v);
   const chip = document.getElementById('trackChip');
   if (chip) {
-    chip.textContent = `🔥 ${fmtDist(m)} to ${v.short_name || v.name} — tap to stop`;
+    chip.textContent = `🔥 ${tr('{d} to {name} — tap to stop', { d: fmtDist(m), name: v.short_name || v.name })}`;
   }
   const line = {
     type: 'Feature',
@@ -9766,7 +9760,7 @@ function haversine(a, b) {
     Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(s));
 }
-const fmtDist = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+const fmtDist = m => m < 1000 ? tr('{n} m', { n: Math.round(m / 10) * 10 }) : tr('{n} km', { n: (m / 1000).toFixed(1) });
 
 const venueById = id => state.venues.find(v => v.id === id);
 /* the date test is repeated here even though boot() already dropped every
@@ -9855,15 +9849,16 @@ const eventExpired = ev => {
 
 const fmtDate = iso => {
   const d = new Date(iso + 'T00:00');
-  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).toUpperCase();
+  return LANG === 'lo' ? fmtDateL(d, { weekday: true }) : fmtDateL(d, { weekday: true }).toUpperCase();
 };
-const fmtPrice = p => p === 0 ? 'free' : p == null ? 'price tbc' : `${(p / 1000)}k kip`;
+const fmtPrice = p => p === 0 ? tr('free') : p == null ? tr('price tbc') : tr('{k}k kip', { k: p / 1000 });
 const fmtKip = n => '₭' + n.toLocaleString('en-US');
 
 const isNight = () => new Date().getHours() >= 17;
 
 const dayGreeting = () => {
   const day = new Date().getDay();
+  if (LANG === 'lo') return `${isNight() ? 'ຄືນ' : 'ວັນ'}${DAYS_LO[day]}`;
   const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   return `${names[day]} ${isNight() ? 'night' : ''}`.trim();
 };
@@ -9877,7 +9872,7 @@ const dayGreeting = () => {
 const greetEyebrowHtml = () => {
   const h = new Date().getHours();
   const en = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-  return `<div class="s-eyebrow"><span class="lao">ສະບາຍດີ</span> · ${en}</div>`;
+  return `<div class="s-eyebrow">${LANG === 'lo' ? '<span class="lao">ສະບາຍດີ</span>' : en}</div>`;
 };
 
 /* first letter up, rest untouched. Was declared inside statusPillHtml();

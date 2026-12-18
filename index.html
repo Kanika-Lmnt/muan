@@ -236,13 +236,13 @@
           </span>
         </div>
       </div>
-      <button class="pill" id="locateBtn" aria-label="Show my location">
-        <span id="locateIcon"></span><span id="locateLabel">near me</span>
+      <button class="pill" id="locateBtn" aria-label="Show my location" data-i18n-attr="aria-label:Show my location">
+        <span id="locateIcon"></span><span id="locateLabel" data-i18n="near me">near me</span>
       </button>
-      <button class="pill" id="themeBtn" aria-label="Switch theme">
+      <button class="pill" id="themeBtn" aria-label="Switch theme" data-i18n-attr="aria-label:Switch theme">
         <span id="themeIcon"></span><span id="themeLabel" class="pill-label">auto</span>
       </button>
-      <button class="pill" id="avatarBtn" aria-label="Choose your avatar"><span id="avatarSlot">😊</span></button>
+      <button class="pill" id="avatarBtn" aria-label="Choose your avatar" data-i18n-attr="aria-label:Choose your avatar"><span id="avatarSlot">😊</span></button>
     </div>
     <!-- Bars/Cafes/Events each carried a <span class="chip-dot"> painted in
          that filter's own map-pin colour. Removed — see the note where the
@@ -251,50 +251,53 @@
          gap, so a 0-width child with no fill would still open a gap before
          the label. -->
     <div class="chip-bar" id="chipBar">
-      <button class="chip on" data-filter="all"><span class="lao">ທັງໝົດ</span> · All</button>
-      <button class="chip" data-filter="bar"><span class="lao">ບາຣ໌</span> · Bars</button>
-      <button class="chip" data-filter="cafe"><span class="lao">ຄາເຟ</span> · Cafes</button>
+      <button class="chip on" data-filter="all" data-i18n="All">All</button>
+      <button class="chip" data-filter="bar" data-i18n="Bars">Bars</button>
+      <button class="chip" data-filter="cafe" data-i18n="Cafes">Cafes</button>
       <!-- hidden until at least one restaurant exists — see syncTypeChips()
            in js/app.js. Order here must match FILTER_ORDER (swipe order). -->
-      <button class="chip" data-filter="restaurant" hidden><span class="lao">ຮ້ານອາຫານ</span> · Restaurants</button>
-      <button class="chip" data-filter="event"><span class="lao">ອີເວັນ</span> · Events</button>
+      <button class="chip" data-filter="restaurant" hidden data-i18n="Restaurants">Restaurants</button>
+      <button class="chip" data-filter="event" data-i18n="Events">Events</button>
     </div>
   </header>
 
-  <div id="routeBar" hidden role="button" tabindex="0" aria-label="Route showing — tap to re-frame the map">
+  <div id="routeBar" hidden role="button" tabindex="0" aria-label="Route showing — tap to re-frame the map" data-i18n-attr="aria-label:Route showing — tap to re-frame the map">
     <span id="routeBarLabel"></span>
-    <button id="routeBarClose" aria-label="Hide route">✕</button>
+    <button id="routeBarClose" aria-label="Hide route" data-i18n-attr="aria-label:Hide route">✕</button>
   </div>
-  <button id="sheetToggle" aria-label="Show or hide the list">‹</button>
+  <button id="sheetToggle" aria-label="Show or hide the list" data-i18n-attr="aria-label:Show or hide the list">‹</button>
   <section id="sheet" aria-live="polite">
     <div id="sheetTopCover" aria-hidden="true"></div>
     <div id="sheetHandle" aria-hidden="true"></div>
     <div id="mapWarning" class="map-warning" hidden>
-      <span>Map tiles didn't load — check your connection. The list still works.</span>
-      <button id="mapWarningClose" aria-label="Dismiss">✕</button>
+      <span data-i18n="Map tiles didn't load — check your connection. The list still works.">Map tiles didn't load — check your connection. The list still works.</span>
+      <button id="mapWarningClose" aria-label="Dismiss" data-i18n-attr="aria-label:Dismiss">✕</button>
     </div>
     <div id="staleWarning" class="map-warning" hidden>
-      <span>Showing saved venue data — some details may be out of date.</span>
-      <button id="staleWarningClose" aria-label="Dismiss">✕</button>
+      <span data-i18n="Showing saved venue data — some details may be out of date.">Showing saved venue data — some details may be out of date.</span>
+      <button id="staleWarningClose" aria-label="Dismiss" data-i18n-attr="aria-label:Dismiss">✕</button>
     </div>
     <div id="sheetInner"></div>
   </section>
 
   <nav id="bottomNav" aria-label="Screens">
-    <button class="nav-item" data-nav="home" aria-label="Home">
-      <span class="nav-ico" id="navHomeIcon" aria-hidden="true"></span><span class="nav-lb"><span class="lao">ໜ້າຫຼັກ</span> · Home</span>
+    <button class="nav-item" data-nav="home" aria-label="Home" data-i18n-attr="aria-label:Home">
+      <span class="nav-ico" id="navHomeIcon" aria-hidden="true"></span><span class="nav-lb" data-i18n="Home">Home</span>
     </button>
-    <button class="nav-item" data-nav="map" aria-label="Map">
-      <span class="nav-ico" id="navMapIcon" aria-hidden="true"></span><span class="nav-lb"><span class="lao">ແຜນທີ່</span> · Map</span>
+    <button class="nav-item" data-nav="map" aria-label="Map" data-i18n-attr="aria-label:Map">
+      <span class="nav-ico" id="navMapIcon" aria-hidden="true"></span><span class="nav-lb" data-i18n="Map">Map</span>
     </button>
-    <button class="nav-item" data-nav="you" aria-label="You">
-      <span class="nav-ico" id="navYouIcon" aria-hidden="true"></span><span class="nav-lb"><span class="lao">ຂ້ອຍ</span> · You</span>
+    <button class="nav-item" data-nav="you" aria-label="You" data-i18n-attr="aria-label:You">
+      <span class="nav-ico" id="navYouIcon" aria-hidden="true"></span><span class="nav-lb" data-i18n="You (tab)">You</span>
     </button>
   </nav>
 
 </div>
 
 <script id="maplibre-js" async src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<!-- languages: the Lao strings, then the switcher (defines tr(), LANG), then the app -->
+<script src="js/lo.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

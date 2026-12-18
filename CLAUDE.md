@@ -108,6 +108,13 @@ intentionally remain as they are — do not rename them.
 - Fonts: Space Grotesk (display/UI) + Noto Sans Lao (Lao text). Lao-first, English supports.
 
 ## Architecture notes
+- Languages (Dec 2026): Lao is the default, English via the flag in the Home
+  header (js/i18n.js). Every on-screen string goes through tr('English')
+  (NOT t() — t is a local variable name all over app.js), and its Lao lives
+  in js/lo.js, keyed by that exact English. New UI text: wrap it in tr() and
+  add the Lao line to js/lo.js in the same change. Show one language at a
+  time — no new "English · ລາວ" pairs. Never decide logic by comparing
+  translated text (openStatus() returns opensLater for that reason).
 - Map: MapLibre GL JS + CARTO dark raster tiles (free, attribution required — keep the attribution control).
 - Data: venues live in D1 (see Data integrity rules above); data/events.json
   is still the source of truth for events, hand-curated weekly. Expired

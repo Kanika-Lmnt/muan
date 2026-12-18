@@ -1875,6 +1875,14 @@ body {
    its own .collage-desc has the same problem and solves it the same way */
 .collage-info .t-note { color: rgba(245,241,232,.72); }
 
+/* Dec 18 2026: the strips below are now pan-x pan-y, not pan-x. The
+   caveat in this note came true on a real iPhone, the other way round:
+   pan-x stopped a vertical scroll that STARTED on a strip (touch-action is
+   intersected up to #sheet, the element that scrolls vertically), so a
+   thumb landing on Recommended slid the row sideways instead of scrolling
+   the page. Horizontal pans are unaffected: the strip itself is the
+   nearest horizontal scroller, so #sheet's pan-y never narrows them.
+   Original note follows. */
 /* pan-x on every horizontal strip nested inside #sheet (.hcards here, plus
    #sheet .chip-bar and .ed-photos further down): a deliberately
    horizontal gesture still scrolls them, but they no longer capture a
@@ -1888,7 +1896,7 @@ body {
    shows, the fix is to drop #sheet's pan-y and constrain the strips alone,
    or to drive their horizontal scroll from JS - not to declare a wider
    touch-action here, which cannot re-widen what an ancestor narrowed. */
-.hcards { display: flex; gap: 10px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-right: -14px; padding-right: 14px; touch-action: pan-x; }
+.hcards { display: flex; gap: 10px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-right: -14px; padding-right: 14px; touch-action: pan-x pan-y; }
 .hcards::-webkit-scrollbar { display: none; }
 .hcard {
   flex-shrink: 0; background: transparent; border: 1px solid var(--ink4);
@@ -3215,7 +3223,7 @@ body {
     margin: 0 calc(-1 * var(--sheet-pad-x)) 8px;
     padding: 8px var(--sheet-pad-x) 4px;
     overflow-x: auto; scrollbar-width: none;
-    touch-action: pan-x;   /* see the .hcards note */
+    touch-action: pan-x pan-y;   /* see the .hcards note */
   }
   #sheet .chip-bar::-webkit-scrollbar { display: none; }
   /* only while actually stuck (see observeChipPin() in app.js, which
@@ -3853,7 +3861,7 @@ body:has(#sheet.collapsed) #sheetToggle { left: 0; }
 .ed-photos {
   display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
   padding-bottom: 2px;
-  touch-action: pan-x;   /* see the .hcards note */
+  touch-action: pan-x pan-y;   /* see the .hcards note */
 }
 .ed-photos::-webkit-scrollbar { display: none; }
 
@@ -4152,7 +4160,7 @@ body:has(#sheet.collapsed) #sheetToggle { left: 0; }
   .fire-rail {
     display: flex; gap: 14px;
     overflow-x: auto; scrollbar-width: none;
-    touch-action: pan-x;
+    touch-action: pan-x pan-y;
     margin: 10px calc(-1 * var(--sheet-pad-x)) 0;
     padding: 0 var(--sheet-pad-x) 4px;
     /* Snaps card by card. The earlier attempt aligned card 1 to the
@@ -5098,7 +5106,7 @@ button.yr-card {
 .yr-card-cta { margin-top: 6px; font-size: 14px; font-weight: 700; }
 .yr-card-art { flex: 0 0 auto; }
 
-/* ---------- the ຫຼິ່ນໃສດີ tag as a header logo (Dec 2026) ----------
+/* ---------- the ຫຼິ້ນໃສດີ tag as a header logo (Dec 2026) ----------
    brandTagHtml() in js/app.js and the top bar in index.html. Two static
    SVGs, cream-with-coral for night and ink-with-coral for day; only the one
    for the current theme shows. Letters only: the splash's underline, route

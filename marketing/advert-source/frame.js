@@ -11,7 +11,7 @@ const PIN_C = { bar: K.flame, cafe: K.teal, venue: K.violet };
 // Lao lines — TODO(lao): Kar to check every one of these before posting.
 const COPY = {
   s1lo: 'ຄືນນີ້ໄປໃສດີ?', s1en: 'Where should we go tonight?',
-  s2lo: 'ຄາເຟ · ບາ · ອີເວັນ ທົ່ວວຽງຈັນ', s2en: 'Cafés, bars and events across Vientiane',
+  s2lo: 'ຄາເຟ · ບາ · ອີເວັ່ນ ທົ່ວວຽງຈັນ', s2en: 'Cafés, bars and events across Vientiane',
   s3lo: 'ຮູ້ກ່ອນວ່າຮ້ານໃດເປີດຢູ່', s3en: 'Know what’s open before you head out',
   s4lo: 'ເຊັກອິນ ໃຫ້ໄຟລຸກ', s4en: 'Check in. Keep your flame burning.',
   url: 'muan.pages.dev',
@@ -86,7 +86,7 @@ function mapLayer(t) {
     const s = 1.35 * spring(pp); const drop = (1 - easeOut(pp)) * -60;
     pins += pinSvg(x, y + drop, PIN_C[p.t] || K.violet, s);
   });
-  const legend = [['bar', 'ບາ · Bars'], ['cafe', 'ຄາເຟ · Cafés'], ['venue', 'ອີເວັນ · Events']].map(([k, l], i) =>
+  const legend = [['bar', 'ບາ · Bars'], ['cafe', 'ຄາເຟ · Cafés'], ['venue', 'ອີເວັ່ນ · Events']].map(([k, l], i) =>
     `<g transform="translate(${150 + i * 290} 1460)"><circle r="12" fill="${PIN_C[k]}"/><text x="26" y="12" ${LO} font-size="34" fill="${K.bone}">${l}</text></g>`).join('');
   const la = easeOut(prog(t, 5.6, 6.1));
   return `<g opacity="${a}" transform="translate(540 970) scale(${zoom}) translate(-540 -970)">

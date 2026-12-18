@@ -81,6 +81,20 @@ const MAP_BOUNDS = { maxBounds: [[102.45, 17.85], [102.82, 18.15]], minZoom: 12.
 // cluster and the full label sit comfortably in frame — verified against
 // the actual mobile viewport width, not just the coordinates on paper.
 const HOME_VIEW = { center: [102.6090, 17.9650], zoom: 14.0 };
+
+// How much of the map the desktop list panel covers, in px (0 on phones
+// and when the panel is collapsed). The panel's width is a CSS variable
+// (--sheet-w in css/style.css) that grows with the window, so every camera
+// move reads the real width here instead of assuming 420px: fitBounds pads
+// its left edge by it, and centre-on-a-point moves shift right by half of
+// it, so the point lands in the middle of the visible map rather than
+// behind the panel.
+function sheetCover() {
+  if (window.innerWidth < 768) return 0;
+  const s = document.getElementById('sheet');
+  if (!s || s.classList.contains('collapsed')) return 0;
+  return Math.round(s.getBoundingClientRect().width);
+}
 const GOOGLE_CLIENT_ID = '768624583305-553qrbhib2mqbbi10ifsr18b8uqu4uvk.apps.googleusercontent.com';
 
 /* ---------- the phone app (Capacitor, see app/README.md) ----------
@@ -287,7 +301,7 @@ function leaveVenue(screen, viaPopstate) {
 // something to disturb" half of that.
 function maybeRecenterMap() {
   if (!state.map || state.selectedId || state.currentRouteGeometry) return;
-  state.map.easeTo({ center: HOME_VIEW.center, zoom: HOME_VIEW.zoom });
+  state.map.easeTo({ center: HOME_VIEW.center, zoom: HOME_VIEW.zoom, offset: [sheetCover() / 2, 0] });
 }
 
 // the You screen's "Open the map" invitation button (see flameInviteHtml()).
@@ -1093,7 +1107,7 @@ async function boot() {
       // a deep link can point at a pending venue (e.g. an owner sharing
       // their own submission) — no lat/lng to fly to yet
       if (state.map && dv.lat != null && dv.lng != null) {
-        state.map.flyTo({ center: [dv.lng, dv.lat], zoom: 15.5 });
+        state.map.flyTo({ center: [dv.lng, dv.lat], zoom: 15.5, offset: [sheetCover() / 2, 0] });
       }
     } else if (deepLinkWheel && deepLinkWheel.ids.length) {
       /* a shared wheel. Deliberately in the `else` — ?v= wins if a URL
@@ -3464,7 +3478,7 @@ function initMap() {
       if (placed.length > 1) {
         const b = new maplibregl.LngLatBounds();
         placed.forEach(v => b.extend([v.lng, v.lat]));
-        state.map.fitBounds(b, { padding: { top: 90, bottom: 60, left: 70, right: 70 }, maxZoom: 14.5 });
+        state.map.fitBounds(b, { padding: { top: 90, bottom: 60, left: 70 + sheetCover(), right: 70 }, maxZoom: 14.5 });
       }
     });
   });
@@ -8448,7 +8462,7 @@ function openVenue(id) {
        which silently killed the rest of whatever handler opened the venue.
        The null check on lat/lng next to it is the separate pending-venue
        case (CLAUDE.md: a pending venue has no coordinates yet). */
-    state.map.flyTo({ center: [v.lng, v.lat], zoom: 15.5, speed: 1.4 });
+    state.map.flyTo({ center: [v.lng, v.lat], zoom: 15.5, speed: 1.4, offset: [sheetCover() / 2, 0] });
   }
 }
 
@@ -8640,11 +8654,8 @@ function drawRouteLayers(geometry) {
 function frameRoute(geometry) {
   const b = new maplibregl.LngLatBounds();
   geometry.coordinates.forEach(c => b.extend(c));
-  const sheetOpen = window.innerWidth >= 768
-    && !document.getElementById('sheet')?.classList.contains('collapsed');
   state.map.fitBounds(b, {
-    padding: { top: 80, bottom: 80, right: 40,
-               left: sheetOpen ? 460 : 40 }
+    padding: { top: 80, bottom: 80, right: 40, left: 40 + sheetCover() }
   });
 }
 
@@ -9416,7 +9427,7 @@ function bindLocate() {
       // without the guard a successful fix on a map-less load threw here and
       // took the updateCheckinButton() call below down with it — so the pill
       // would go green while the check-in button stayed on "Enable location"
-      if (state.map) state.map.flyTo({ center: [pos.lng, pos.lat], zoom: 15 });
+      if (state.map) state.map.flyTo({ center: [pos.lng, pos.lat], zoom: 15, offset: [sheetCover() / 2, 0] });
     } else if (state.geoError === 'blocked') {
       showLocationBlockedMessage();
     }
@@ -9480,7 +9491,7 @@ function updateTrack(v, pos) {
       paint: { 'line-color': '#FF5A3C', 'line-width': 3, 'line-dasharray': [1.5, 1.5] },
     });
   }
-  state.map.fitBounds([[pos.lng, pos.lat], [v.lng, v.lat]], { padding: 90, maxZoom: 16 });
+  state.map.fitBounds([[pos.lng, pos.lat], [v.lng, v.lat]], { padding: { top: 90, bottom: 90, right: 90, left: 90 + sheetCover() }, maxZoom: 16 });
 }
 
 function stopTracking() {

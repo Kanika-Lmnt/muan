@@ -5098,7 +5098,7 @@ button.yr-card {
 .yr-card-cta { margin-top: 6px; font-size: 14px; font-weight: 700; }
 .yr-card-art { flex: 0 0 auto; }
 
-/* ---------- the ຫຼິ້ນໃສດີ tag as a header logo (Dec 2026) ----------
+/* ---------- the ຫຼິ່ນໃສດີ tag as a header logo (Dec 2026) ----------
    brandTagHtml() in js/app.js and the top bar in index.html. Two static
    SVGs, cream-with-coral for night and ink-with-coral for day; only the one
    for the current theme shows. Letters only: the splash's underline, route

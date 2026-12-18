@@ -1,4 +1,4 @@
-# The ຫຼິ້ນໃສດີ tag (Dec 2026)
+# The ຫຼິ່ນໃສດີ tag (Dec 2026)
 
 Kar's marker-handstyle tag of the Lao name, used as the logo since the
 rename to Linshdee. Cream letters with a coral offset shadow at night, ink

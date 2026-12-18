@@ -1120,11 +1120,16 @@
       "area": null,
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/moonlight-lounge/1.jpg",
+        "https://linshdee.com/assets/venues/moonlight-lounge/2.jpg",
+        "https://linshdee.com/assets/venues/moonlight-lounge/3.jpg"
+      ],
       "hours": null,
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9645272,102.6088799"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9645272,102.6088799",
+        "facebook": "https://www.facebook.com/moonlightvientiane"
       },
       "verified": false,
       "source": "Coordinates supplied by Kar, 2026-10-25. Nothing else about this venue has been sourced yet.",
@@ -1142,11 +1147,15 @@
       "area": null,
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/cocoon-bar/1.jpg",
+        "https://linshdee.com/assets/venues/cocoon-bar/2.jpg"
+      ],
       "hours": null,
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9659403,102.6053832"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9659403,102.6053832",
+        "facebook": "https://www.facebook.com/cocoonbarvientiane"
       },
       "verified": false,
       "source": "Coordinates supplied by Kar, 2026-10-25. Nothing else about this venue has been sourced yet.",
@@ -1164,11 +1173,15 @@
       "area": null,
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/office-bar-tapas/1.jpg",
+        "https://linshdee.com/assets/venues/office-bar-tapas/2.jpg"
+      ],
       "hours": null,
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9676534,102.6011558"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9676534,102.6011558",
+        "facebook": "https://www.facebook.com/profile.php?id=100095216469225"
       },
       "verified": false,
       "source": "Coordinates supplied by Kar, 2026-10-25. Nothing else about this venue has been sourced yet.",
@@ -1186,7 +1199,10 @@
       "area": "54 Setthathirat Rd, Nam Phu",
       "short": "Colonial house with a rooftop beer garden and live music",
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/khop-chai-deu/1.jpg",
+        "https://linshdee.com/assets/venues/khop-chai-deu/2.jpg"
+      ],
       "hours": {
         "mon": "10:00-23:30",
         "tue": "10:00-23:30",
@@ -1198,7 +1214,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9645955,102.607407"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9645955,102.607407",
+        "facebook": "https://www.facebook.com/KhopChaiDeu"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1216,7 +1233,9 @@
       "area": "Rue Manthatourath",
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/gallery38/1.jpg"
+      ],
       "hours": {
         "mon": "19:00-24:00",
         "tue": "19:00-24:00",
@@ -1228,7 +1247,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9651317,102.606589"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9651317,102.606589",
+        "facebook": "https://www.facebook.com/gallery38.societyofdrinkers"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1276,7 +1296,11 @@
       "area": "Rue 23 Singha",
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/selene-sky-bar/1.jpg",
+        "https://linshdee.com/assets/venues/selene-sky-bar/2.jpg",
+        "https://linshdee.com/assets/venues/selene-sky-bar/3.jpg"
+      ],
       "hours": {
         "mon": "17:00-25:00",
         "tue": "17:00-25:00",
@@ -1288,7 +1312,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9728928,102.6226556"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9728928,102.6226556",
+        "facebook": "https://www.facebook.com/SeleneSkyBar"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06; hours from Selene's own Facebook posts (open daily 17:00–01:00), 2026-12-18",
@@ -1306,7 +1331,10 @@
       "area": "Sihom",
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/laodi-bar-mekong/1.jpg",
+        "https://linshdee.com/assets/venues/laodi-bar-mekong/2.jpg"
+      ],
       "hours": {
         "mon": "17:00-24:00",
         "tue": "17:00-24:00",
@@ -1318,7 +1346,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9672936,102.6018957"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9672936,102.6018957",
+        "facebook": "https://www.facebook.com/rumlaodi"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1336,7 +1365,9 @@
       "area": "That Luang lake",
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/tullys-irish-pub/1.jpg"
+      ],
       "hours": {
         "mon": "11:00-25:00",
         "tue": "11:00-25:00",
@@ -1348,7 +1379,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9577546,102.6505164"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9577546,102.6505164",
+        "facebook": "https://www.facebook.com/tullysirish"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1422,7 +1454,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9697134,102.5970561"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9697134,102.5970561",
+        "facebook": "https://www.facebook.com/diningatcrowneplazavte"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1440,7 +1473,9 @@
       "area": "World Trade Center 5F, Sisattanak",
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/phasalao-kitchen-bar/1.jpg"
+      ],
       "hours": {
         "mon": "17:00-27:00",
         "tue": "17:00-27:00",
@@ -1452,7 +1487,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9586643,102.6199167"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9586643,102.6199167",
+        "facebook": "https://www.facebook.com/profile.php?id=61593075607393"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1470,7 +1506,11 @@
       "area": "Sisaket, Chanthabuly",
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/laminim-coffee/1.jpg",
+        "https://linshdee.com/assets/venues/laminim-coffee/2.jpg",
+        "https://linshdee.com/assets/venues/laminim-coffee/3.jpg"
+      ],
       "hours": {
         "mon": "08:30-16:00",
         "tue": "08:30-16:00",
@@ -1482,7 +1522,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9674712,102.6106863"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9674712,102.6106863",
+        "facebook": "https://www.facebook.com/Laminimcoffee"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1500,7 +1541,11 @@
       "area": "Saphanthong Neua",
       "short": "Specialty coffee and studio",
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/the-tamper-coffee/1.jpg",
+        "https://linshdee.com/assets/venues/the-tamper-coffee/2.jpg",
+        "https://linshdee.com/assets/venues/the-tamper-coffee/3.jpg"
+      ],
       "hours": {
         "mon": "07:00-18:00",
         "tue": "07:00-18:00",
@@ -1512,7 +1557,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9538966,102.6314101"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9538966,102.6314101",
+        "facebook": "https://www.facebook.com/thetampercoffee"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1530,7 +1576,10 @@
       "area": "Khun Bu Lom Rd",
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/naked-espresso/1.jpg",
+        "https://linshdee.com/assets/venues/naked-espresso/2.jpg"
+      ],
       "hours": {
         "mon": "07:00-17:00",
         "tue": "07:00-17:00",
@@ -1542,7 +1591,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9665078,102.6136553"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9665078,102.6136553",
+        "facebook": "https://www.facebook.com/nakedhasadee"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1560,7 +1610,11 @@
       "area": "Kamphengmeuang Rd, Saysettha",
       "short": "Café in a renovated old villa",
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/bluekoff-vientiane/1.jpg",
+        "https://linshdee.com/assets/venues/bluekoff-vientiane/2.jpg",
+        "https://linshdee.com/assets/venues/bluekoff-vientiane/3.jpg"
+      ],
       "hours": {
         "mon": "08:00-18:00",
         "tue": "08:00-18:00",
@@ -1572,7 +1626,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9564527,102.6435462"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9564527,102.6435462",
+        "facebook": "https://www.facebook.com/bluekofflaos"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1620,7 +1675,9 @@
       "area": "Asean Rd, Chanthabouly",
       "short": null,
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/fill-coffee/1.jpg"
+      ],
       "hours": {
         "mon": "07:00-17:00",
         "tue": "07:00-17:00",
@@ -1632,7 +1689,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9786967,102.6251374"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9786967,102.6251374",
+        "facebook": "https://www.facebook.com/profile.php?id=61554389411739"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1662,7 +1720,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9644568,102.6030328"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9644568,102.6030328",
+        "facebook": "https://www.facebook.com/damdamcoffee"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1710,11 +1769,15 @@
       "area": "Rue Hengbounnoy",
       "short": "Fruit shakes, breakfasts and sandwiches",
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/noys-fruit-heaven/1.jpg",
+        "https://linshdee.com/assets/venues/noys-fruit-heaven/2.jpg"
+      ],
       "hours": null,
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9667709,102.6058704"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9667709,102.6058704",
+        "facebook": "https://www.facebook.com/noysfruitheaven"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
@@ -1980,7 +2043,9 @@
       "area": "Near Nam Phou",
       "short": "Café near Nam Phou",
       "description": null,
-      "photos": [],
+      "photos": [
+        "https://linshdee.com/assets/venues/maison-meeple/1.jpg"
+      ],
       "hours": {
         "mon": null,
         "tue": "11:00-22:00",
@@ -1992,7 +2057,8 @@
       },
       "hours_note": null,
       "links": {
-        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9676585,102.6050489"
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9676585,102.6050489",
+        "facebook": "https://www.facebook.com/profile.php?id=61576602941905"
       },
       "verified": false,
       "source": "Google Maps listing, 2026-12-18 — hours and address; pin placed from the Google Maps location at Kar's request, 2026-12-18",

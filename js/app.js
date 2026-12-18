@@ -7269,6 +7269,249 @@ async function loadVenueBusy(v) {
   } catch (e) { /* no chart is the right answer when there's no data */ }
 }
 
+/* ---------- Reviews (migrations/021_reviews.sql) ----------
+   Stars and an optional comment, one per person per place, at the bottom of
+   every placed venue's page. Anyone signed in can post; owners can't review
+   their own place (the server says so in why_not). "checked in here" next to
+   a name is from real check-ins, so a reader can tell a visit from hearsay.
+   The first REVIEWS_SHOWN show; the rest sit behind "Show all". */
+const REVIEWS_SHOWN = 5;
+const starsText = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+const reviewDate = iso => {
+  try { return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
+  catch (e) { return ''; }
+};
+
+async function loadVenueReviews(v, opts = {}) {
+  const box = document.getElementById('vdReviews');
+  if (!box) return;
+  try {
+    const r = await apiFetch(`/api/reviews?venue=${encodeURIComponent(v.id)}`);
+    const data = await r.json();
+    if (!data.ok) return;
+    if (state.sheetView?.type !== 'venue' || state.sheetView.venueId !== v.id) return;
+    state.reviewData = { venueId: v.id, ...data };
+    renderVenueReviews(v, { showAll: !!opts.showAll, editing: !!opts.editing });
+  } catch (e) { /* no reviews section beats a broken one */ }
+}
+
+function reviewAvatarHtml(rv) {
+  if (rv.avatar_url) return `<img class="rv-av" src="${esc(cloudinaryAvatarUrl(rv.avatar_url, 64))}" alt="" loading="lazy">`;
+  const ch = (rv.handle || '?').trim().charAt(0).toUpperCase();
+  return `<span class="rv-av rv-av-initial" aria-hidden="true">${esc(ch)}</span>`;
+}
+
+function reviewItemHtml(rv, d) {
+  const edited = rv.updated_at && rv.created_at && rv.updated_at.slice(0, 16) !== rv.created_at.slice(0, 16);
+  const actions = [];
+  if (rv.own) {
+    actions.push(`<button type="button" class="rv-link" data-rv-edit>Edit</button>`);
+    actions.push(`<button type="button" class="rv-link" data-rv-delete>Delete</button>`);
+  } else if (d.handle) {
+    actions.push(rv.reported
+      ? `<span class="rv-done">Reported</span>`
+      : `<button type="button" class="rv-link" data-rv-report="${rv.id}">Report</button>`);
+  }
+  if (d.is_admin) {
+    actions.push(`<button type="button" class="rv-link" data-rv-mod="${rv.id}" data-hide="${rv.hidden ? 0 : 1}">${rv.hidden ? 'Unhide' : 'Hide'}</button>`);
+  }
+  return `
+    <div class="rv-item${rv.own ? ' rv-own' : ''}${rv.hidden ? ' rv-hidden' : ''}">
+      <div class="rv-top">
+        ${reviewAvatarHtml(rv)}
+        <div class="rv-who">
+          <div class="rv-name">${esc(rv.handle)}${rv.own ? ' <span class="rv-you">you</span>' : ''}</div>
+          <div class="rv-meta"><span class="rv-stars" aria-label="${rv.stars} out of 5">${starsText(rv.stars)}</span> · ${esc(reviewDate(rv.updated_at))}${edited ? ' · edited' : ''}${rv.visited ? ' · <span class="rv-visited">✓ checked in here</span>' : ''}</div>
+        </div>
+      </div>
+      ${rv.hidden ? `<div class="rv-hidden-note">${rv.own ? 'Hidden after reports. Only you can see it.' : 'Hidden'}</div>` : ''}
+      ${rv.body ? `<p class="rv-body">${esc(rv.body)}</p>` : ''}
+      ${actions.length ? `<div class="rv-actions">${actions.join('')}</div>` : ''}
+    </div>`;
+}
+
+function reviewFormHtml(d, mine) {
+  const stars = mine ? mine.stars : 0;
+  return `
+    <form class="rv-form" id="rvForm" novalidate>
+      <div class="rv-form-h">${mine ? 'Edit your review' : 'Your review'} · <span class="lao">ລີວິວຂອງເຈົ້າ</span></div>
+      <div class="rv-pick" role="radiogroup" aria-label="Your rating">
+        ${[1, 2, 3, 4, 5].map(n => `<button type="button" class="rv-star${n <= stars ? ' on' : ''}" data-star="${n}" role="radio" aria-checked="${n === stars}" aria-label="${plural(n, 'star', 'stars')}">★</button>`).join('')}
+      </div>
+      <textarea class="rv-text" id="rvText" maxlength="500" rows="3" placeholder="What's it like? (optional)">${esc(mine?.body || '')}</textarea>
+      <div class="rv-form-foot">
+        <span class="rv-note">Shows publicly as <b>${esc(d.handle)}</b> · <span id="rvCount">${(mine?.body || '').length}</span>/500</span>
+        <span class="rv-form-btns">
+          <button type="button" class="rv-cancel" id="rvCancel">Cancel</button>
+          <button type="submit" class="rv-post" id="rvPost" ${stars ? '' : 'disabled'}>${mine ? 'Save' : 'Post'}</button>
+        </span>
+      </div>
+    </form>`;
+}
+
+function renderVenueReviews(v, { showAll = false, editing = false } = {}) {
+  const box = document.getElementById('vdReviews');
+  const d = state.reviewData;
+  if (!box || !d || d.venueId !== v.id) return;
+  const mine = d.reviews.find(r => r.own) || null;
+  const others = d.reviews.filter(r => !r.own);
+
+  let summary;
+  if (d.count) {
+    const max = Math.max(...d.dist, 1);
+    summary = `
+      <div class="rv-sum">
+        <div class="rv-avg">
+          <div class="rv-avg-n">${d.avg.toFixed(1)}</div>
+          <div class="rv-stars rv-avg-stars" aria-hidden="true">${starsText(Math.min(5, Math.floor(d.avg + 0.25)))}</div>
+          <div class="rv-avg-c">${plural(d.count, 'review', 'reviews')}</div>
+        </div>
+        <div class="rv-bars">
+          ${[5, 4, 3, 2, 1].map(n => `
+            <div class="rv-bar"><span>${n}</span><i><b style="width:${Math.round(d.dist[n - 1] / max * 100)}%"></b></i><em>${d.dist[n - 1]}</em></div>`).join('')}
+        </div>
+      </div>`;
+  } else {
+    summary = `<p class="rv-empty">No reviews yet. Been here? Say what it's like.</p>`;
+  }
+
+  let cta = '';
+  if (editing && d.can_review) cta = reviewFormHtml(d, mine);
+  else if (!mine) {
+    if (d.why_not === 'sign_in') cta = `<button type="button" class="rv-write" data-rv-signin>Sign in to write a review</button>`;
+    else if (d.why_not === 'owner') cta = `<p class="rv-empty">You run this place, so you can't review it.</p>`;
+    else if (d.can_review) cta = `<button type="button" class="rv-write" data-rv-write>★ Write a review</button>`;
+  }
+
+  const list = (mine && !editing ? [mine] : []).concat(others);
+  const shown = showAll ? list : list.slice(0, REVIEWS_SHOWN);
+  box.innerHTML = `
+    <div class="rv-h"><span class="lao">ລີວິວ</span> · Reviews</div>
+    ${summary}
+    ${cta}
+    <div class="rv-list">${shown.map(rv => reviewItemHtml(rv, d)).join('')}</div>
+    ${list.length > shown.length ? `<button type="button" class="rv-more" data-rv-all>Show all ${list.length} reviews</button>` : ''}`;
+  bindVenueReviews(v, { showAll, editing });
+}
+
+function applyReviewAggregate(v, agg) {
+  if (!agg) return;
+  const venue = venueById(v.id);
+  if (!venue) return;
+  if (agg.review_count > 0 && agg.rating != null) { venue.rating = agg.rating; venue.review_count = agg.review_count; }
+  else { delete venue.rating; venue.review_count = 0; }
+  // the rating line under the name, without re-rendering (and re-scrolling)
+  // the whole page
+  const line = document.querySelector('#sheetInner .vd-rating');
+  const html = ratingLineHtml(venue, 'vd-rating');
+  if (line) { if (html) line.outerHTML = html; else line.remove(); }
+  else if (html) document.querySelector('#sheetInner .vd-actions')?.insertAdjacentHTML('beforebegin', html);
+  bindRatingJump();
+}
+
+function bindRatingJump() {
+  const line = document.querySelector('#sheetInner .vd-rating');
+  if (!line || line.dataset.bound) return;
+  line.dataset.bound = '1';
+  line.setAttribute('role', 'button');
+  line.tabIndex = 0;
+  line.title = 'See reviews';
+  const go = () => document.getElementById('vdReviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  line.addEventListener('click', go);
+  line.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+}
+
+function bindVenueReviews(v, { showAll, editing }) {
+  const box = document.getElementById('vdReviews');
+  if (!box) return;
+  const rerender = o => renderVenueReviews(v, { showAll, editing, ...o });
+  box.querySelector('[data-rv-signin]')?.addEventListener('click', () => openFlameSheet());
+  box.querySelector('[data-rv-write]')?.addEventListener('click', () => rerender({ editing: true }));
+  box.querySelector('[data-rv-edit]')?.addEventListener('click', () => rerender({ editing: true }));
+  box.querySelector('[data-rv-all]')?.addEventListener('click', () => rerender({ showAll: true }));
+
+  const del = box.querySelector('[data-rv-delete]');
+  del?.addEventListener('click', async () => {
+    // two taps instead of a confirm() dialog
+    if (!del.dataset.armed) { del.dataset.armed = '1'; del.textContent = 'Tap again to delete'; return; }
+    del.disabled = true;
+    try {
+      const r = await apiFetch(`/api/reviews?venue=${encodeURIComponent(v.id)}`, { method: 'DELETE' });
+      const data = await r.json();
+      if (!data.ok) throw new Error(data.error);
+      applyReviewAggregate(v, data);
+      showToast('Review deleted');
+      loadVenueReviews(v, { showAll });
+    } catch (e) { del.disabled = false; showToast("Couldn't delete it — try again"); }
+  });
+
+  box.querySelectorAll('[data-rv-report]').forEach(b => b.addEventListener('click', async () => {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Report as inappropriate?'; return; }
+    b.disabled = true;
+    try {
+      const r = await apiFetch('/api/reviews/report', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: Number(b.dataset.rvReport) }),
+      });
+      const data = await r.json();
+      if (!data.ok) throw new Error(data.error);
+      b.outerHTML = '<span class="rv-done">Reported — thanks</span>';
+    } catch (e) { b.disabled = false; showToast("Couldn't send the report — try again"); }
+  }));
+
+  box.querySelectorAll('[data-rv-mod]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      const r = await apiFetch('/api/reviews/moderate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: Number(b.dataset.rvMod), hidden: b.dataset.hide === '1' }),
+      });
+      const data = await r.json();
+      if (!data.ok) throw new Error(data.error);
+      applyReviewAggregate(v, data);
+      loadVenueReviews(v, { showAll });
+    } catch (e) { b.disabled = false; showToast("Couldn't update it"); }
+  }));
+
+  const form = box.querySelector('#rvForm');
+  if (!form) return;
+  let stars = form.querySelectorAll('.rv-star.on').length;
+  const post = form.querySelector('#rvPost');
+  const text = form.querySelector('#rvText');
+  form.querySelectorAll('.rv-star').forEach(s => s.addEventListener('click', () => {
+    stars = Number(s.dataset.star);
+    form.querySelectorAll('.rv-star').forEach(x => {
+      const n = Number(x.dataset.star);
+      x.classList.toggle('on', n <= stars);
+      x.setAttribute('aria-checked', String(n === stars));
+    });
+    post.disabled = false;
+  }));
+  text.addEventListener('input', () => { form.querySelector('#rvCount').textContent = text.value.length; });
+  form.querySelector('#rvCancel').addEventListener('click', () => rerender({ editing: false }));
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!stars) return;
+    post.disabled = true; post.textContent = 'Posting…';
+    try {
+      const r = await apiFetch('/api/reviews', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ venue_id: v.id, stars, body: text.value }),
+      });
+      const data = await r.json();
+      if (r.status === 401 || data.need_auth) { openFlameSheet(); return; }
+      if (!data.ok) throw new Error(data.error || 'failed');
+      applyReviewAggregate(v, data);
+      showToast('Review posted — thank you');
+      loadVenueReviews(v, { showAll });
+    } catch (err) {
+      post.disabled = false; post.textContent = 'Post';
+      showToast(err.message && err.message !== 'failed' ? err.message : "Couldn't post it — try again");
+    }
+  });
+  text.focus({ preventScroll: true });
+}
+
 /* ---------- Saved places ----------
    The heart on a venue page. Kept on this device (localStorage) so it works
    before anyone signs in — no account, no server, no migration. Newest
@@ -8234,7 +8477,7 @@ function openVenue(id) {
           <span id="checkinLabel">Check in</span>
         </button>
         <button class="vd-btn vd-btn-secondary" id="dirBtn"><span id="dirLbl">Directions</span></button>
-        <button class="vd-btn vd-btn-icon" id="shareBtn" aria-label="Ask a friend">${icoShare(16)}</button>
+        <button class="vd-btn vd-btn-icon" id="shareBtn" aria-label="Share" title="Share">${icoShare(16)}<span class="vd-share-lbl">Share</span></button>
       </div>`;
 
   /* "Why you'll like it" (migrations/017_why_rating.sql): Kar's short
@@ -8375,6 +8618,7 @@ function openVenue(id) {
   html += `
     <div class="vd-details">${detail.join('')}</div>
     <div id="vdBusy"></div>
+    ${isPending ? '' : '<div id="vdReviews" class="vd-reviews"></div>'}
     ${v.verified ? '' : '<div class="hint">details unconfirmed — hours may differ</div>'}
     <div id="routeAttribution"></div>`;
 
@@ -8384,6 +8628,8 @@ function openVenue(id) {
   const sheet = document.getElementById('sheet');
   if (sheet) sheet.scrollTop = 0;
   loadVenueBusy(v);
+  if (!isPending) loadVenueReviews(v);
+  bindRatingJump();
   bindPickBanner();
   document.querySelectorAll('#sheetInner [data-rate-venue]').forEach(b =>
     b.addEventListener('click', () => askHowWasIt(v.id, () => openVenue(v.id))));

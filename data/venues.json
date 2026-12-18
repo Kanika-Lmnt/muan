@@ -1277,15 +1277,15 @@
       "short": null,
       "description": null,
       "photos": [],
-      "hours": null,
+      "hours": {"mon": "17:00-25:00", "tue": "17:00-25:00", "wed": "17:00-25:00", "thu": "17:00-25:00", "fri": "17:00-25:00", "sat": "17:00-25:00", "sun": "17:00-25:00"},
       "hours_note": null,
       "links": {
         "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9728928,102.6226556"
       },
       "verified": false,
-      "source": "Google Maps listing, 2026-11-06",
+      "source": "Google Maps listing, 2026-11-06; hours from Selene's own Facebook posts (open daily 17:00–01:00), 2026-12-18",
       "pin_status": "placed",
-      "updated": "2026-11-06"
+      "updated": "2026-12-18"
     },
     {
       "id": "laodi-bar-mekong",

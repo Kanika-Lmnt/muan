@@ -4953,6 +4953,23 @@ button.vd-myrx-ask {
 .mi-agree a, .fl-legal a { color: var(--flame-text); font-weight: 600; }
 .fl-legal { margin: 14px 0 0; font-size: 12px; line-height: 1.5; color: var(--secondary); text-align: center; }
 
+/* ---------- Check-in explainer (Dec 2026): checkinHelp() in js/app.js ----------
+   Labels on the "when and where" points, the venue-page link under the
+   action row, and the card it opens (reuses .celebrate / .cel-card). */
+.mi-points .ci-label { color: var(--bone); font-weight: 700; margin-right: 2px; }
+.mi-slide-flame .mi-stage, .mi-slide-checkin-how .mi-stage { height: clamp(170px, 24vh, 230px); }
+.mi-slide-checkin-how .mi-phai-big, .mi-slide-flame .mi-phai-big { width: 90px; }
+/* four points is more than the other pages carry: on a short phone the
+   list may run under the dots, so these two pages scroll on their own */
+.mi-slide-flame, .mi-slide-checkin-how { overflow-y: auto; padding-bottom: 120px; }
+.ci-why-link { display: block; margin: 8px auto 0; background: none; border: none; padding: 4px 8px;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--flame-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ci-card { text-align: left; max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; }
+.ci-phai { display: block; width: 84px; height: auto; margin: 0 auto 6px; }
+.ci-h { font-size: 18px; font-weight: 700; color: var(--bone); margin-top: 14px; }
+.ci-card .ci-points { max-width: none; margin-top: 8px; }
+.ci-card .cel-done { margin-top: 18px; width: 100%; }
+
 /* ---------- Delete account (openDeleteAccount() in js/app.js) ---------- */
 .fl-delete-link { background: none; border: none; padding: 0; font: inherit; color: var(--secondary); text-decoration: underline; cursor: pointer; }
 .del-card { text-align: left; }

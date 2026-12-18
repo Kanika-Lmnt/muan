@@ -5853,12 +5853,24 @@ const WELCOME_SLIDES = [
     title: tr('Close to you'),
     body: tr('Turn on location to sort places by distance and get directions. It stays on your phone, and only reaches us when you check in or ask for directions.'),
   },
+  // Dec 18 2026: one dense sentence became two pages, because "why should
+  // I check in?" was the question Kar's friends asked most. Same text as
+  // the "Why check in?" card on a venue page (openCheckinHelp()), from one
+  // source, checkinHelp(), so the two can never disagree.
   {
     key: 'flame',
     phai: 'phai-idle',
-    titleLo: 'ເຊັກອິນ',
-    title: tr('Check in, level up'),
-    body: tr('At a place? Check in. A new place earns 25 embers, embers raise your level, and there are badges and a new challenge every month. You have to really be there. Sign in with Google from the You tab whenever you like.'),
+    titleLo: 'ເຊັກອິນໄປເພື່ອຫຍັງ?',
+    title: tr('Why check in?'),
+    points: () => checkinHelp().why,
+  },
+  {
+    key: 'checkin-how',
+    phai: 'phai-looking-over',
+    chip: tr('At the place · within {m} m', { m: checkinRadiusShown() }),
+    titleLo: 'ເຊັກອິນຕອນໃດ, ຢູ່ໃສ?',
+    title: tr('When and where'),
+    points: () => [...checkinHelp().when, ...checkinHelp().where],
   },
   // Nov 2026: what a person should know before they hand over location and
   // a Google account, and the one place the terms and privacy policy are
@@ -5877,6 +5889,67 @@ const WELCOME_SLIDES = [
     ],
   },
 ];
+
+// The check-in explainer, in one place: the two welcome pages above and the
+// "Why check in?" card on a venue page (openCheckinHelp()) both read it.
+// Every claim here is a rule the server enforces — functions/api/checkin.js
+// (radius, 4 hours per place, 6 a night, must be open, 25/5 embers),
+// _challenges.js (+50), _regulars.js (5 visits) and the top-places list
+// (people_30d) — so change them together.
+function checkinRadiusShown() {
+  // the server's own number once /api/venues has handed it over; before
+  // that, the seeded default (schema.sql checkin_radius_m) — this is
+  // wording only, the server still decides every check-in
+  return state.checkinRadiusM || 150;
+}
+function checkinHelp() {
+  return {
+    why: [
+      tr('Your check-in is a vote. “Where Vientiane went this month” is ranked only by real check-ins, so you help everyone find the good places.'),
+      tr('Your nights out add up: a new place earns 25 embers, embers raise your level, and going out once a month keeps your flame lit.'),
+      tr('Unlock badges, finish the monthly challenge for +50 embers, and after 5 visits to one place you’re a regular there.'),
+      tr('Nobody sees where you went. Places only show how many people came, never names.'),
+    ],
+    when: [
+      { label: tr('When'), text: tr('Once you’ve arrived and the place is open, not before you leave home.') },
+      { label: tr('How often'), text: tr('Once per place every 4 hours, up to 6 places a night. Moving on to the next bar counts too.') },
+    ],
+    where: [
+      { label: tr('Where'), text: tr('At the place itself, within {m} m. Your phone’s location checks that you’re really there.', { m: checkinRadiusShown() }) },
+      { label: tr('How'), text: tr('Open the place in the app and tap Check in. First time? Sign in with Google from the You tab. It’s free.') },
+    ],
+  };
+}
+function checkinPointsHtml(points, cls) {
+  return `<ul class="${cls}">${points.map(p => typeof p === 'string'
+    ? `<li>${esc(p)}</li>`
+    : `<li><b class="ci-label">${esc(p.label)}</b> ${esc(p.text)}</li>`).join('')}</ul>`;
+}
+// the same explainer as a card, from the "Why check in?" link under a venue's
+// Check in button: the welcome pages are shown once, and people who skipped
+// them were the ones asking
+function openCheckinHelp() {
+  const h = checkinHelp();
+  const ov = document.createElement('div');
+  ov.className = 'celebrate ci-help';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', tr('Why check in?'));
+  ov.innerHTML = `
+    <div class="cel-card ci-card">
+      <img class="ci-phai" src="assets/mascot/phai-idle.svg" alt="" width="200" height="240" draggable="false">
+      <div class="ci-h">${tr('Why check in?')}</div>
+      ${checkinPointsHtml(h.why, 'mi-points ci-points')}
+      <div class="ci-h">${tr('When and where')}</div>
+      ${checkinPointsHtml([...h.when, ...h.where], 'mi-points ci-points')}
+      <button class="btn cel-done" data-ci-done>${tr('Got it')}</button>
+    </div>`;
+  document.body.appendChild(ov);
+  requestAnimationFrame(() => ov.classList.add('show'));
+  const close = () => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 250); };
+  ov.querySelector('[data-ci-done]').addEventListener('click', close);
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+}
 
 // which of a page's two illustrations the current theme wants (null for a
 // page with none). Reads state.theme — the resolved 'light'/'dark' the rest
@@ -5927,7 +6000,7 @@ function welcomeSlideHtml(s, i) {
     <div class="mi-copy">
       <div class="mi-title${LANG === 'lo' ? ' lao' : ''}">${esc(LANG === 'lo' ? s.titleLo : s.title)}</div>
       ${s.body ? `<p class="mi-sub">${esc(s.body)}</p>` : ''}
-      ${s.points ? `<ul class="mi-points">${s.points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      ${s.points ? checkinPointsHtml(typeof s.points === 'function' ? s.points() : s.points, 'mi-points') : ''}
       ${extra}
     </div>
   </div>`;
@@ -8486,7 +8559,8 @@ function openVenue(id) {
         </button>
         <button class="vd-btn vd-btn-secondary" id="dirBtn"><span id="dirLbl">${tr('Directions')}</span></button>
         <button class="vd-btn vd-btn-icon" id="shareBtn" aria-label="${tr('Share')}" title="${tr('Share')}">${icoShare(16)}<span class="vd-share-lbl">${tr('Share')}</span></button>
-      </div>`;
+      </div>
+      <button type="button" class="ci-why-link" data-ci-help>${tr('Why check in?')}</button>`;
 
   /* "Why you'll like it" (migrations/017_why_rating.sql): Kar's short
      editorial paragraph on who the place suits, above the owner-written
@@ -8682,6 +8756,7 @@ function openVenue(id) {
     });
   }
   document.getElementById('shareBtn')?.addEventListener('click', () => askAFriend(v));
+  document.querySelector('[data-ci-help]')?.addEventListener('click', openCheckinHelp);
   // description: first sentence up front, the rest revealed in place — no
   // modal, and the link removes itself once there's nothing left to reveal
   const dm = document.getElementById('descMore');

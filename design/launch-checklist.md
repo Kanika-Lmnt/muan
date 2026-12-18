@@ -1,6 +1,6 @@
-# Paisaidee launch checklist
+# Linshdee launch checklist
 
-Kar's list of what has to happen before Paisaidee goes public, and what to
+Kar's list of what has to happen before Linshdee goes public, and what to
 keep an eye on after. Tick things off by changing `[ ]` to `[x]`.
 
 ## The 3 must-dos for the legal pages
@@ -8,7 +8,7 @@ keep an eye on after. Tick things off by changing `[ ]` to `[x]`.
 - [ ] **Fill in the brackets** in `legal/privacy.html` and `legal/terms.html`:
   - `[operator]`: your full name, or your business name once it's registered.
   - `[contact email]`: an address you check, ideally a separate one such as
-    hello@paisaidee.app once the domain is bought. Not your personal Gmail.
+    hello@linshdee.com (Cloudflare Email Routing can forward it to your Gmail for free). Not your personal Gmail.
   - Terms section 16: choose whether the Lao or the English version wins if
     the two translations ever differ. Lao is the safer choice for users in
     Laos, but then the Lao text has to be checked carefully.
@@ -32,7 +32,9 @@ keep an eye on after. Tick things off by changing `[ ]` to `[x]`.
   lists bars and alcohol.
 - [ ] Privacy "nutrition label" in App Store Connect: answer it from
   `legal/privacy.html`. The two must match.
-- [ ] Buy and attach paisaidee.app (also needed for Google sign-in in the app).
+- [x] Buy linshdee.com (Cloudflare Registrar, 18 Dec 2026, about US$11/yr, auto-renew on).
+- [ ] Attach linshdee.com and www.linshdee.com to the muan project, and add both to
+  the Google sign-in "Authorized JavaScript origins".
 
 ## Things to be wary of
 
@@ -65,7 +67,8 @@ in the raw venue data. Keep it that way for any new stat.
 **The business itself.** Once money comes in (sponsored slots, partners),
 register a business and put its name in the terms as the operator, so the
 responsibility sits with the business, not you personally. Also check
-whether "Paisaidee" can be registered as a trademark with the Department of
+whether "Linshdee" can be registered as a trademark (we dropped "Paisaidee"
+because paisaidee.com is a different Laos directory, running since about April 2026) with the Department of
 Intellectual Property.
 
 **Security.** The secrets in Cloudflare (Google, Cloudinary, OpenRouteService,

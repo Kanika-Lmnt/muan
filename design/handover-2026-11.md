@@ -492,3 +492,43 @@ user_reactions) and eight badge rows. Safe to run twice.
   check-in rules, levelled coffee (paper → ceramic → rare latte art), a
   collection book with grey silhouettes, unlock and grow-up reveals, and a
   go-out simulator. Still a prototype, not in the app.
+
+## 25. Coral, vibe reports, regulars, the year recap (17–18 Nov)
+
+- **Coral accent.** --flame is #FF8361 at night and #F27A57 by day (was
+  #FF5A3C / #E8462A). Day text that's coral uses --flame-text #A8401F. On
+  the day fill, labels must be ink (--on-flame): cream on it is 2.66:1.
+  Map pins and route lines keep the old flame on purpose (they need to
+  stand out on the light basemap). CLAUDE.md's "Design tokens" line still
+  says #FF5A3C: Kar updates that line himself.
+- **Migration 020** (migrations/020_vibe_regulars.sql) must be run before
+  this code is deployed: vibe_reports table + users.show_regular. Run
+  once; a second run stops at the ALTER ("duplicate column"), harmless.
+  Without it, vibes and regulars quietly don't appear, but **Delete
+  account would fail**, because it now deletes from vibe_reports.
+- **"How is it right now?"** In the check-in celebration: Quiet / Lively /
+  Packed + "Live music on". POST /api/vibe stores it against the check-in
+  (only possible for 3 hours after a check-in). GET /api/vibes-now gives
+  every place's answer from the last 2 hours, no names, freshness in three
+  buckets ("just now", "in the last hour", "earlier tonight"), cached 60 s.
+  Shown as "Open · lively ♪" on card pills and a "Lively right now" box on
+  the venue page (with "Tell others how it is" while your check-in is
+  under 3 hours old). Answers deleted after 30 days (the 1-in-20 purge in
+  checkin.js).
+- **Regulars.** 5 check-ins at one place in 180 days (_regulars.js, used by
+  checkin.js, me.js and venue-stats.js so they agree). Venue page: "2 more
+  visits to be a regular here" or a "Regular" badge. The check-in that
+  makes you one says so, and the first time ever it asks whether to show
+  your name. Regulars list on the place's page (under the busy chart) once
+  it has 3+ regulars: names and photos only for those who said yes, the
+  rest counted. Toggle on You, in "Your Vientiane". venue-stats is now
+  cached 10 min (was 1 h) so turning your name off takes effect quickly.
+  The old all-time "regular" badge (5 check-ins ever) is unchanged.
+- **Year recap** ("Your 2026 in Vientiane"). me.js buildYearRecap(): only in
+  December (this year) and January (last year), needs 3+ check-ins that
+  year. Story screens (tap to go on), a summary, and a 1080×1920 share
+  image. Also the first Home banner slide in those months. **Preview any
+  month:** open the site with `?preview_year=1` while signed in as an admin
+  (ADMIN_USER_IDS). The monthly recap image moved to the coral palette too.
+- **TODO(lao):** ງຽບໆ / ຄຶກຄື້ນ / ຄົນແໜ້ນ (quiet/lively/packed), ຕອນນີ້ເປັນແນວໃດ?
+  (how is it right now?), ລູກຄ້າປະຈຳ (regular), ປີ … ຂອງເຈົ້າ (your year).

@@ -1,6 +1,6 @@
-# Paisaidee as a phone app
+# Linshdee as a phone app
 
-This folder turns the Paisaidee website into a real phone app with
+This folder turns the Linshdee website into a real phone app with
 [Capacitor](https://capacitorjs.com). The website itself is unchanged: it
 still deploys from the repo root with no build step. Everything app-only
 lives in here.
@@ -16,8 +16,8 @@ engine, with no address bar. Inside it runs our normal HTML, CSS and JS.
 │  native shell (Capacitor)             │      the internet
 │  ┌─────────────────────────────────┐  │
 │  │ WebView                         │  │   /api/... (fetch)
-│  │  index.html, js/, css/, assets/ ├──┼──────────────────► muan.pages.dev
-│  │  (a copy, packed in the app)    │  │                    (later paisaidee.app)
+│  │  index.html, js/, css/, assets/ ├──┼──────────────────► linshdee.com
+│  │  (a copy, packed in the app)    │  │                    (= muan.pages.dev)
 │  └─────────────────────────────────┘  │                    Functions + D1
 │  plugins: GPS, share, push… (later)   │
 └───────────────────────────────────────┘
@@ -119,8 +119,8 @@ changed, `npx cap copy android` is enough.
 
 | Command | Server | Use it for |
 |---|---|---|
-| `npm run build` | https://muan.pages.dev | Normal builds |
-| `npm run build -- --server https://paisaidee.app` | Your domain | Once it's bought and attached |
+| `npm run build` | https://linshdee.com | Normal builds |
+| `npm run build -- --server https://muan.pages.dev` | The old address | If linshdee.com isn't attached yet |
 | `npm run build:local` | wrangler on this laptop | Testing API changes before they're deployed |
 
 Run `npx cap sync android` after any of them.
@@ -238,8 +238,9 @@ Run ▶, not just a copy.
    (done, see above). Learn chrome://inspect.
 3. **Native plugins.** Google sign-in, geolocation via the Capacitor
    plugin (better prompts), the native share sheet, then push.
-4. **The domain.** paisaidee.app attached in Cloudflare. Build with
-   `--server https://paisaidee.app`. Add it to the Google OAuth origins.
+4. **The domain.** linshdee.com, bought 18 Dec 2026 (the app was renamed
+   from Paisaidee that day; its ID is now com.linshdee.app). Attached in
+   Cloudflare and added to the Google OAuth origins. `npm run build` uses it.
 5. **iPhone.** Apple Developer account (US$99/yr). `npx cap add ios`.
    Cloud builds on Codemagic or GitHub Actions (no Mac needed). TestFlight
    public link for testers. Note: iOS stores the token in WebView storage,

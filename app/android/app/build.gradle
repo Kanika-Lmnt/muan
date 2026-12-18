@@ -4,7 +4,7 @@ android {
     namespace = "app.paisaidee"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.paisaidee"
+        applicationId "com.linshdee.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

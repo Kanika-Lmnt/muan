@@ -115,6 +115,12 @@ intentionally remain as they are — do not rename them.
   add the Lao line to js/lo.js in the same change. Show one language at a
   time — no new "English · ລາວ" pairs. Never decide logic by comparing
   translated text (openStatus() returns opensLater for that reason).
+- Venue text in Lao (tagline, description, area, parking note) lives in
+  js/venues-lo.js, each entry with the exact English it was translated from;
+  venueTextL() shows the Lao only while D1's English still matches, so an
+  owner edit falls back to English instead of a stale translation. Events
+  carry short_lo / title_lo in data/events.json. Translations are wording,
+  not new facts: same data-integrity rules as the English.
 - Map: MapLibre GL JS + CARTO dark raster tiles (free, attribution required — keep the attribution control).
 - Data: venues live in D1 (see Data integrity rules above); data/events.json
   is still the source of truth for events, hand-curated weekly. Expired

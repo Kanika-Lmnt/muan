@@ -11,6 +11,7 @@
       "start_time": "17:00",
       "price": null,
       "short": "Music festival at ITECC, 5pm till midnight",
+      "short_lo": "ງານດົນຕີທີ່ ITECC, 17:00 ຮອດທ່ຽງຄືນ",
       "source_url": "https://ewent.la",
       "verified": true
     },
@@ -24,6 +25,7 @@
       "start_time": "19:00",
       "price": 0,
       "short": "Social mixer + language exchange, every Thursday — just order a drink to join",
+      "short_lo": "ງານພົບປະ + ແລກປ່ຽນພາສາ ທຸກວັນພະຫັດ — ແຄ່ສັ່ງເຄື່ອງດື່ມກໍເຂົ້າຮ່ວມໄດ້",
       "source_url": "https://www.facebook.com/events/888903243774486/",
       "verified": true
     },
@@ -36,6 +38,7 @@
       "start_time": null,
       "price": 0,
       "short": "Vaseline cover-dance contest, Sat–Sun — times TBC",
+      "short_lo": "ປະກວດເຕັ້ນຄັບເວີ Vaseline, ເສົາ–ອາທິດ — ເວລາຍັງບໍ່ແນ່ນອນ",
       "source_url": "https://www.facebook.com/events/search?q=vientiane",
       "verified": true
     },
@@ -49,6 +52,7 @@
       "start_time": null,
       "price": 0,
       "short": "Weekend live lineup — plays Fri, Sat & Sun every week",
+      "short_lo": "ວົງທ້າຍອາທິດ — ຫຼິ່ນ ສຸກ, ເສົາ ແລະ ອາທິດ ທຸກອາທິດ",
       "source_url": "https://www.facebook.com/profile.php?id=61551085054102",
       "verified": true
     },
@@ -61,6 +65,7 @@
       "start_time": "05:00",
       "price": null,
       "short": "Half marathon at Xaysetha development zone — registration open now",
+      "short_lo": "ແລ່ນເຄິ່ງມາຣາທອນ ທີ່ເຂດພັດທະນາໄຊເສດຖາ — ເປີດລົງທະບຽນແລ້ວ",
       "source_url": "https://ewent.la",
       "verified": true,
       "photo": "v1785188315/marathon_event_vt1dg8"
@@ -74,6 +79,7 @@
       "start_time": "17:30",
       "price": null,
       "short": "Talk and drinks at XOXO Cafe, Cityplex Dongdok — 5:30 to 8:30pm",
+      "short_lo": "ລົມ ແລະ ດື່ມ ທີ່ XOXO Cafe, Cityplex ດົງໂດກ — 17:30 ຫາ 20:30",
       "source_url": "https://ewent.la",
       "verified": true,
       "photo": "v1785192711/sittalkdrink_iezqzm"
@@ -87,6 +93,7 @@
       "start_time": null,
       "price": 0,
       "short": "Opening day — 70+ brands at Patuxay",
+      "short_lo": "ມື້ເປີດ — 70+ ແບຣນ ທີ່ປະຕູໄຊ",
       "source_url": "https://www.facebook.com/KokKokMegaMall",
       "verified": true
     },
@@ -99,6 +106,7 @@
       "start_time": "17:00",
       "price": 499000,
       "short": "Concert in the KOKKOK Mega car park (Parking C), 5–11:30pm. Tickets on Godink.la",
+      "short_lo": "ຄອນເສີດທີ່ລານຈອດລົດ KOKKOK Mega (Parking C), 17:00–23:30. ປີ້ຢູ່ Godink.la",
       "source_url": "https://godink.la/event/bystc",
       "verified": false,
       "photo": "https://linshdee.com/assets/events/yellow-space-2026.jpg",
@@ -113,6 +121,7 @@
       "start_time": "16:00",
       "price": 99000,
       "short": "Kolao Square by the river, 4pm–midnight. DJ SODA, DJ FANXI, BEERO x MATXO, ILLEEGUL. Early bird day pass on Godink.la",
+      "short_lo": "ລານ Kolao ແຄມຂອງ, 16:00–ທ່ຽງຄືນ. DJ SODA, DJ FANXI, BEERO x MATXO, ILLEEGUL. ປີ້ລາຍວັນ early bird ຢູ່ Godink.la",
       "source_url": "https://godink.la/event/hstsc2",
       "verified": false,
       "photo": "https://linshdee.com/assets/events/heineken-sunset-to-star-2026.jpg",
@@ -127,6 +136,7 @@
       "start_time": "16:00",
       "price": 99000,
       "short": "Countdown night at Kolao Square by the river, 4pm–midnight. AVAO, SUNB & SEO, BLINK, PIXZY and more. Day pass on Godink.la",
+      "short_lo": "ຄືນນັບຖອຍຫຼັງ ທີ່ລານ Kolao ແຄມຂອງ, 16:00–ທ່ຽງຄືນ. AVAO, SUNB & SEO, BLINK, PIXZY ແລະ ອື່ນໆ. ປີ້ລາຍວັນຢູ່ Godink.la",
       "source_url": "https://godink.la/event/hstsc2",
       "verified": false,
       "photo": "https://linshdee.com/assets/events/heineken-sunset-to-star-2026.jpg",
@@ -141,6 +151,7 @@
       "start_time": "17:00",
       "price": null,
       "short": "Festive buffet with live jazz, 5–10:30pm. USD 55 net, come 4 pay 3 if you book ahead",
+      "short_lo": "ບຸບເຟ່ຕ໌ສະເຫຼີມສະຫຼອງ ກັບແຈສສົດ, 17:00–22:30. USD 55 ສຸດທິ, ມາ 4 ຈ່າຍ 3 ຖ້າຈອງລ່ວງໜ້າ",
       "source_url": "https://www.facebook.com/61559690182081/posts/122262518546323006/",
       "verified": false,
       "photo": "https://linshdee.com/assets/events/selene-christmas-eve-2026.jpg",
@@ -155,6 +166,7 @@
       "start_time": "20:00",
       "price": null,
       "short": "Live DJ on the rooftop, 8–10pm",
+      "short_lo": "ດີເຈສົດເທິງດາດຟ້າ, 20:00–22:00",
       "source_url": "https://www.facebook.com/61559690182081/posts/122262524726323006/",
       "verified": false
     },
@@ -167,6 +179,7 @@
       "start_time": null,
       "price": null,
       "short": "Countdown dinner with The Pianist Vientiane, violin and a DJ. Packages USD 100 or 150, come 4 pay 3 if you book ahead",
+      "short_lo": "ອາຫານຄ່ຳນັບຖອຍຫຼັງ ກັບ The Pianist Vientiane, ໄວໂອລິນ ແລະ ດີເຈ. ແພັກເກັດ USD 100 ຫຼື 150, ມາ 4 ຈ່າຍ 3 ຖ້າຈອງລ່ວງໜ້າ",
       "source_url": "https://www.facebook.com/61559690182081",
       "verified": false
     },
@@ -179,6 +192,7 @@
       "start_time": null,
       "price": null,
       "short": "Rooftop DJ and the midnight fireworks view. Times not announced yet, call +856 21 618 123",
+      "short_lo": "ດີເຈເທິງດາດຟ້າ ແລະ ວິວບັ້ງໄຟດອກຕອນທ່ຽງຄືນ. ຍັງບໍ່ປະກາດເວລາ, ໂທ +856 21 618 123",
       "source_url": "https://www.amari.com/vientiane/festive",
       "verified": false
     },
@@ -191,6 +205,7 @@
       "start_time": null,
       "price": 0,
       "short": "Open-air rooftop cinema. Free in the back seats (limited), front-row VIP by booking",
+      "short_lo": "ໂຮງໜັງກາງແຈ້ງເທິງດາດຟ້າ. ບ່ອນນັ່ງທາງຫຼັງຟຣີ (ຈຳນວນຈຳກັດ), ແຖວໜ້າ VIP ຕ້ອງຈອງ",
       "source_url": "https://vientiane.events/event/ZRbiPs7x-movie-night-christmas-edition",
       "verified": false
     },
@@ -203,6 +218,7 @@
       "start_time": "18:00",
       "price": 0,
       "short": "Free entry, two live bands 8:30pm–12:30am, lucky draw. Open till 1am",
+      "short_lo": "ເຂົ້າຟຣີ, ວົງດົນຕີສົດສອງວົງ 20:30–0:30, ຈັບສະຫຼາກ. ເປີດຮອດ 1:00",
       "source_url": "https://vientianeon.com/events/crowne-beer-garden-countdown-20261231",
       "verified": false
     },
@@ -215,6 +231,7 @@
       "start_time": null,
       "price": 0,
       "short": "Three nights of music, food stalls and the city countdown (29–31 Dec). Free. Times not announced yet",
+      "short_lo": "ສາມຄືນ ມີດົນຕີ, ຮ້ານອາຫານ ແລະ ການນັບຖອຍຫຼັງຂອງເມືອງ (29–31 ທັນວາ). ຟຣີ. ຍັງບໍ່ປະກາດເວລາ",
       "source_url": "https://events.laosway.com/en/events/vientiane-countdown-2027-at-patuxay-qxxv2",
       "verified": false
     },
@@ -227,6 +244,7 @@
       "start_time": null,
       "price": 0,
       "short": "Countdown night at Patuxay. Free. Times not announced yet",
+      "short_lo": "ຄືນນັບຖອຍຫຼັງທີ່ປະຕູໄຊ. ຟຣີ. ຍັງບໍ່ປະກາດເວລາ",
       "source_url": "https://events.laosway.com/en/events/vientiane-countdown-2027-at-patuxay-qxxv2",
       "verified": false
     },
@@ -239,6 +257,7 @@
       "start_time": "21:00",
       "price": 1100000,
       "short": "Countdown party at Avani+, 9pm–12:30am. Ticket includes 3 drinks; free with a dinner booking at the hotel",
+      "short_lo": "ປາຕີ້ນັບຖອຍຫຼັງທີ່ Avani+, 21:00–0:30. ປີ້ລວມເຄື່ອງດື່ມ 3 ແກ້ວ; ຟຣີຖ້າຈອງອາຫານຄ່ຳທີ່ໂຮງແຮມ",
       "source_url": "https://www.facebook.com/avanivientiane",
       "verified": false,
       "photo": "https://linshdee.com/assets/events/future-funk-2027.jpg",
@@ -254,6 +273,7 @@
       "start_time": "19:30",
       "price": 0,
       "short": "Mina (The Voice Thailand 2026) with her band Beer Bubble: jazz, bossa nova, R&B and pop, 7:30–9pm. Free entry",
+      "short_lo": "Mina (The Voice Thailand 2026) ກັບວົງ Beer Bubble: ແຈສ, ບອສຊາໂນວາ, R&B ແລະ ປັອບ, 19:30–21:00. ເຂົ້າຟຣີ",
       "source_url": "https://vientiane.events/event/MCVpoGog-sabaidee-sessions-live-music-with-mina",
       "verified": false,
       "photo": "https://linshdee.com/assets/events/sabaidee-mina.jpg",
@@ -269,6 +289,7 @@
       "start_time": "21:00",
       "price": null,
       "short": "Live soul set in a seated lounge, 9–10:30pm",
+      "short_lo": "ດົນຕີໂຊລສົດໃນເລົ້າຈ໌ມີບ່ອນນັ່ງ, 21:00–22:30",
       "source_url": "https://vientiane.events/event/4Geq-box-soul-night-with-tri-o-band",
       "verified": false
     },
@@ -282,6 +303,7 @@
       "start_time": "19:00",
       "price": 0,
       "short": "Practise a language over a drink with locals and visitors, 7–10:30pm. Free",
+      "short_lo": "ຝຶກພາສາກັບຄົນລາວ ແລະ ນັກທ່ອງທ່ຽວ ພ້ອມເຄື່ອງດື່ມ, 19:00–22:30. ຟຣີ",
       "source_url": "https://vientiane.events/event/o8i26Te2-blabla-language-exchange",
       "verified": false
     },
@@ -294,6 +316,7 @@
       "start_time": null,
       "price": null,
       "short": "Ten years of Go-DunK. Time not announced",
+      "short_lo": "ຄົບຮອບສິບປີ Go-DunK. ຍັງບໍ່ປະກາດເວລາ",
       "source_url": "https://vientiane.events/event/1wL9DGej-go-dunk-10th-anniversary-a-decade-of-memories",
       "verified": false
     },
@@ -306,6 +329,7 @@
       "start_time": null,
       "price": 0,
       "short": "Free, in the Lao National Culture Hall car park. Violette Wautier on the 25th; runs to 31 Dec",
+      "short_lo": "ຟຣີ, ທີ່ລານຈອດລົດຫໍວັດທະນະທຳແຫ່ງຊາດ. Violette Wautier ວັນທີ 25; ຈັດຮອດ 31 ທັນວາ",
       "source_url": "https://vientiane.events/event/5JQPXjM2-carlsberg-smooth-dimension-countdown-2027",
       "verified": false
     },
@@ -318,6 +342,7 @@
       "start_time": null,
       "price": 0,
       "short": "Countdown night in the Lao National Culture Hall car park. Free",
+      "short_lo": "ຄືນນັບຖອຍຫຼັງທີ່ລານຈອດລົດຫໍວັດທະນະທຳແຫ່ງຊາດ. ຟຣີ",
       "source_url": "https://vientiane.events/event/5JQPXjM2-carlsberg-smooth-dimension-countdown-2027",
       "verified": false
     },
@@ -331,6 +356,7 @@
       "start_time": "18:00",
       "price": 0,
       "short": "Group class at 6pm, free class 8:30pm, then open dance floor",
+      "short_lo": "ຄລາສກຸ່ມ 18:00, ຄລາສຟຣີ 20:30, ແລ້ວເປີດຟລໍເຕັ້ນ",
       "source_url": "https://www.facebook.com/groups/vientiane.outings/permalink/1855552105610672/",
       "verified": false
     },
@@ -343,6 +369,7 @@
       "start_time": "20:00",
       "price": null,
       "short": "Kamala Lommonty (vocals) and Mod Thongsay Duangpaserth (guitar)",
+      "short_lo": "Kamala Lommonty (ຮ້ອງ) ແລະ Mod Thongsay Duangpaserth (ກີຕາ)",
       "source_url": "https://www.facebook.com/CafeIndochine.Vientiane",
       "verified": false,
       "photo": "https://linshdee.com/assets/events/black-magic-indochine-dec.jpg",
@@ -357,6 +384,7 @@
       "start_time": "17:00",
       "price": null,
       "short": "Young bands at Book Festival 2026",
+      "short_lo": "ວົງດົນຕີໄວໜຸ່ມ ທີ່ງານ Book Festival 2026",
       "source_url": "https://vientiane.events/event/pmNAaNJH-book-n-roll-full-band-competition-semi-final-at-book",
       "verified": false
     },
@@ -369,6 +397,7 @@
       "start_time": "17:00",
       "price": null,
       "short": "Final of the young-band competition at Book Festival 2026",
+      "short_lo": "ຮອບຊິງຂອງການປະກວດວົງດົນຕີໄວໜຸ່ມ ທີ່ງານ Book Festival 2026",
       "source_url": "https://vientiane.events/event/IRYXeeUx-book-n-roll-full-band-competition-final-at-book-festival",
       "verified": false
     },
@@ -382,6 +411,7 @@
       "start_time": "10:00",
       "price": 0,
       "short": "40+ local makers on the 1st floor, daily 10am–9pm until 23 Dec. Free",
+      "short_lo": "ຮ້ານຂອງນັກສ້າງສັນທ້ອງຖິ່ນ 40+ ຮ້ານ ຊັ້ນ 1, ທຸກມື້ 10:00–21:00 ຮອດ 23 ທັນວາ. ຟຣີ",
       "source_url": "https://monde.cafe/events/artisan-market-parkson/",
       "verified": false
     },
@@ -395,6 +425,7 @@
       "start_time": null,
       "price": 0,
       "short": "New, second-hand and vintage, 1st floor (motorbike-parking entrance), 26–30 Dec",
+      "short_lo": "ຂອງໃໝ່, ມືສອງ ແລະ ວິນເທດ, ຊັ້ນ 1 (ທາງເຂົ້າບ່ອນຈອດລົດຈັກ), 26–30 ທັນວາ",
       "source_url": "https://vientiane.events/event/Xl0qmh4Z-folks-market-year-end-shopping",
       "verified": false
     },
@@ -407,6 +438,7 @@
       "start_time": null,
       "price": null,
       "short": "Jazz, soul and blues, the last of Café Indochine's December Saturdays",
+      "short_lo": "ແຈສ, ໂຊລ ແລະ ບລູສ໌, ຄືນວັນເສົາສຸດທ້າຍຂອງເດືອນທັນວາທີ່ Café Indochine",
       "source_url": "https://www.facebook.com/CafeIndochine.Vientiane",
       "verified": false,
       "photo": "https://linshdee.com/assets/events/black-magic-indochine-dec.jpg",
@@ -422,6 +454,7 @@
       "start_time": "20:30",
       "price": null,
       "short": "Salsa every Sunday, 8:30–11pm",
+      "short_lo": "ຊາລຊ່າທຸກວັນອາທິດ, 20:30–23:00",
       "source_url": "https://www.facebook.com/CafeIndochine.Vientiane",
       "verified": false,
       "photo": "https://linshdee.com/assets/events/black-magic-indochine-dec.jpg",
@@ -437,6 +470,7 @@
       "start_time": "19:00",
       "price": null,
       "short": "Casual chess over a drink, all levels, no partner needed, rules taught",
+      "short_lo": "ໝາກຮຸກສະບາຍໆພ້ອມເຄື່ອງດື່ມ, ທຸກລະດັບ, ບໍ່ຕ້ອງມີຄູ່, ສອນກົດໃຫ້",
       "source_url": "https://www.facebook.com/profile.php?id=61586201171682",
       "verified": false,
       "photo": "https://linshdee.com/assets/events/saloon-friday-chess.jpg",

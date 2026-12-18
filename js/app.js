@@ -1179,15 +1179,24 @@ function dismissSplash() {
   splashDismissed = true;
   const splash = document.getElementById('splash');
   if (!splash) return;
-  const MIN_MS = 600;                    // avoid a jarring flash on fast loads
+  // 600ms avoids a jarring flash on fast loads. On the once-a-day launch
+  // where the splash writes the ຫຼິ້ນໃສດີ tag (index.html decides, and
+  // skips it under reduced motion), wait for the pin to land, about 3s;
+  // a tap on the splash ends the wait straight away.
+  const MIN_MS = window.__splashPlay ? (window.__splashMs || 3200) : 600;
   const wait = Math.max(0, MIN_MS - (performance.now() - window.__bootStart));
-  setTimeout(() => {
+  let lifted = false;
+  const lift = () => {
+    if (lifted) return;
+    lifted = true;
     splash.classList.add('gone');
     // the venues were rendered at muan:venues-rendered but nobody could see
     // them until this line — #splash is opaque and covers the whole viewport
     mark('muan:splash-lifting');
     setTimeout(() => splash.remove(), 500);
-  }, wait);
+  };
+  setTimeout(lift, wait);
+  splash.addEventListener('click', lift);
 }
 
 /* ---------- theme ---------- */
@@ -3529,10 +3538,23 @@ function pinSVG(color, scale, variant) {
 
 /* the negative-space flame's fill must match whatever surface the mark sits
    on (splash background, pill background, etc.) — never hardcode it */
+// The ຫຼິ້ນໃສດີ marker tag as a small header logo: letters only (the
+// underline, route and pin are too fine at this size). Two files, one per
+// theme; css/style.css hides the one not in use. Source: design/brand/.
+function brandTagHtml(cls = '') {
+  return `<span class="brand-tag ${cls}"><img class="tag-night" src="assets/tag-night.svg" alt="ຫຼິ້ນໃສດີ Linshdee" width="88" height="40" draggable="false">` +
+    `<img class="tag-day" src="assets/tag-day.svg" alt="ຫຼິ້ນໃສດີ Linshdee" width="88" height="40" draggable="false"></span>`;
+}
+
+// The app icon's mark since Dec 2026: the coral pin with the ຫ from the
+// ຫຼິ້ນໃສດີ tag inside (assets/logo.svg is the same drawing on an ink
+// square). negativeFill is the letter's small offset shadow, matched to
+// whatever surface the mark sits on.
+const MARK_HO = '<path d="M232 606C220 594 214 583 212 571C211 568 211 566 215 558C226 531 247 504 289 460C327 419 337 405 341 392C343 381 340 377 328 378C312 379 284 391 266 405C258 412 251 419 251 423C251 425 256 424 266 421C274 418 296 413 298 413C303 413 285 431 274 438C260 445 225 459 220 459C218 459 218 460 216 438C215 430 214 423 214 422C212 416 232 392 250 378C279 354 319 336 342 336C354 336 372 344 378 353C385 363 388 377 384 387C379 405 368 420 324 477C302 505 278 541 278 545C278 547 283 546 295 543C348 530 401 486 427 435C429 431 431 427 431 427C431 427 427 426 422 426C411 426 404 424 399 420C395 416 395 416 395 411C395 401 398 394 407 380C413 372 429 354 436 348L440 345L446 346C454 348 458 349 463 353C466 356 472 367 472 371C472 374 474 374 482 369C511 350 545 336 556 337C568 338 585 350 591 362C599 378 599 387 589 408C583 422 555 467 530 502C527 506 522 515 518 521C514 527 505 542 498 553C490 564 480 581 475 589C465 605 463 607 461 603C460 602 459 601 457 600C455 599 453 597 449 590C447 585 444 580 444 579C444 578 460 548 499 479C533 418 536 414 539 406C542 400 544 389 543 389C541 389 528 392 522 394C513 397 496 405 480 412L466 419L463 429C450 468 423 511 395 538C360 573 303 602 255 611C240 614 241 614 232 606ZM436 396L446 390L446 384L446 376L443 377C436 377 422 392 422 399C422 403 423 403 436 396Z"/><path d="M336 691C333 686 330 680 330 679C330 677 333 674 359 645C374 628 378 622 378 616C378 612 378 612 373 613C368 613 359 616 355 620C352 622 353 625 357 625C365 625 357 632 340 640C327 647 324 647 325 644C326 642 327 637 328 632C330 623 331 621 334 617C349 599 380 585 394 589C398 590 404 596 406 600C407 602 408 603 408 603C408 603 413 600 418 598C423 595 430 593 432 592C444 591 452 604 450 619C449 627 450 632 454 632C461 632 474 622 496 601C513 584 524 576 524 580C524 582 514 600 510 607C502 619 494 629 484 640C467 656 453 666 439 670L433 671L429 668C420 662 417 652 420 632C421 628 421 624 421 624C418 624 402 635 396 641C395 642 390 649 386 655C371 674 347 700 343 700C343 700 339 696 336 691Z"/>';
 function logoMark(size, negativeFill) {
-  return `<svg width="${size}" height="${Math.round(size*88/72)}" viewBox="0 0 72 88" aria-hidden="true">
-    <path d="M36 4 C18 4 6 17 6 33 C6 52 26 70 36 84 C46 70 66 52 66 33 C66 17 54 4 36 4 Z" fill="var(--flame)"/>
-    <path d="M36 22 C31 32 23 37 23 48 C23 57 29 63 36 63 C43 63 49 57 49 48 C49 41 44 37 41 31 C40 36 37 37 36 36 C38 31 38 26 36 22 Z" fill="${negativeFill}"/>
+  return `<svg width="${size}" height="${Math.round(size * 83 / 68)}" viewBox="16 9 68 83" aria-hidden="true">
+    <path d="M50 9C30.7 9 16 23.3 16 41.5C16 62 38 79 50 92C62 79 84 62 84 41.5C84 23.3 69.3 9 50 9Z" fill="var(--flame)"/>
+    <g transform="translate(27.00 22.42) scale(0.1186) translate(-211 -336)"><g fill="${negativeFill}" transform="translate(7 8)">${MARK_HO}</g><g fill="#F5F1E8">${MARK_HO}</g></g>
   </svg>`;
 }
 
@@ -5987,7 +6009,7 @@ function showMoodIntro({ startAtMood = false } = {}) {
   const moodSlideHtml = !hasMood ? '' : `
       <div class="mi-slide mi-slide-mood" data-mi-index="${moodIndex}">
         <div class="mood-intro-inner">
-          <div class="mood-intro-brand" aria-hidden="true">${logoMark(20, 'var(--ink)')}<span class="mood-intro-brand-word">LINSHDEE</span></div>
+          <div class="mood-intro-brand" aria-hidden="true">${brandTagHtml()}</div>
           <div class="ms-steps" data-ms-steps>
             <div class="ms-step on" data-ms-step="type">
               <div class="vibe-chooser">
@@ -6691,7 +6713,7 @@ function homeDiscoverHeaderHtml() {
   const night = isNight();
   return `
     <div class="s-subrow home-top">
-      <div class="home-top-brand">${logoMark(16, 'var(--ink)')}<span>LINSHDEE</span></div>
+      <div class="home-top-brand">${brandTagHtml()}</div>
       ${weatherWidgetHtml()}
     </div>
     <h1 class="home-q"><span class="home-q-lo lao">${night ? 'ຄືນນີ້' : 'ມື້ນີ້'}ຫຼິ້ນໃສດີ?</span>
@@ -6733,7 +6755,7 @@ function typeHeroHeaderHtml(f) {
   const en = TYPE_HERO_EN[f] || '';
   return `
     <div class="s-subrow home-top">
-      <div class="home-top-brand">${logoMark(16, 'var(--ink)')}<span>LINSHDEE</span></div>
+      <div class="home-top-brand">${brandTagHtml()}</div>
     </div>
     <h1 class="home-q"><span class="home-q-lo lao">${esc(lo)}</span>
       <span class="home-q-en">${esc(en)}</span></h1>`;

@@ -96,6 +96,10 @@ const IS_APP = SERVER !== '';
 // the public address for links people share (a venue, a wheel, the recap):
 // the app's own address (https://localhost) means nothing to anyone else
 const SITE_ORIGIN = SERVER || location.origin;
+// The name, since 18 Dec 2026 (it was Paisaidee, and Muan before that;
+// paisaidee.com belongs to a different company). Lao spelling from Kar.
+const BRAND = 'Linshdee';
+const BRAND_LO = 'ຫຼິ້ນໃສດີ';
 const TOKEN_KEY = 'psd-token';
 function appToken() { try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; } }
 function setAppToken(t) {
@@ -849,13 +853,14 @@ async function boot() {
     // doesn't block or delay anything else in boot(); a signed-out visitor
     // just gets signed_out:true back and the button stays on the chibi/
     // emoji fallback it already shows.
-    const mePromise = apiFetch('/api/me').then(r => r.json()).catch(() => ({ ok: false }));
+    const mePromise = apiFetch(meUrl()).then(r => r.json()).catch(() => ({ ok: false }));
     mePromise.then(me => {
       if (me?.ok && !me.signed_out) {
         applyAvatarUrl(me.avatar_url || null);
         // where this person has been, for the Top lists' "been" marks
         state.myCounts = me.venue_counts || {};
         state.myReactions = me.reactions || {};
+        state.myLast = me.venue_last || {};
         state.me = me;
         if (state.screen === 'home' && state.sheetView?.type === 'home') {
           const sh = document.getElementById('sheet');
@@ -866,6 +871,18 @@ async function boot() {
         loadOwnPending().catch(() => {});
       }
     });
+    // "Open · lively" on cards: what people who checked in said lately.
+    // Fetched once now and every 5 minutes while the app is on screen; the
+    // home list is redrawn only when something actually changed.
+    const refreshVibes = () => loadVibesNow().then(changed => {
+      if (!changed || state.screen !== 'home' || state.sheetView?.type !== 'home') return;
+      const sh = document.getElementById('sheet');
+      const y = sh ? sh.scrollTop : 0;
+      renderHomeSheet();
+      if (sh) sh.scrollTop = y;
+    });
+    refreshVibes();
+    setInterval(() => { if (document.visibilityState === 'visible') refreshVibes(); }, 5 * 60 * 1000);
     // renderHomeSheet() before the map, not after: the list is the content
     // of the first screen and needs neither tiles nor maplibre-gl.js, which
     // is still downloading at this point (see maplibreReady(), called below
@@ -1656,7 +1673,7 @@ function openDeleteAccount(me) {
       <div class="del-h">What stays</div>
       <ul class="del-list">
         <li>Places you saved stay on this phone. They were never in your account.</li>
-        <li>Venues you listed stay on Paisaidee. You just stop being their manager.</li>
+        <li>Venues you listed stay on Linshdee. You just stop being their manager.</li>
       </ul>
       <p class="del-err" id="delErr" role="alert"></p>
       <button type="button" class="btn del-btn" data-confirm-delete>Delete my account</button>
@@ -1800,7 +1817,7 @@ async function openFlameSheet() {
   setMobileScreen('you');
   setSheet(youSkeletonHtml());
   let me = null;
-  try { me = await (await apiFetch('/api/me')).json(); } catch(e) { console.warn('[muan] /api/me failed', e); }
+  try { me = await (await apiFetch(meUrl())).json(); } catch(e) { console.warn('[muan] /api/me failed', e); }
   if (!me || !me.ok) {
     /* "try again" with nothing to try it with was a dead end: the only way
        back was to leave the screen and come back, which is not obvious and
@@ -2275,7 +2292,10 @@ function yourCityHtml(me) {
     .filter(x => x.total > 0);
   const rows = visited.map(v => {
     const n = counts[v.id];
-    const tag = n >= 5 ? 'your regular' : n >= 3 ? 'a favourite' : '';
+    // "regular" is the server's rule (5 in 180 days, _regulars.js), not
+    // an all-time count, so it agrees with the venue page and the badge-less
+    // regulars list
+    const tag = (me.regular_venues || []).includes(v.id) ? 'regular' : n >= 3 ? 'a favourite' : '';
     const thumb = v.photos?.length
       ? `<img src="${esc(cloudinaryUrl(v.photos[0], 120))}" alt="" loading="lazy">`
       : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy">`;
@@ -2296,11 +2316,24 @@ function yourCityHtml(me) {
       ${goalBarHtml(live.length ? visited.length / live.length : 0)}
       <div class="fl-city-types">${types.map(x =>
         `<span class="fl-city-type"><b>${x.got}</b>/${x.total} ${esc((VENUE_TYPE_META[x.t]?.label || x.t).toLowerCase())}</span>`).join('')}</div>
+      ${regularToggleHtml(me)}
       ${rows.length
         ? `<div class="fl-places">${rows.slice(0, 6).join('')}</div>
            ${rows.length > 6 ? `<details class="fl-more"><summary>Show all ${rows.length}</summary><div class="fl-places">${rows.slice(6).join('')}</div></details>` : ''}`
         : `<div class="fl-city-empty">Places you check in at collect here, with how often you go back.</div>`}
     </div>`;
+}
+
+// whether your name shows on the Regulars list of places you're a regular
+// at (functions/api/me/regular-visibility.js). Only once you are one
+// somewhere — before that there's nothing to show or hide.
+function regularToggleHtml(me) {
+  const n = (me.regular_venues || []).length;
+  if (!n || me.show_regular === null || me.show_regular === undefined) return '';
+  return `<label class="fl-reg-toggle">
+      <input type="checkbox" data-show-regular ${me.show_regular ? 'checked' : ''}>
+      <span>Show my name on the Regulars list ${n === 1 ? 'at the place' : `at the ${n} places`} I'm a regular at</span>
+    </label>`;
 }
 
 // the hearts, with a way to take one off
@@ -2402,21 +2435,21 @@ async function recapImageBlob(me) {
   g.fillStyle = '#FFFCF5'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#FFE9DF'; g.beginPath(); g.arc(W / 2, 760, 330, 0, Math.PI * 2); g.fill();
   g.textAlign = 'center';
-  g.fillStyle = '#E8462A'; g.font = font(700, 40); g.fillText('P A I S A I D E E', W / 2, 190);
-  g.fillStyle = '#2A2419'; g.font = font(700, 70, 'Noto Sans Lao'); g.fillText('ໄປໃສດີ', W / 2, 290);
+  g.fillStyle = '#C94E2E'; g.font = font(700, 40); g.fillText('L I N S H D E E', W / 2, 190);
+  g.fillStyle = '#2A2419'; g.font = font(700, 70, 'Noto Sans Lao'); g.fillText(BRAND_LO, W / 2, 290);
   g.font = font(700, 120); g.fillText(`My ${recapMonthName(r.month)}`, W / 2, 450);
   const phai = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = 'assets/mascot/phai-delighted.svg'; });
   if (phai) g.drawImage(phai, W / 2 - 200, 520, 400, 480);
   const stats = [[r.nights, r.nights === 1 ? 'night out' : 'nights out'], [r.new_places, r.new_places === 1 ? 'new place' : 'new places'], [r.checkins, r.checkins === 1 ? 'check-in' : 'check-ins']];
   stats.forEach(([n, l], i) => {
     const x = W / 2 + (i - 1) * 320;
-    g.fillStyle = '#E8462A'; g.font = font(700, 130); g.fillText(String(n), x, 1250);
+    g.fillStyle = '#C94E2E'; g.font = font(700, 130); g.fillText(String(n), x, 1250);
     g.fillStyle = '#6B6151'; g.font = font(500, 42); g.fillText(l, x, 1320);
   });
   g.fillStyle = '#2A2419'; g.font = font(500, 50);
   g.fillText(top ? `Most visited: ${top.short_name || top.name}` : 'in Vientiane', W / 2, 1500);
-  g.fillStyle = '#E8462A'; g.beginPath(); if (g.roundRect) g.roundRect(W / 2 - 300, 1690, 600, 110, 55); else g.rect(W / 2 - 300, 1690, 600, 110); g.fill();
-  g.fillStyle = '#FFFCF5'; g.font = font(700, 46); g.fillText(new URL(SITE_ORIGIN).host, W / 2, 1762);
+  g.fillStyle = '#F27A57'; g.beginPath(); if (g.roundRect) g.roundRect(W / 2 - 300, 1690, 600, 110, 55); else g.rect(W / 2 - 300, 1690, 600, 110); g.fill();
+  g.fillStyle = '#2A2419'; g.font = font(700, 46); g.fillText(new URL(SITE_ORIGIN).host, W / 2, 1762);
   return new Promise(res => c.toBlob(res, 'image/png'));
 }
 
@@ -2424,19 +2457,203 @@ async function shareRecap(me) {
   const r = me.recap;
   const top = r.top_count >= 2 ? venueById(r.top_venue) : null;
   const text = `My ${recapMonthName(r.month)} in Vientiane: ${plural(r.nights, 'night out', 'nights out')}, ` +
-    `${plural(r.new_places, 'new place', 'new places')}${top ? `, most visited ${top.short_name || top.name}` : ''}. ໄປໃສດີ?`;
+    `${plural(r.new_places, 'new place', 'new places')}${top ? `, most visited ${top.short_name || top.name}` : ''}. ຄືນນີ້ຫຼິ້ນໃສດີ?`;
   try {
     const blob = await recapImageBlob(me);
-    const file = blob && new File([blob], `paisaidee-${r.month}.png`, { type: 'image/png' });
+    const file = blob && new File([blob], `linshdee-${r.month}.png`, { type: 'image/png' });
     if (file && navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], text, title: 'Paisaidee' });
+      await navigator.share({ files: [file], text, title: 'Linshdee' });
       return;
     }
   } catch (e) {
     if (e && e.name === 'AbortError') return;
     console.warn('[muan] recap image share failed, sharing text instead', e);
   }
-  return shareOrCopy({ title: 'Paisaidee', text, url: SITE_ORIGIN + '/', copied: 'Copied — paste it anywhere' });
+  return shareOrCopy({ title: 'Linshdee', text, url: SITE_ORIGIN + '/', copied: 'Copied — paste it anywhere' });
+}
+
+/* ---------- Your year (functions/api/me.js buildYearRecap()) ----------
+   "Your 2026 in Vientiane": a few full-screen story cards, tap to go on,
+   then a summary with Share. Offered through December and January only
+   (me.year_recap is null otherwise), on You and as the first Home banner
+   slide. Every number is the person's own, counted by the server. Kar can
+   preview it any month with ?preview_year=1 on the URL (admins only).
+   TODO(lao): 'ປີ … ຂອງເຈົ້າ'. */
+// read once, as the page loads: the app tidies the address bar later, and
+// the flag should last the whole visit
+const PREVIEW_YEAR = (() => {
+  try { return new URLSearchParams(location.search).has('preview_year'); } catch (e) { return false; }
+})();
+function meUrl() { return PREVIEW_YEAR ? '/api/me?preview_year=1' : '/api/me'; }
+
+function fmtClock(hhmm) {
+  const [h, m] = String(hhmm || '0:0').split(':').map(Number);
+  return fmtTime(h * 60 + m);
+}
+
+function yearRecapCardHtml(me) {
+  const y = me.year_recap;
+  if (!y) return '';
+  return `<button type="button" class="fl-card yr-card" data-open-year>
+      <span class="yr-card-text">
+        <span class="yr-card-lo lao">ປີ ${y.year} ຂອງເຈົ້າ</span>
+        <span class="yr-card-t">Your ${y.year} in Vientiane</span>
+        <span class="yr-card-s">${plural(y.nights, 'night out', 'nights out')} · ${plural(y.places, 'place', 'places')}</span>
+        <span class="yr-card-cta">See your year ›</span>
+      </span>
+      <img src="assets/mascot/phai-delighted.svg" alt="" class="yr-card-art" width="70" height="84" draggable="false">
+    </button>`;
+}
+
+function yearSlides(y) {
+  const vn = id => { const v = venueById(id); return v ? (v.short_name || v.name) : null; };
+  const typeLabel = t => (VENUE_TYPE_META[t]?.label || 'places').toLowerCase();
+  const typeOneL = t => (VENUE_TYPE_META[t]?.one || 'place').toLowerCase();
+  const S = [];
+  S.push({ tone: 'flame', html: `
+    <div class="yr-lo lao">ປີ ${y.year} ຂອງເຈົ້າ</div>
+    <div class="yr-h">Your ${y.year}<br>in Vientiane</div>
+    <img class="yr-phai" src="assets/mascot/phai-delighted.svg" alt="" width="170" height="204" draggable="false">
+    <div class="yr-tap">Tap to keep going</div>` });
+  const bm = y.busiest_month;
+  S.push({ tone: 'ink', html: `
+    <div class="yr-kicker">You went out</div>
+    <div class="yr-big">${y.nights}</div>
+    <div class="yr-unit">${y.nights === 1 ? 'night' : 'nights'}</div>
+    <div class="yr-p">Out in ${y.months_out} of 12 months${bm && bm.nights > 1 ? `. ${esc(recapMonthName(bm.month))} was your biggest, with ${bm.nights} nights.` : '.'}</div>` });
+  const pct = y.city_total ? Math.min(100, Math.round(y.places / y.city_total * 100)) : 0;
+  S.push({ tone: 'cream', html: `
+    <div class="yr-kicker">You found</div>
+    <div class="yr-big">${y.places}</div>
+    <div class="yr-unit">${y.places === 1 ? 'place' : 'places'}</div>
+    <div class="yr-p">${y.new_places === y.places ? (y.places === 1 ? 'New to you, too.' : 'Every one of them new to you.') : `${y.new_places} of them new to you.`}</div>
+    ${y.city_total ? `<div class="yr-bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="yr-small">${y.places} of the ${y.city_total} places on Linshdee</div>` : ''}` });
+  const top = (y.top || []).filter(t => vn(t.venue_id));
+  if (top.length) S.push({ tone: 'ink', html: `
+    <div class="yr-kicker">Your places</div>
+    <ol class="yr-top">${top.map((t, i) => `<li><b>${i + 1}</b><span>${esc(vn(t.venue_id))}</span><em>${t.count}×</em></li>`).join('')}</ol>
+    ${y.regular_at ? `<div class="yr-p">And you're a regular at ${plural(y.regular_at, 'place', 'places')}.</div>` : ''}` });
+  const latest = y.latest && vn(y.latest.venue_id);
+  if (y.fav_type || latest) S.push({ tone: 'flame', html: `
+    ${y.fav_type ? `<div class="yr-kicker">Mostly</div><div class="yr-h">${esc(cap(typeLabel(y.fav_type.type)))}</div>
+      <div class="yr-p">${plural(y.fav_type.count, `${typeOneL(y.fav_type.type)} check-in`, `${typeOneL(y.fav_type.type)} check-ins`)}</div>` : ''}
+    ${latest ? `${y.fav_type ? '<div class="yr-sep"></div>' : ''}<div class="yr-kicker">Latest night</div>
+      <div class="yr-mid">${esc(fmtClock(y.latest.time))}</div><div class="yr-p">at ${esc(latest)}</div>` : ''}` });
+  S.push({ tone: 'cream', final: true, html: `
+    <div class="yr-lo lao">ປີ ${y.year} ຂອງເຈົ້າ</div>
+    <div class="yr-h yr-h-sm">Your ${y.year}</div>
+    <div class="yr-grid">
+      <div><b>${y.nights}</b><span>${y.nights === 1 ? 'night out' : 'nights out'}</span></div>
+      <div><b>${y.places}</b><span>${y.places === 1 ? 'place' : 'places'}</span></div>
+      <div><b>${y.new_places}</b><span>new to you</span></div>
+      <div><b>${y.embers}</b><span>embers</span></div>
+    </div>
+    ${top[0] ? `<div class="yr-p">Most visited: <b>${esc(vn(top[0].venue_id))}</b></div>` : ''}
+    <div class="yr-actions">
+      <button type="button" class="yr-share" data-yr-share>Share my year</button>
+      <button type="button" class="yr-done" data-yr-done>Done</button>
+    </div>` });
+  return S;
+}
+
+function openYearRecap(me) {
+  const y = me?.year_recap;
+  if (!y) return;
+  document.querySelector('.yr')?.remove();
+  const slides = yearSlides(y);
+  let i = 0;
+  const ov = document.createElement('div');
+  ov.className = 'yr';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', `Your ${y.year} in Vientiane`);
+  ov.innerHTML = `
+    <div class="yr-bars" aria-hidden="true">${slides.map(() => '<i></i>').join('')}</div>
+    <button type="button" class="yr-close" aria-label="Close">✕</button>
+    <button type="button" class="yr-prev" aria-label="Previous"></button>
+    <button type="button" class="yr-next" aria-label="Next"></button>
+    <div class="yr-stage" aria-live="polite"></div>`;
+  document.body.appendChild(ov);
+  const stage = ov.querySelector('.yr-stage');
+  const onKey = e => {
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight') show(i + 1);
+    else if (e.key === 'ArrowLeft') show(i - 1);
+  };
+  const close = () => {
+    document.removeEventListener('keydown', onKey);
+    ov.classList.remove('show');
+    setTimeout(() => ov.remove(), 260);
+  };
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    const sl = slides[i];
+    ov.dataset.tone = sl.tone;
+    ov.classList.toggle('final', !!sl.final);
+    stage.innerHTML = `<div class="yr-slide">${sl.html}</div>`;
+    ov.querySelectorAll('.yr-bars i').forEach((el, k) => el.classList.toggle('on', k <= i));
+    stage.querySelector('[data-yr-share]')?.addEventListener('click', () => shareYear(y));
+    stage.querySelector('[data-yr-done]')?.addEventListener('click', close);
+  }
+  document.addEventListener('keydown', onKey);
+  ov.querySelector('.yr-close').addEventListener('click', close);
+  ov.querySelector('.yr-next').addEventListener('click', () => show(i + 1));
+  ov.querySelector('.yr-prev').addEventListener('click', () => show(i - 1));
+  show(0);
+  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('show')));
+  ov.querySelector('.yr-close').focus({ preventScroll: true });
+}
+
+// the 1080×1920 story image — app-own art only (cream, ink, coral, Phai),
+// so nothing cross-origin can taint the canvas. Coral as TEXT is #C94E2E
+// (4.44:1 on the cream); the lighter app coral #F27A57 is only a fill here,
+// with ink on it (5.64:1).
+async function yearImageBlob(y) {
+  const W = 1080, H = 1920;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  try { await Promise.all(['700 120px "Space Grotesk"', '500 48px "Space Grotesk"', '700 80px "Noto Sans Lao"'].map(f => document.fonts.load(f))); } catch (e) {}
+  const font = (w, sz, fam = 'Space Grotesk') => `${w} ${sz}px "${fam}", system-ui, sans-serif`;
+  const top = (y.top || []).map(t => venueById(t.venue_id)).filter(Boolean)[0];
+  g.fillStyle = '#FFFCF5'; g.fillRect(0, 0, W, H);
+  g.textAlign = 'center';
+  g.fillStyle = '#C94E2E'; g.font = font(700, 40); g.fillText('L I N S H D E E', W / 2, 170);
+  g.fillStyle = '#2A2419'; g.font = font(700, 66, 'Noto Sans Lao'); g.fillText(`ປີ ${y.year} ຂອງເຈົ້າ`, W / 2, 270);
+  g.font = font(700, 96); g.fillText(`My ${y.year} in Vientiane`, W / 2, 400);
+  g.fillStyle = '#FFE9DF'; g.beginPath(); g.arc(W / 2, 640, 190, 0, Math.PI * 2); g.fill();
+  const phai = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'assets/mascot/phai-delighted.svg'; });
+  if (phai) g.drawImage(phai, W / 2 - 150, 470, 300, 360);
+  const stats = [[y.nights, y.nights === 1 ? 'night out' : 'nights out'], [y.places, y.places === 1 ? 'place' : 'places'],
+    [y.new_places, 'new to me'], [y.checkins, y.checkins === 1 ? 'check-in' : 'check-ins']];
+  stats.forEach(([n, l], k) => {
+    const x = W / 2 + (k % 2 ? 230 : -230), yy = 1040 + Math.floor(k / 2) * 290;
+    g.fillStyle = '#C94E2E'; g.font = font(700, 150); g.fillText(String(n), x, yy);
+    g.fillStyle = '#6B6151'; g.font = font(500, 42); g.fillText(l, x, yy + 70);
+  });
+  g.fillStyle = '#2A2419'; g.font = font(500, 48);
+  if (top) g.fillText(`Most visited: ${top.short_name || top.name}`, W / 2, 1560);
+  if (y.latest) g.fillText(`Latest night: ${fmtClock(y.latest.time)}`, W / 2, 1630);
+  g.fillStyle = '#F27A57'; g.beginPath(); if (g.roundRect) g.roundRect(W / 2 - 300, 1720, 600, 110, 55); else g.rect(W / 2 - 300, 1720, 600, 110); g.fill();
+  g.fillStyle = '#2A2419'; g.font = font(700, 46); g.fillText(new URL(SITE_ORIGIN).host, W / 2, 1792);
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+
+async function shareYear(y) {
+  const top = (y.top || []).map(t => venueById(t.venue_id)).filter(Boolean)[0];
+  const text = `My ${y.year} in Vientiane: ${plural(y.nights, 'night out', 'nights out')}, ${plural(y.places, 'place', 'places')}` +
+    `${top ? `, most visited ${top.short_name || top.name}` : ''}. ຄືນນີ້ຫຼິ້ນໃສດີ?`;
+  try {
+    const blob = await yearImageBlob(y);
+    const file = blob && new File([blob], `linshdee-${y.year}.png`, { type: 'image/png' });
+    if (file && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], text, title: 'Linshdee' });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    console.warn('[muan] year image share failed, sharing text instead', e);
+  }
+  return shareOrCopy({ title: 'Linshdee', text, url: SITE_ORIGIN + '/', copied: 'Copied — paste it anywhere' });
 }
 
 // the normal You screen — the flame (or an invitation in its place), the
@@ -2752,6 +2969,207 @@ function rxCompare(ov, v, other) {
   });
 }
 
+/* ---------- "How is it right now?" (functions/api/vibe.js) ----------
+   Straight after a check-in, one tap: quiet, lively or packed, and whether
+   there's live music. Anyone looking at the place for the next 2 hours sees
+   it, without a name (functions/api/vibes-now.js): the card's open pill
+   says "Open · lively", the venue page says "Lively right now · live music
+   · just now". Only people the server checked in can answer, and only for
+   3 hours after that check-in. Nothing is shown for a place nobody has
+   described lately — never a guess (CLAUDE.md, data integrity).
+   TODO(lao): every lo string in this section. */
+const CROWDS = [
+  { id: 'quiet', en: 'Quiet', lo: 'ງຽບໆ' },
+  { id: 'lively', en: 'Lively', lo: 'ຄຶກຄື້ນ' },
+  { id: 'packed', en: 'Packed', lo: 'ຄົນແໜ້ນ' },
+];
+const VIBE_WHEN = { now: 'just now', hour: 'in the last hour', earlier: 'earlier tonight' };
+const VIBE_ASK_MS = 3 * 3600 * 1000;      // how long after a check-in you can answer (vibe.js)
+const VIBE_SHOW_MS = 2 * 3600 * 1000;     // how long an answer is shown (vibes-now.js)
+const icoMusic = (s = 14) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true" focusable="false"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg>`;
+
+async function loadVibesNow() {
+  try {
+    const r = await apiFetch('/api/vibes-now');
+    const d = await r.json();
+    if (!d.ok) return false;
+    const before = JSON.stringify(state.vibesNow || {});
+    state.vibesNow = d.vibes || {};
+    state.vibesAt = Date.now();
+    return JSON.stringify(state.vibesNow) !== before;
+  } catch (e) { return false; }
+}
+
+// what to show for a place: the server's answer, or this person's own one
+// when it's newer than the last fetch (the server's copy is cached for a
+// minute, and nobody wants to tap "Lively" and not see it)
+function vibeFor(id) {
+  const mine = state.myVibes?.[id];
+  if (mine && Date.now() - mine.at < VIBE_SHOW_MS && mine.at > (state.vibesAt || 0)) {
+    const age = Date.now() - mine.at;
+    return { crowd: mine.crowd, live: mine.live, when: age < 20 * 60000 ? 'now' : age < 3600000 ? 'hour' : 'earlier' };
+  }
+  return state.vibesNow?.[id] || null;
+}
+
+function canTellVibe(id) {
+  const at = state.myLast?.[id];
+  return !!at && Date.now() - new Date(at).getTime() < VIBE_ASK_MS;
+}
+
+function vibeAskHtml(id) {
+  const mine = state.myVibes?.[id];
+  return `<div class="vibe-ask">
+    <div class="vibe-ask-q">How is it right now? · <span class="lao">ຕອນນີ້ເປັນແນວໃດ?</span></div>
+    <div class="vibe-ask-row">${CROWDS.map(c => `<button type="button" class="vibe-opt vibe-${c.id}" data-crowd="${c.id}" aria-pressed="${mine?.crowd === c.id}">
+      <span class="lao">${esc(c.lo)}</span><span>${esc(c.en)}</span></button>`).join('')}</div>
+    <button type="button" class="vibe-live" data-live aria-pressed="${!!mine?.live}">${icoMusic(15)}<span>Live music on</span></button>
+    <div class="vibe-ask-note" role="status">Shown to others for 2 hours, without your name.</div>
+  </div>`;
+}
+
+function bindVibeAsk(root, id, onSaved) {
+  const box = root.querySelector('.vibe-ask');
+  if (!box) return;
+  let crowd = state.myVibes?.[id]?.crowd || null, live = !!state.myVibes?.[id]?.live;
+  const note = box.querySelector('.vibe-ask-note');
+  const send = async () => {
+    if (!crowd) { note.textContent = 'Pick quiet, lively or packed first.'; return; }
+    try {
+      const r = await apiFetch('/api/vibe', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ venue_id: id, crowd, live_music: live }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) throw new Error(d.error || r.status);
+      state.myVibes = { ...(state.myVibes || {}), [id]: { crowd, live, at: Date.now() } };
+      note.textContent = 'Thanks, others can see it now.';
+      box.classList.add('sent');
+      onSaved?.();
+    } catch (e) {
+      console.warn('[muan] vibe not saved', e);
+      note.textContent = "Couldn't send that. Try again.";
+    }
+  };
+  box.querySelectorAll('[data-crowd]').forEach(b => b.addEventListener('click', () => {
+    crowd = b.dataset.crowd;
+    box.querySelectorAll('[data-crowd]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    send();
+  }));
+  box.querySelector('[data-live]').addEventListener('click', e => {
+    live = !live;
+    e.currentTarget.setAttribute('aria-pressed', String(live));
+    if (crowd) send();
+  });
+}
+
+// the venue page's "right now" block
+function vibeNowHtml(v) {
+  const vb = vibeFor(v.id);
+  const tell = canTellVibe(v.id);
+  if (!vb && !tell) return '';
+  const c = vb && CROWDS.find(x => x.id === vb.crowd);
+  return `<div class="vd-now">
+    ${c ? `<div class="vd-now-main"><span class="vd-now-dot vd-now-${c.id}" aria-hidden="true"></span><b>${esc(c.en)}</b>&nbsp;right now${vb.live ? ` <span class="vd-now-live">${icoMusic(13)} live music</span>` : ''}</div>
+      <div class="vd-now-sub">From people who checked in · ${esc(VIBE_WHEN[vb.when] || '')}</div>`
+      : `<div class="vd-now-main">You're here. How is it?</div>`}
+    ${tell ? `<button type="button" class="vd-now-tell" data-tell-vibe>${state.myVibes?.[v.id] ? 'Update how it is' : 'Tell others how it is'}</button>` : ''}
+  </div>`;
+}
+
+function openVibeSheet(v, then) {
+  const ov = rxSheet(`
+    <div class="wheel-head"><span class="wheel-title">${esc(v.short_name || v.name)}</span>
+      <button type="button" class="wheel-close" aria-label="Close">✕</button></div>
+    <div class="wheel-body">${vibeAskHtml(v.id)}
+      <button type="button" class="rx-skip" data-vibe-done>Done</button></div>`);
+  bindVibeAsk(ov, v.id);
+  const close = () => { rxClose(ov); then?.(); };
+  ov.querySelector('.wheel-close').addEventListener('click', close);
+  ov.querySelector('[data-vibe-done]').addEventListener('click', close);
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+}
+
+/* ---------- Regulars (functions/api/_regulars.js) ----------
+   5 check-ins at one place in 180 days. Your own status shows on the
+   venue page ("2 more visits to be a regular here"), the check-in that
+   makes you one says so, and the place's page lists its regulars once it
+   has at least 3 — names only for people who said yes (asked once, the
+   first time; changeable on You). */
+function regularLineHtml(v) {
+  const me = state.me;
+  const n = me?.visits_180?.[v.id] || 0;
+  if (!n) return '';
+  const need = me.regular_visits || 5;
+  if ((me.regular_venues || []).includes(v.id)) {
+    return `<div class="vd-reg is"><span class="vd-reg-badge">Regular</span>You're a regular here · <span class="lao">ລູກຄ້າປະຈຳ</span></div>`;
+  }
+  return `<div class="vd-reg">${plural(need - n, 'more visit', 'more visits')} to be a regular here <span class="vd-reg-n">· ${n} of ${need} in 6 months</span></div>`;
+}
+
+function regularsListHtml(r, v) {
+  if (!r || !r.count) return '';
+  let shown = r.shown || [];
+  let count = r.count;
+  // the list is cached for up to 10 minutes (venue-stats.js); someone who
+  // has just said "show my name" should see it straight away
+  const me = state.me;
+  if (v && me?.show_regular && (me.regular_venues || []).includes(v.id) && !shown.some(p => p.handle === me.handle)) {
+    shown = [{ handle: me.handle, avatar_url: me.avatar_url || null }, ...shown];
+    count = Math.max(count, shown.length);
+  }
+  const rest = Math.max(0, count - shown.length);
+  const face = p => p.avatar_url
+    ? `<img src="${esc(cloudinaryAvatarUrl(p.avatar_url, 64))}" alt="" width="28" height="28" loading="lazy">`
+    : `<span class="regs-init" aria-hidden="true">${esc((p.handle || '?').slice(0, 1).toUpperCase())}</span>`;
+  return `<div class="busy-card regs-card">
+    <div class="busy-h">Regulars · <span class="lao">ລູກຄ້າປະຈຳ</span></div>
+    <div class="regs-row">
+      ${shown.map(p => `<span class="regs-p">${face(p)}<span>${esc(p.handle)}</span></span>`).join('')}
+      ${rest > 0 ? `<span class="regs-more">${shown.length ? `+${rest} more` : plural(rest, 'regular', 'regulars')}</span>` : ''}
+    </div>
+    <div class="busy-sub">${plural(count, 'person comes', 'people come')} back here often · 5 visits in 6 months makes you a regular</div>
+  </div>`;
+}
+
+const REG_ASKED_KEY = 'psd-regular-asked';
+function askRegularVisibility(venueName, then) {
+  try { localStorage.setItem(REG_ASKED_KEY, '1'); } catch (e) {}
+  const handle = state.me?.handle || 'your name';
+  const ov = rxSheet(`
+    <div class="wheel-head"><span class="wheel-title">You're a regular at ${esc(venueName)}</span>
+      <button type="button" class="wheel-close" aria-label="Close">✕</button></div>
+    <div class="wheel-body rx-body">
+      <p class="reg-ask-p">Show <b>${esc(handle)}</b> on its Regulars list? Anyone looking at the place will see it. You can change this on You any time.</p>
+      <button type="button" class="rx-btn rx-loved" data-reg="1"><span>Show my name</span><span>On every place I'm a regular at</span></button>
+      <button type="button" class="rx-btn" data-reg="0"><span>Keep it private</span><span>You stay a regular, just unnamed</span></button>
+    </div>`);
+  const done = () => { rxClose(ov); then?.(); };
+  ov.querySelector('.wheel-close').addEventListener('click', done);
+  ov.addEventListener('click', e => { if (e.target === ov) done(); });
+  ov.querySelectorAll('[data-reg]').forEach(b => b.addEventListener('click', async () => {
+    const show = b.dataset.reg === '1';
+    if (show) await setShowRegular(true);
+    done();
+  }));
+}
+
+async function setShowRegular(show) {
+  try {
+    const r = await apiFetch('/api/me/regular-visibility', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ show }),
+    });
+    if (!r.ok) throw new Error(r.status);
+    if (state.me) state.me.show_regular = show;
+    showToast(show ? 'Your name shows on Regulars lists' : 'Your name is hidden from Regulars lists');
+    return true;
+  } catch (e) {
+    showToast("Couldn't change that. Try again.");
+    return false;
+  }
+}
+
 /* This month's challenge (functions/api/_challenges.js): one at a time,
    the same for everyone, +50 embers once. Shown on You and Progress. */
 function challengeCardHtml(me) {
@@ -2819,6 +3237,7 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
         ? flameInviteHtml(flameHtml, me.total_checkins)
         : levelCardHtml(me, flameHtml, monthName)}
 
+      ${yearRecapCardHtml(me)}
       ${challengeCardHtml(me)}
       ${recapCardHtml(me)}
       ${yourCityHtml(me)}
@@ -2855,14 +3274,21 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
   pauseFlameIfReducedMotion();
   bindSavedCard(document.getElementById('sheetInner'));
   document.querySelector('[data-share-recap]')?.addEventListener('click', () => shareRecap(me));
+  document.querySelector('[data-open-year]')?.addEventListener('click', () => openYearRecap(me));
   document.querySelector('[data-open-progress]')?.addEventListener('click', () => openProgressSheet(me));
   // the Top lists mark places you've been (topRowHtml()) from this
   state.myCounts = me.venue_counts || {};
   state.myReactions = me.reactions || {};
+  state.myLast = me.venue_last || {};
   state.me = me;
   document.querySelector('[data-go-map]')?.addEventListener('click', goToMap);
   document.querySelector('[data-sign-out]')?.addEventListener('click', signOut);
   document.querySelector('[data-delete-account]')?.addEventListener('click', () => openDeleteAccount(me));
+  document.querySelector('[data-show-regular]')?.addEventListener('change', async e => {
+    const box = e.currentTarget;
+    try { localStorage.setItem(REG_ASKED_KEY, '1'); } catch (err) {}
+    if (!(await setShowRegular(box.checked))) box.checked = !box.checked;
+  });
 
   /* The avatar picker and the profile-photo upload are js/avatar.js now, so
      their handlers cannot be attached until it has loaded. openFlameSheet()
@@ -3770,7 +4196,13 @@ function openStatus(v) {
 function statusPillHtml(v, full) {
   if (!v.hours) return '';
   const st = openStatus(v);
-  if (st.open) return `<span class="status-pill open">${esc(full ? cap(st.label) : 'Open')}</span>`;
+  if (st.open) {
+    // "Open · lively" when someone who checked in said so lately
+    const vb = vibeFor(v.id);
+    const c = vb && CROWDS.find(x => x.id === vb.crowd);
+    if (c) return `<span class="status-pill open">Open · ${esc(c.en.toLowerCase())}${vb.live ? ` ${icoMusic(10)}` : ''}</span>`;
+    return `<span class="status-pill open">${esc(full ? cap(st.label) : 'Open')}</span>`;
+  }
   if (st.openingSoon) return `<span class="status-pill soon">${esc(cap(st.label))}</span>`;
   return `<span class="status-pill closed">Closed</span>`;
 }
@@ -4473,7 +4905,7 @@ function bindPickBanner() {
     const v = venueById(p.id);
     const name = v ? (v.short_name || v.name) : '';
     return shareOrCopy({
-      title: 'Paisaidee — the wheel picked',
+      title: 'Linshdee — the wheel picked',
       text: `ໄຟເລືອກ ${name} ໃຫ້ແລ້ວ!\nThe wheel picked ${name}. Same wheel, same answer:`,
       url: wheelShareUrl(p.ids, p.seed),
       copied: 'Link copied — paste it to the group',
@@ -4495,7 +4927,7 @@ function shareWheel() {
   // by a native speaker.
   const text = `ເລືອກບ່ອນໃດດີ?\nWhich one ${isNight() ? 'tonight' : 'today'}? Spin the wheel:`;
   return shareOrCopy({
-    title: 'Paisaidee — spin the wheel',
+    title: 'Linshdee — spin the wheel',
     text, url,
     copied: 'Wheel link copied — paste it to the group',
   });
@@ -5340,8 +5772,8 @@ const WELCOME_SLIDES = [
     photoDark: 'v1788009913/ChatGPT_Image_Aug_29_2026_06_31_59_PM_vivr57',
     photoLight: 'v1788348856/cafecard1_egqeb6',
     phai: 'phai-idle',
-    titleLo: 'ໄປໃສດີ?',
-    title: 'Where should we go?',
+    titleLo: 'ຫຼິ້ນໃສດີ?',
+    title: 'Where should we hang out?',
     body: 'Cafés, bars and what’s on in Vientiane, every place added by hand, not scraped off the internet.',
   },
   {
@@ -5431,7 +5863,7 @@ function welcomeSlideHtml(s, i) {
        </div>`;
   const extra = s.key === 'open' ? welcomeOpenLine()
     : s.key === 'near' ? '<div class="mi-loc" data-mi-loc aria-live="polite"></div>'
-    : s.key === 'privacy' ? `<p class="mi-agree">By using Paisaidee you agree to the ${legalLinks()}.</p>`
+    : s.key === 'privacy' ? `<p class="mi-agree">By using Linshdee you agree to the ${legalLinks()}.</p>`
     : '';
   return `<div class="mi-slide mi-slide-${s.key}" data-mi-index="${i}">
     <div class="mi-art">${art}</div>
@@ -5555,7 +5987,7 @@ function showMoodIntro({ startAtMood = false } = {}) {
   const moodSlideHtml = !hasMood ? '' : `
       <div class="mi-slide mi-slide-mood" data-mi-index="${moodIndex}">
         <div class="mood-intro-inner">
-          <div class="mood-intro-brand" aria-hidden="true">${logoMark(20, 'var(--ink)')}<span class="mood-intro-brand-word">PAISAIDEE</span></div>
+          <div class="mood-intro-brand" aria-hidden="true">${logoMark(20, 'var(--ink)')}<span class="mood-intro-brand-word">LINSHDEE</span></div>
           <div class="ms-steps" data-ms-steps>
             <div class="ms-step on" data-ms-step="type">
               <div class="vibe-chooser">
@@ -5587,7 +6019,7 @@ function showMoodIntro({ startAtMood = false } = {}) {
   ov.className = 'mood-intro';
   ov.setAttribute('role', 'dialog');
   ov.setAttribute('aria-modal', 'true');
-  ov.setAttribute('aria-label', 'Welcome to Paisaidee');
+  ov.setAttribute('aria-label', 'Welcome to Linshdee');
   ov.innerHTML = `
     <div class="mi-viewport" data-mi-viewport>
       ${WELCOME_SLIDES.map((s, i) => welcomeSlideHtml(s, i)).join('')}
@@ -6259,11 +6691,11 @@ function homeDiscoverHeaderHtml() {
   const night = isNight();
   return `
     <div class="s-subrow home-top">
-      <div class="home-top-brand">${logoMark(16, 'var(--ink)')}<span>PAISAIDEE</span></div>
+      <div class="home-top-brand">${logoMark(16, 'var(--ink)')}<span>LINSHDEE</span></div>
       ${weatherWidgetHtml()}
     </div>
-    <h1 class="home-q"><span class="home-q-lo lao">${night ? 'ຄືນນີ້' : 'ມື້ນີ້'}ໄປໃສດີ?</span>
-      <span class="home-q-en">Where should we go ${night ? 'tonight' : 'today'}?</span></h1>
+    <h1 class="home-q"><span class="home-q-lo lao">${night ? 'ຄືນນີ້' : 'ມື້ນີ້'}ຫຼິ້ນໃສດີ?</span>
+      <span class="home-q-en">Where should we hang out ${night ? 'tonight' : 'today'}?</span></h1>
     <div id="homeSearchSentinel"></div>
     <div class="home-search-bar">
       <label class="home-search" role="search">
@@ -6301,7 +6733,7 @@ function typeHeroHeaderHtml(f) {
   const en = TYPE_HERO_EN[f] || '';
   return `
     <div class="s-subrow home-top">
-      <div class="home-top-brand">${logoMark(16, 'var(--ink)')}<span>PAISAIDEE</span></div>
+      <div class="home-top-brand">${logoMark(16, 'var(--ink)')}<span>LINSHDEE</span></div>
     </div>
     <h1 class="home-q"><span class="home-q-lo lao">${esc(lo)}</span>
       <span class="home-q-en">${esc(en)}</span></h1>`;
@@ -6567,6 +6999,12 @@ const FEAT_ICON_FLAG = `<svg viewBox="0 0 48 48" width="64" height="64" aria-hid
 function featureSlides() {
   const me = state.me && !state.me.signed_out ? state.me : null;
   const slides = [];
+  // December and January: the year in review comes first
+  const yr = me?.year_recap;
+  if (yr) slides.push({ kind: 'art', tone: 'flame', act: 'year',
+    art: `<img src="assets/mascot/phai-delighted.svg" alt="" width="92" height="110" draggable="false">`,
+    eyebrow: 'Your year', lo: `ປີ ${yr.year} ຂອງເຈົ້າ`, title: `Your ${yr.year} in Vientiane is ready`,
+    sub: `${plural(yr.nights, 'night out', 'nights out')} · ${plural(yr.places, 'place', 'places')}`, cta: 'See your year' });
   for (const f of state.picks?.featured || []) {
     const v = venueById(f.venue);
     if (!v || v.pin_status === 'pending') continue;
@@ -6659,6 +7097,7 @@ function initFeatureBanner(root) {
     if (a === 'you') return openFlameSheet();
     if (a === 'progress') return state.me ? openProgressSheet(state.me) : openFlameSheet();
     if (a === 'wheel') return openWheel({ filter: 'all' });
+    if (a === 'year') return openYearRecap(state.me);
     if (a === 'top') {
       const t = document.querySelector('#sheetInner .top-list');
       const sh = document.getElementById('sheet');
@@ -6783,7 +7222,7 @@ async function loadVenueBusy(v) {
     const stats = await r.json();
     // still on the same venue?
     if (state.sheetView?.type !== 'venue' || state.sheetView.venueId !== v.id) return;
-    box.innerHTML = venueBusyHtml(stats);
+    box.innerHTML = venueBusyHtml(stats) + regularsListHtml(stats.regulars, v);
   } catch (e) { /* no chart is the right answer when there's no data */ }
 }
 
@@ -7096,8 +7535,8 @@ function renderHomeSheet() {
   // wrapper now shares a flex row with the weather widget (.s-subrow in
   // style.css), whose English label must not inherit Noto Sans Lao.
   const sub = isNight()
-    ? '<span class="lao">ຄືນນີ້ໄປໃສດີ?</span>'
-    : '<span class="lao">ມື້ນີ້ໄປໃສດີ?</span>';
+    ? '<span class="lao">ຄືນນີ້ຫຼິ້ນໃສດີ?</span>'
+    : '<span class="lao">ມື້ນີ້ຫຼິ້ນໃສດີ?</span>';
 
   /* The header above the chip row on a NON-All tab. A tab with a hero shows
      it in place of the greeting; a tab without one (restaurant, until a
@@ -7612,7 +8051,7 @@ async function shareOrCopy({ title, text, url, copied }) {
 
 function askAFriend(v) {
   return shareOrCopy({
-    title: `${v.short_name || v.name} — Paisaidee`,
+    title: `${v.short_name || v.name} — Linshdee`,
     text: askAFriendMessage(v),
     url: venueShareUrl(v),
     copied: 'Message copied — paste it to a friend',
@@ -7874,6 +8313,8 @@ function openVenue(id) {
     ${pickBannerHtml(v)}
     ${ratingLineHtml(v, 'vd-rating')}
     ${myReactionLineHtml(v)}
+    ${regularLineHtml(v)}
+    ${vibeNowHtml(v)}
     ${vibes.length ? `<div class="vd-vibes">${vibes.map(t => `<span class="vd-vibe">${esc(t.label)}</span>`).join('')}</div>` : ''}
     ${actionsHtml}
     ${whyHtml}
@@ -7903,6 +8344,8 @@ function openVenue(id) {
   bindPickBanner();
   document.querySelectorAll('#sheetInner [data-rate-venue]').forEach(b =>
     b.addEventListener('click', () => askHowWasIt(v.id, () => openVenue(v.id))));
+  document.querySelector('#sheetInner [data-tell-vibe]')?.addEventListener('click', () =>
+    openVibeSheet(v, () => { if (state.sheetView?.type === 'venue' && state.sheetView.venueId === v.id) openVenue(v.id); }));
   // mobile back-button support: a fresh open pushes a history entry so the
   // hardware/browser back button can pop it and close the venue (see the
   // popstate listener in boot()) — except on a deep link (?v=id) load, where
@@ -8352,6 +8795,15 @@ async function doCheckin(v) {
       data.new_items = earnedItems(toCounts(afterVisited)).filter(it => !itemsBefore.includes(it.id));
       data.venue_id = v.id;
       state.myCounts = { ...(state.myCounts || {}), [v.id]: (state.myCounts?.[v.id] || 0) + 1 };
+      // for "How is it right now?" on the venue page (3 hours) and the
+      // regulars line, without waiting for /api/me again
+      state.myLast = { ...(state.myLast || {}), [v.id]: data.checkin_at || new Date().toISOString() };
+      if (state.me && Number.isFinite(data.visits_180)) {
+        state.me.visits_180 = { ...(state.me.visits_180 || {}), [v.id]: data.visits_180 };
+        if (data.became_regular && !(state.me.regular_venues || []).includes(v.id)) {
+          state.me.regular_venues = [...(state.me.regular_venues || []), v.id];
+        }
+      }
       showCelebration(data);
     } else if (data.already) {
       document.getElementById('checkinLabel').textContent = 'Already checked in tonight';
@@ -8394,6 +8846,8 @@ function showCelebration(data) {
         <div class="cel-row"><span>Your flame</span><b>${stageLabels[data.phai_stage]||data.phai_stage}</b></div>
         ${data.heat_level && data.heat_level !== data.prev_heat_level ? `<div class="cel-row"><span>Heat</span><b>${cap(data.heat_level)}</b></div>` : ''}
         ${data.first_visit ? '<div class="cel-row cel-new"><span>First visit here</span><b>+bonus</b></div>' : `<div class="cel-row"><span>Visits here</span><b>${data.venue_checkins}</b></div>`}
+        ${data.became_regular ? `<div class="cel-row cel-new"><span>You're a regular here now</span><b class="lao">ລູກຄ້າປະຈຳ</b></div>`
+          : data.visits_180 >= 2 && data.visits_180 < 5 ? `<div class="cel-row"><span>To be a regular</span><b>${plural(5 - data.visits_180, 'more visit', 'more visits')}</b></div>` : ''}
         ${data.new_badges?.length ? data.new_badges.map(b =>
           `<div class="cel-row cel-badge"><span class="cel-badge-label">${badgeIcon(b, 16)}${esc(b.name)}</span><b>unlocked</b></div>`
         ).join('') : ''}
@@ -8403,11 +8857,13 @@ function showCelebration(data) {
       </div>
       ${data.challenge_done ? `<div class="cel-challenge">Monthly challenge done · <b>+${data.challenge_done.embers}</b><span>${esc(data.challenge_done.title)}</span></div>` : ''}
       ${data.capped ? '<div class="cel-capped">daily ember cap reached — check-in still counted</div>' : ''}
+      ${data.venue_id ? vibeAskHtml(data.venue_id) : ''}
       <button class="btn cel-done">Nice</button>
       <div class="cel-confetti" data-confetti-svg></div>
     </div>`;
   document.body.appendChild(ov);
   requestAnimationFrame(() => ov.classList.add('show'));
+  if (data.venue_id) bindVibeAsk(ov, data.venue_id);
   confettiSvg().then(html => {
     const el = ov.querySelector('[data-confetti-svg]');
     if (el) playOnceInto(el, html);
@@ -8433,8 +8889,16 @@ function showCelebration(data) {
     closeLightbox();
     if (state.map) clearRoute();
     // "How was it?" while it's fresh — unless it's already been rated
-    if (data.venue_id && !state.myReactions?.[data.venue_id]) askHowWasIt(data.venue_id, openFlameSheet);
-    else openFlameSheet();
+    const next = () => {
+      if (data.venue_id && !state.myReactions?.[data.venue_id]) askHowWasIt(data.venue_id, openFlameSheet);
+      else openFlameSheet();
+    };
+    // the first time someone becomes a regular anywhere: show their name?
+    // (show_regular is null before migration 020 — then never ask)
+    let asked = false;
+    try { asked = localStorage.getItem(REG_ASKED_KEY) === '1'; } catch (e) {}
+    if (data.became_regular && data.show_regular === false && !asked) askRegularVisibility(data.venue, next);
+    else next();
   });
 }
 

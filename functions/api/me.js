@@ -3,6 +3,7 @@ import { computeHeat } from './_heat.js';
 import { isAdmin } from './_admin.js';
 import { vtMonth, prevMonthOf, vtMonthRange, vtNight } from './_time.js';
 import { challengeFor, monthRows as challengeRows, challengeProgress } from './_challenges.js';
+import { REGULAR_VISITS, regularSince } from './_regulars.js';
 
 export async function onRequest(context) {
   if (context.request.method !== 'GET')
@@ -124,6 +125,18 @@ export async function onRequest(context) {
       };
     }
 
+    // regulars (functions/api/_regulars.js): check-ins per place in the last
+    // 180 days, for "2 of 5 visits to be a regular here" on the venue page,
+    // and the places this person is a regular at now
+    const v180 = await db.prepare(
+      'SELECT venue_id, COUNT(*) AS c FROM checkins WHERE user_id=? AND created_at > ? GROUP BY venue_id'
+    ).bind(user.id, regularSince()).all();
+    const visits180 = Object.fromEntries(v180.results.map(r => [r.venue_id, r.c]));
+    const regularVenues = v180.results.filter(r => r.c >= REGULAR_VISITS)
+      .sort((a, b) => b.c - a.c).map(r => r.venue_id);
+
+    const yearRecap = await buildYearRecap(context, db, user, regularVenues.length);
+
     // first-ever sign-in only; a returning account with real check-ins
     // (e.g. a new device) already knows what the flame is
     const showIntro = !user.intro_seen && (total?.c || 0) === 0;
@@ -170,6 +183,12 @@ export async function onRequest(context) {
       streak_state: streakState,
       streak_now: streakNow,
       recap,
+      year_recap: yearRecap,
+      visits_180: visits180,
+      regular_venues: regularVenues,
+      regular_visits: REGULAR_VISITS,
+      // null before migration 020 (no column yet): the client then never asks
+      show_regular: user.show_regular === undefined ? null : !!user.show_regular,
       venues_explored: venues?.c || 0,
       total_checkins: total?.c || 0,
       badges: badgeRows.results,
@@ -178,5 +197,88 @@ export async function onRequest(context) {
   } catch (e) {
     console.error(e);
     return Response.json({ ok:false, error:'stats failed' }, { status:500 });
+  }
+}
+
+/* The year in review ("Your 2026 in Vientiane", js/app.js openYearRecap()).
+   Shown through December for the year that's ending and through January
+   for the one just ended, then gone until next December. Kar (an admin)
+   can see it any month with /api/me?preview_year=1, to check it before
+   December comes. Needs 3 check-ins in the year; fewer and there's no
+   story to tell, so this is null and the app shows nothing.
+   Every number is counted from this person's own check-ins, in Vientiane
+   time (_time.js). */
+async function buildYearRecap(context, db, user, regularCount) {
+  try {
+    const nowMonth = vtMonth();
+    let year = null;
+    if (nowMonth.endsWith('-12')) year = Number(nowMonth.slice(0, 4));
+    else if (nowMonth.endsWith('-01')) year = Number(nowMonth.slice(0, 4)) - 1;
+    else if (new URL(context.request.url).searchParams.get('preview_year') === '1' && isAdmin(context, user)) {
+      year = Number(nowMonth.slice(0, 4));
+    }
+    if (!year) return null;
+    const start = vtMonthRange(`${year}-01`)[0];
+    const end = vtMonthRange(`${year + 1}-01`)[0];
+    const rows = (await db.prepare(
+      `SELECT c.venue_id, c.created_at, c.embers, v.type FROM checkins c LEFT JOIN venues v ON v.id = c.venue_id
+       WHERE c.user_id = ? AND c.created_at >= ? AND c.created_at < ? ORDER BY c.created_at`
+    ).bind(user.id, start, end).all()).results;
+    if (rows.length < 3) return null;
+
+    const firsts = await db.prepare(
+      'SELECT venue_id, MIN(created_at) AS first FROM checkins WHERE user_id=? GROUP BY venue_id'
+    ).bind(user.id).all();
+    const firstAt = Object.fromEntries(firsts.results.map(r => [r.venue_id, r.first]));
+
+    const perVenue = {}, perType = {}, nightsByMonth = {};
+    let latest = null;
+    for (const r of rows) {
+      perVenue[r.venue_id] = (perVenue[r.venue_id] || 0) + 1;
+      if (r.type) perType[r.type] = (perType[r.type] || 0) + 1;
+      const night = vtNight(r.created_at);
+      (nightsByMonth[night.slice(0, 7)] ||= new Set()).add(night);
+      // "latest night": the check-in furthest into the night, counting the
+      // night from 6 am (so 1:40 am beats 11 pm, and 11 pm beats 7 pm)
+      const local = new Date(new Date(r.created_at).getTime() + 7 * 3600 * 1000);
+      const mins = local.getUTCHours() * 60 + local.getUTCMinutes();
+      const key = (mins - 360 + 1440) % 1440;
+      if (!latest || key > latest.key) latest = { key, venue_id: r.venue_id, time: local.toISOString().slice(11, 16) };
+    }
+    const top = Object.entries(perVenue).sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([venue_id, count]) => ({ venue_id, count }));
+    const favType = Object.entries(perType).sort((a, b) => b[1] - a[1])[0] || null;
+    const busiest = Object.entries(nightsByMonth).sort((a, b) => b[1].size - a[1].size)[0];
+
+    let challengeEmbers = 0, badgesEarned = 0;
+    try {
+      const ch = await db.prepare("SELECT COALESCE(SUM(embers),0) AS s FROM user_challenges WHERE user_id=? AND month LIKE ?")
+        .bind(user.id, `${year}-%`).first();
+      challengeEmbers = ch?.s || 0;
+      const b = await db.prepare('SELECT COUNT(*) AS c FROM user_badges WHERE user_id=? AND earned_at >= ? AND earned_at < ?')
+        .bind(user.id, start, end).first();
+      badgesEarned = b?.c || 0;
+    } catch (e) { /* migration 019 not applied: leave them at 0 */ }
+    const cityTotal = await db.prepare("SELECT COUNT(*) AS c FROM venues WHERE pin_status = 'placed'").first();
+
+    return {
+      year,
+      nights: new Set(rows.map(r => vtNight(r.created_at))).size,
+      checkins: rows.length,
+      places: Object.keys(perVenue).length,
+      new_places: Object.keys(perVenue).filter(id => firstAt[id] >= start && firstAt[id] < end).length,
+      city_total: cityTotal?.c || 0,
+      months_out: Object.keys(nightsByMonth).length,
+      top,
+      fav_type: favType ? { type: favType[0], count: favType[1] } : null,
+      latest: latest ? { venue_id: latest.venue_id, time: latest.time } : null,
+      busiest_month: busiest ? { month: busiest[0], nights: busiest[1].size } : null,
+      embers: rows.reduce((n, r) => n + (r.embers || 0), 0) + challengeEmbers,
+      badges: badgesEarned,
+      regular_at: regularCount,
+    };
+  } catch (e) {
+    console.error('year recap skipped', e);
+    return null;
   }
 }

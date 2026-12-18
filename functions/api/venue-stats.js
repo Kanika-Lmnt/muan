@@ -10,6 +10,12 @@
 // a fact. The people threshold is also privacy: with only one or two
 // regulars, "busiest on Fridays at 10 pm" would describe a person's habits,
 // not a venue's.
+//
+// Also the place's regulars (functions/api/_regulars.js): how many there
+// are, and the names of those who agreed to be shown — once there are at
+// least MIN_REGULARS_SHOWN of them, otherwise nothing.
+import { REGULAR_VISITS, MIN_REGULARS_SHOWN, regularSince } from './_regulars.js';
+
 const MIN_CHECKINS = 10;
 const MIN_PEOPLE = 5;
 const VIENTIANE_OFFSET_MS = 7 * 3600 * 1000; // UTC+7, no daylight saving
@@ -51,9 +57,32 @@ export async function onRequest(context) {
       Object.assign(out, { total, people, by_day: byDay, by_hour: byHour });
     }
 
+    // guarded: before migration 020 there's no show_regular column, and a
+    // missing regulars list must not take the busy chart down with it
+    try {
+      const regs = await env.DB.prepare(
+        `SELECT c.user_id, u.handle, u.avatar_url, u.show_regular, COUNT(*) AS n, MAX(c.created_at) AS last
+         FROM checkins c JOIN users u ON u.id = c.user_id
+         WHERE c.venue_id = ? AND c.created_at > ?
+         GROUP BY c.user_id HAVING COUNT(*) >= ?
+         ORDER BY n DESC, last DESC`
+      ).bind(id, regularSince(), REGULAR_VISITS).all();
+      const count = regs.results.length;
+      if (count >= MIN_REGULARS_SHOWN) {
+        out.regulars = {
+          count,
+          // handle + photo only, and only for people who said yes
+          shown: regs.results.filter(r => r.show_regular).slice(0, 8)
+            .map(r => ({ handle: r.handle, avatar_url: r.avatar_url || null })),
+        };
+      }
+    } catch (e) { console.error('regulars skipped (migration 020 applied?)', e); }
+
     const res = Response.json(out, {
-      // an hour at the edge: the chart describes months, not minutes
-      headers: { 'Cache-Control': 'public, max-age=0, s-maxage=3600' },
+      // ten minutes at the edge: the chart describes months, but someone
+      // who turns their name off on the regulars list shouldn't wait an
+      // hour for it to go (it was an hour before the list existed)
+      headers: { 'Cache-Control': 'public, max-age=0, s-maxage=600' },
     });
     context.waitUntil(cache.put(cacheKey, res.clone()));
     return res;

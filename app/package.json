@@ -1,7 +1,7 @@
 {
-  "name": "paisaidee-app",
+  "name": "linshdee-app",
   "private": true,
-  "description": "Paisaidee as a phone app: the website wrapped with Capacitor. See README.md.",
+  "description": "Linshdee as a phone app: the website wrapped with Capacitor. See README.md.",
   "scripts": {
     "build": "node build-www.mjs",
     "build:local": "node build-www.mjs --server http://10.0.2.2:8788",

@@ -1,8 +1,8 @@
 // Makes app/www/: the app's own copy of the website, with one line added
 // that tells it where the server is. Capacitor packs www/ into the app.
 //
-//   npm run build                  → server https://muan.pages.dev
-//   npm run build -- --server URL  → any server (e.g. https://paisaidee.app)
+//   npm run build                  → server https://linshdee.com
+//   npm run build -- --server URL  → any server (e.g. https://muan.pages.dev)
 //   npm run build:local            → wrangler on this laptop, as the
 //                                    Android emulator sees it (10.0.2.2)
 //
@@ -12,7 +12,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const DEFAULT_SERVER = 'https://muan.pages.dev';
+// linshdee.com since the Dec 2026 rename; muan.pages.dev serves the same
+// deploy, so `--server https://muan.pages.dev` still works too
+const DEFAULT_SERVER = 'https://linshdee.com';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.resolve(here, '..');   // the repo root = the website
 const out = path.join(here, 'www');
@@ -20,7 +22,7 @@ const out = path.join(here, 'www');
 const i = process.argv.indexOf('--server');
 const server = (i > 0 ? process.argv[i + 1] : process.env.PSD_SERVER || DEFAULT_SERVER).replace(/\/+$/, '');
 if (!/^https?:\/\/[^/]+$/.test(server)) {
-  console.error(`Not a server address: "${server}" — expected something like https://paisaidee.app`);
+  console.error(`Not a server address: "${server}" — expected something like https://linshdee.com`);
   process.exit(1);
 }
 

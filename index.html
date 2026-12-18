@@ -48,14 +48,14 @@
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Paisaidee — what's on in Vientiane</title>
-  <!-- "Paisaidee (ມ່ວນ)" used to be here. ມ່ວນ is the old internal project
+  <title>Linshdee — what's on in Vientiane</title>
+  <!-- "Paisaidee (ມ່ວນ)" used to be here (the display name before Linshdee). ມ່ວນ is the old internal project
        name, and CLAUDE.md is explicit that it stays internal (muan-db, the
        repo, muan.pages.dev) while the display name is Paisaidee — so the one
        place it was shown to a human, and to every search result and link
        preview, was the one place it did not belong. The Lao that belongs
        next to the brand is ໄປໃສດີ, which the brand lockup already carries. -->
-  <meta name="description" content="Paisaidee — a live map of bars, cafes and events in Vientiane. ຄືນນີ້ໄປໃສດີ?">
+  <meta name="description" content="Linshdee — a live map of bars, cafes and events in Vientiane. ຄືນນີ້ຫຼິ້ນໃສດີ?">
   <meta name="theme-color" content="#FFFCF5">
 
   <!-- Link previews. The block between these two markers is what
@@ -67,42 +67,42 @@
 
        og:image / og:url are absolute because scrapers are inconsistent about
        resolving relative ones, which means the production host is hardcoded.
-       muan.pages.dev is still it (README: a custom domain is pending, same
-       purchase trip as LaoWander) — when paisaidee.app lands, these two
-       lines change and nothing else does. Function-rewritten previews build
+       linshdee.com is it since the Dec 2026 rename (bought on Cloudflare
+       Registrar 18 Dec 2026; the app was Paisaidee before that, and
+       muan.pages.dev still serves the same deploy). Function-rewritten previews build
        their URLs from the incoming request instead, so they follow whatever
        host the link was actually shared on, including preview deploys. -->
   <!-- og:start -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Paisaidee">
-  <meta property="og:title" content="Paisaidee — what's on in Vientiane">
-  <meta property="og:description" content="A live map of bars, cafes and events in Vientiane. ຄືນນີ້ໄປໃສດີ?">
-  <meta property="og:url" content="https://muan.pages.dev/">
-  <meta property="og:image" content="https://muan.pages.dev/assets/og-default.png">
+  <meta property="og:site_name" content="Linshdee">
+  <meta property="og:title" content="Linshdee — what's on in Vientiane">
+  <meta property="og:description" content="A live map of bars, cafes and events in Vientiane. ຄືນນີ້ຫຼິ້ນໃສດີ?">
+  <meta property="og:url" content="https://linshdee.com/">
+  <meta property="og:image" content="https://linshdee.com/assets/og-default.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Paisaidee — ໄປໃສດີ">
+  <meta property="og:image:alt" content="Linshdee — ຫຼິ້ນໃສດີ">
   <meta property="og:locale" content="lo_LA">
   <meta property="og:locale:alternate" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Paisaidee — what's on in Vientiane">
-  <meta name="twitter:description" content="A live map of bars, cafes and events in Vientiane. ຄືນນີ້ໄປໃສດີ?">
-  <meta name="twitter:image" content="https://muan.pages.dev/assets/og-default.png">
+  <meta name="twitter:title" content="Linshdee — what's on in Vientiane">
+  <meta name="twitter:description" content="A live map of bars, cafes and events in Vientiane. ຄືນນີ້ຫຼິ້ນໃສດີ?">
+  <meta name="twitter:image" content="https://linshdee.com/assets/og-default.png">
   <!-- og:end -->
 
   <style>
-    /* The splash is the wordmark, not a spinner: ໄປໃສດີ over PAISAIDEE,
+    /* The splash is the wordmark, not a spinner: the Lao name over LINSHDEE,
        letters settling in one by one, and a hairline under it with a soft
        light running along it while the app loads. Everything here is inline
        so it paints before css/style.css or any font has arrived.
-       The two @font-faces are tiny subsets (just the letters P A I S D E,
-       and ໄປໃສດີ: ~2KB together) so the wordmark is in the brand fonts from
+       The two @font-faces are tiny subsets (just the letters L I N S H D E,
+       and the Lao name: ~2KB together) so the wordmark is in the brand fonts from
        the first frame instead of jumping from the system font. If the word
        or its letters ever change, regenerate them (pyftsubset --text=...). */
     @font-face { font-family: 'PSD Word'; font-weight: 400; font-display: block;
-      src: url(data:font/woff2;base64,d09GMgABAAAAAAO4AA8AAAAAB4AAAANgAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhwbgSwcKgZgP1NUQVQuAFQRCAqDIIJrATYCJAMcCxAABCAFhDwHIBs4BlGULM5FCH4kZG76aEYjCpfmFcuy5iAma498F0Gw1mb3DpWoqZqEQtIKnWb1U0W8iZYGmdCorFW6rGeluzpLBsZDNrBMQNn7MwCs/MvRA2OQAEVEuVs7O3E5rm3d22trYQQPnMgam8baQAl1ARXwHAIpBOLrnaj1mrNR9i25TIb/PwgwCCAxhEfk5AiBfomU2FJBWS28D7tmx+GNB+q/AHHQNz0OBQgQeIwCUWDseLChlRwP9a3eANRfAGAZ68+IuMGZCJGDkiDBkeG5lgFoMkOTpWJCLwGgzeDYDBlkh20BNnGR2IYyEghc+CGsbALeMK+mefn/Q3tMiSCA+M2zgDkcQhQITCIwhR0NDM4SQOJABqPNQD4BSNCASRwCk3h2MEiB4TnkKyapqf+Y556+fb3V+VJXCAAQqMoIoAcwDPrAGeAcAO3nK2iI9/LegicfoBnoENuEes/aBrFZEEmUCeS17hmcPl0Wi+teEC0/FwQKecFTAcUuked7hcQjr8C4uqJr7fPnRCJWPVvxLvz559qC68HlFy/Ed7L+vvTyc2HtU5yee6bJv4aCIF/YC9sl2KC5SX9+yZ9aWOctZ7M7eb/Ur7Nz3ZbVW3euXdtc2tI/0DO0ZmSgq78FBensSlnLe1uZ7XNn2aO+9mz/EJ627lxDk93LZmzuybGcDO9fcZU7LYKlzOlegX6obEHjHq0Oqglq6KuVquuK9Slj+ZHvzQ/astQlJpOxbjiroHAy195elF6TrjpaEpWbX2PWJ1kcka/NdzszDWVWq6VlUpUSIEDC440jix0+5j9Fw72F7/3xe+6tN/T8v1tCc6M5BujGAAF/SpYu7P/CDEG8Wk/Tg9acR1juQk6qSL6QsglS9iEXgR61ZCQ8AgA0GOgzjUOtB+ALZmSS7CqZ8faezHH7QeZpw0yWCY9pkpwy1rMRMBjnRXHrLpowacm0IQMGzYqllKvtsWoNWF9mjUldepC+0LQJs/YZIw0hwYaBHrNFDnNmDbLs02YASDVonzXJdqMc5Rww5FxnTrdsPSaMydFv1ESezC7jRnTFCPYlxuWYSQLNMjB9Wkpt2Xnxan0GmmJ0QwalbLlqvkmBUqawVm7mMVnQj/3jYquzXt+BwJAJa6xE/U7ibdDnMXIEt9pPCQ==) format('woff2'); }
+      src: url(data:font/woff2;base64,d09GMgABAAAAAANwAA8AAAAABvgAAAMYAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwqBmA/U1RBVC4AVBEICoMgglcBNgIkAyALEgAEIAWEPAcgG5YFUZQtyicUPxJs2wYrhHS4pKLQLOYFp2de7Bp+jYf6/V7P7n1BUGGV8agZdYSKQtCZCvmVLJCscK1GX9t3oFdN9IiO0grIPkoYteSiIvsfwL/3/F9TLxI/+EWKnx7widSiQocFUgk0ob0Du3E02Gg6HdDIBiSzTma2/Zji36prjl7eRG8g0AlIIbQIgXYjciHLozwZzFBBXQcE2k0qh1Lu2FMzF4B0Fra/ytRYCwT5iqoAbJ3cxAk0RhHVhr+xugXgo2XS8ub/D6onpBgIiJ95AcAETAitAoMQjECvnS4OAaSCDBRZC5BvAZAoGIQJDMLNA51apcqKCTwC0rqOZePo5815Z51xIgQAhKjVA1pBL9CKe6ABAKqP9tuTukmaxqfRLR0IRZAIs+IleHlBKqgVrxFk3iuSpAgGOjUTeFAog1E4idEoiOCDMwN6ithtIHHz8levAqHg5eUzHfMuvWodvYVL816/ltbLl7TvntdetS9/AS8XXxZaRm6WF768eFE3ZSm1TCUs37xi3fz1m5cv10xpHU6re5nXaXZoQXThME/7sY/X99XEA9EFWdt4m+yCrGO84ypyoWdClvu2A78WM0ukhw/7uYRdCu0Mb3bLsE+SIk1R2mUiiXyivcw/kv2x+7G+pnmyq6tT7qkZHQvV9xvGK6WVTQcnc+pHpN3tJT0D2e+6H5iqO3i9vT3akJJGAIHkTcXuK8ae7n+tBXsP3xuF2+rDq6y+aS+3y0kAzRIEvyeUDPXFDYJe0lqsoMstUJdNRLkWRH5nqJDOrd+zQz0ErY4R9uEujxWJNmcwUc0EvgLYMOkGm7r9ZYtl/9nKXHSzTYYiwjSbipUqBHTGJZ/brUuCQuaKcHNy4eRrVD+U88kwbO+VCjGzZvGYiCCuHOXdUBHsAVZc54AYjmtSjogmUM5V5oSk3KnOqk5u7pYYi1pWQX51HHyCYXrNArzMLmWOHTXrRGPoazjXr4iY5C13i4SdU4yPWUSjWvW2vcuoKV1eg9IvS2rSNF5flt+qCvb1gFuwmC/OtGM0lexEFqNGdaNGAA==) format('woff2'); }
     @font-face { font-family: 'PSD Lao'; font-weight: 400; font-display: block;
-      src: url(data:font/woff2;base64,d09GMgABAAAAAAUgAA8AAAAACZAAAATHAAIAxQAAAAAAAAAAAAAAAAAAAAAAAAAAGjYbgVwcgQgGYD9TVEFURABUEQgKhiSFHgE2AiQDIAsSAAQgBYQCByAb8wdRFJII8OOgur1iVo6IbcdR3a0L6tTDc+vqs6qHqGc8/7HW27mve+ZzBxUATSQQK0SbqNTXUSjJRq1GG7d2HcpU/ILaOcizJrWWVZZiSqQ52E9AzPgBgIlr6iItgLJcu+i3tirQNWAkYdd5FWjafGAD0+k2LLoV/IFkTbXgRxKlAywS0RMRjUY0mJl8UVrUZhi3yxW0A4cqGyH41gDcBsG39X3jrbqH660Q/BhzqgaKcPTVwnBYISpMPPCePLKzShAuFaVvlxYxKg7hiFNkohGl0RjVmSu1pLwl7xO61qr6UcaOKzGp7ZhrXdzQUsKZ8k0b9IvIa71JyfdNBySfZyJsKXc4dj5IGt66ZXcBA8G+bk1kjDRiNnYNNnJuXVC26O8s02rrQqbrUS+rFTg+75qr4lMGaqJXba+tzltA18Ona0rgAO9dd6T99H88ZMs5N92wVtQpLFFSfYW5M9CKSz67ZyIQKs9uEyaEJlpzNSiVV9TPiKjMcRug0ACryoht7QEm7U9qu3fdom5Vt7U7MhxmBXT4PXZGbWoUhGBABL/6DDAKZmKEzCYnU1rbdPi6lsyuCL0NjvTDJl67lhHXr09MugrFIo+4xpp45Yrpq2cnJi33apq9BeNEyGzSIv8BriNUwX6laaKSU960YOmnX41oKi+RC6Z3HkXyCYOwQX9lnHCXMsJ1leFL7nOK5oW7MmiPfG2pO89LPXtJz8RT+zLicl/moun5Epi3nM0GFjpp+fLVyAi7tVYuXcouiEBRgZ0zbg0KzkMesXn/6g3QLucOwBKUhxVBB8PWrFixBgoqPJpVvWQL/sXrh1fLWC1c2HFl+xwcZllnYfiAOmPOSE9WjXWYxdDV2pFXUlqRWRGLasoL/NvXRPNmbWblfdVDPHOA2WNoxPxreaVl5bmleUjrL4PZA/uZxVkNGSF+BXnhadnFCaeVhvpunpAsQRKndcqT4wu9fITkUnmVLja2LIheTU8rN4zLbU9q8Y4LisHyzNjg1Iye9A9Z+SmpceYT/t1moz/aHBX8AmU+ct9e/AV+xgO+D0HDT2j8UzM08u3BgmO/auRBJpq1/xKpcWGiSF6A5ucXonJR4qpGBPbgYS+jVcGMVmVmRoucohb98yZhM3lo1rZDBfeoPPmnpKRcVM7z5tfDPmZUQWzWUnUt9X+P2LtKpezykzXKok4U+wUFF/mdiFCUvPt7wG+5LNGHheLnQ4rgidJnW4rl3ccHUt74FYS3bUjpaD/w3lgEIChfHosdidf4mX+P3nyFXzNsw+GvnYteDsf/HXti2wD0FQj/pb75DYH6+zWHYL9uNP9KqMEyy6S2BsnEAIN4D3/PgeE3wagfzLQH2cZqJRj3AlnaMbxDpsQ87yil8x2lscPPlNY6/1F65gUl961KJkd6JnOT0jeep/c+x2SeK+DkMgDOzMiEoDKwxcDAEheY6Kmc4kRwUjkD52Shp0VQ2asPgokTzkNljfsIBBePdJttdo8ZwaQPjWi3ONnFeGoVMHDm1wkeMR7DOIV59J2HcdhWndiPradn1AcdiYu3yRbOuM12h9U4SmRYkFRJzRKV4/WTTdUszfTnU5mjTVN5ToY3Rwv9/fJlvJkOIdL/KpwdxoYMDN8bYA==) format('woff2'); }
+      src: url(data:font/woff2;base64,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) format('woff2'); }
     #splash {
       position: fixed; inset: 0; z-index: 999;
       display: flex; align-items: center; justify-content: center;
@@ -128,7 +128,7 @@
     }
     .splash-line::after {
       content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
-      background: linear-gradient(90deg, transparent, #FF5A3C, transparent);
+      background: linear-gradient(90deg, transparent, #FF8361, transparent);
       animation: splash-run 1.4s ease-in-out .6s infinite; transform: translateX(-100%);
     }
     @keyframes splash-fade { from { opacity: 0; } }
@@ -142,7 +142,7 @@
     [data-theme="light"] #splash { background: #FFFCF5; }
     [data-theme="light"] .splash-inner { color: #2A2419; }
     [data-theme="light"] .splash-line { background: rgba(42,36,25,.14); }
-    [data-theme="light"] .splash-line::after { background: linear-gradient(90deg, transparent, #E8462A, transparent); }
+    [data-theme="light"] .splash-line::after { background: linear-gradient(90deg, transparent, #F27A57, transparent); }
   </style>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -195,8 +195,8 @@
 <body>
 <div id="splash">
   <div class="splash-inner">
-    <div class="splash-lao" lang="lo">ໄປໃສດີ</div>
-    <div class="splash-word" role="img" aria-label="Paisaidee"><span style="--i:0">P</span><span style="--i:1">A</span><span style="--i:2">I</span><span style="--i:3">S</span><span style="--i:4">A</span><span style="--i:5">I</span><span style="--i:6">D</span><span style="--i:7">E</span><span style="--i:8">E</span></div>
+    <div class="splash-lao" lang="lo">ຫຼິ້ນໃສດີ</div>
+    <div class="splash-word" role="img" aria-label="Linshdee"><span style="--i:0">L</span><span style="--i:1">I</span><span style="--i:2">N</span><span style="--i:3">S</span><span style="--i:4">H</span><span style="--i:5">D</span><span style="--i:6">E</span><span style="--i:7">E</span></div>
     <div class="splash-line" aria-hidden="true"></div>
   </div>
 </div>
@@ -210,8 +210,8 @@
         <div class="brand">
           <span class="brand-mark"></span>
           <span class="brand-words">
-            <span class="brand-lo lao">ໄປໃສດີ</span>
-            <span class="brand-en">PAISAIDEE</span>
+            <span class="brand-lo lao">ຫຼິ້ນໃສດີ</span>
+            <span class="brand-en">LINSHDEE</span>
           </span>
         </div>
       </div>

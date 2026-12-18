@@ -4,6 +4,7 @@ import { checkinRadiusFrom } from './_checkin-config.js';
 import { vtMonth, prevMonthOf, vtMonthRange, vtNight } from './_time.js';
 import { RIVERSIDE_VENUES } from './_riverside.js';
 import { challengeFor, monthRows, challengeProgress, CHALLENGE_EMBERS } from './_challenges.js';
+import { REGULAR_VISITS, regularSince } from './_regulars.js';
 
 const PHAI_STAGES = ['ember', 'flicker', 'flame', 'blaze', 'naga'];
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -379,6 +380,10 @@ export async function onRequest(context) {
         await context.env.DB.prepare(
           'UPDATE checkins SET lat = NULL, lng = NULL WHERE lat IS NOT NULL AND created_at < ?'
         ).bind(cutoff).run();
+        // "How is it right now?" answers (migrations/020) only matter for
+        // 2 hours; the privacy policy says they're gone after 30 days
+        const vibeCutoff = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
+        await context.env.DB.prepare('DELETE FROM vibe_reports WHERE created_at < ?').bind(vibeCutoff).run();
       } catch (e) { /* best effort */ }
     }
     if (!inserted.meta?.changes) {
@@ -519,6 +524,14 @@ export async function onRequest(context) {
       }
     }
 
+    // a regular here (functions/api/_regulars.js) as of this very check-in:
+    // exactly the 5th in 180 days. The client asks, once, whether to show
+    // their name on the place's regulars list (show_regular).
+    const regularRow = await context.env.DB.prepare(
+      'SELECT COUNT(*) AS c FROM checkins WHERE user_id = ? AND venue_id = ? AND created_at > ?'
+    ).bind(user.id, venue_id, regularSince()).first();
+    const visits180 = regularRow?.c || 0;
+
     let stageIndex = 0;
     for (let i = 0; i < phaiThresholds.length; i++) {
       if (embersTotal >= phaiThresholds[i]) stageIndex = i;
@@ -541,6 +554,11 @@ export async function onRequest(context) {
       new_badges: newBadges,
       challenge_done: challengeDone,
       visited_venue_ids: visitedVenueIds,
+      checkin_at: nowIso,
+      visits_180: visits180,
+      became_regular: visits180 === REGULAR_VISITS,
+      // undefined before migration 020 — the client treats that as "not asked"
+      show_regular: user.show_regular === undefined ? null : !!user.show_regular,
     });
   } catch (e) {
     console.error(e);

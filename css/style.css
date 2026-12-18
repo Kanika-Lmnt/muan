@@ -11,7 +11,13 @@
   --ink2:  #1B181C;
   --ink3:  #242126;
   --ink4:  #2F2B31;
-  --flame: #FF5A3C;
+  /* Soft coral since Nov 2026 (Kar's call: "cream and light orange"). Was
+     #FF5A3C. Same hue family, lighter, so every measurement below moved UP
+     on night: ink label on the fill 7.69:1, as text on --ground 7.26:1,
+     on --ink3 6.57:1, on --ink4 5.74:1. --pin-bar and the map route lines
+     deliberately keep the old flame — pins must hold up on the light
+     basemap, where this coral is too pale. */
+  --flame: #FF8361;
   /* the label colour for anything sitting ON a flame fill (the active chip,
      the primary buttons, the "tonight" tag). Deliberately NOT --ink: --ink
      is the page ground and flips to cream on day, which took every one of
@@ -47,7 +53,7 @@
      of why it needed a name. Anything putting TEXT on this wash must be
      measured against the darkest point of that surface (the #sheet texture
      is a repeating gradient, so "the sheet's background-color" is not it). */
-  --wash-flame: rgba(255,90,60,.12);
+  --wash-flame: rgba(255,131,97,.12);
   --gold:  #FFC24B;
   --violet:#7C5CE0;
   --teal:  #1FBF9C;
@@ -241,7 +247,11 @@
      --dim keeps only its non-text uses (hairline borders, the .sec-h dot,
      scrollbar-thumb hover). */
   --secondary: var(--dim);
-  --flame: #E8462A;
+  /* Soft coral since Nov 2026 (was #E8462A). Lighter than the old fill, so
+     the ink label on it went UP (4.79 -> 6.83:1). The catch: cream or white
+     on this fill is only 2.66:1, so nothing may put a light label on it —
+     every flame-filled control must read --on-flame (ink). */
+  --flame: #F27A57;
   /* see --flame-text in :root. Solved against the DARKEST surface flame
      text lands on in this theme, which is not the card but --wash-flame,
      the tint behind .surprise-btn and the rain weather bar: --flame itself
@@ -261,8 +271,11 @@
      dropping --wash-flame to .12 is (4.55:1 day / 4.64:1 night). The token
      is still right and still needed — it is what carries flame-as-text on
      the ground, the card and --ink3 — but do not read "the wash is solved"
-     out of this block: --wash-flame's alpha is the other half of it. */
-  --flame-text: #C52F15;
+     out of this block: --wash-flame's alpha is the other half of it.
+     Nov 2026: was #C52F15, now a deeper coral-brown to sit with the new
+     fill. Measured 6.00:1 on cream, 5.69:1 on --ink2, 5.13:1 on --ink3,
+     6.14:1 on white — all higher than the old value. */
+  --flame-text: #A8401F;
   --gold:  #B8860B;
   --violet:#6A4BC7;
   /* Was #12876B. Darkened, and the open status pill's label went white with
@@ -460,7 +473,7 @@ body {
 }
 [data-theme="light"] .marker .m-sub {
   display: inline-block;
-  background: var(--flame); color: #FFFCF5 !important;
+  background: var(--flame); color: var(--on-flame) !important;
   padding: 1px 6px; border-radius: 999px;
   font-size: 9.5px; font-weight: 700; text-shadow: none;
 }
@@ -4365,7 +4378,7 @@ textarea:focus-visible,
 }
 
 /* ---------- Saved: the heart on the venue page (saveBtnHtml()) ---------- */
-.vd-save.on { color: var(--flame); }
+.vd-save.on { color: var(--flame-text); }
 .vd-save.pop svg { animation: save-pop .35s cubic-bezier(.3,1.8,.5,1); }
 @keyframes save-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .vd-save.pop svg { animation: none; } }
@@ -4409,7 +4422,7 @@ textarea:focus-visible,
 .fl-place-sub { font-size: 12.5px; color: var(--secondary); }
 .fl-place-sub.open { color: var(--teal); font-weight: 600; }
 .fl-place-chev { color: var(--secondary); font-size: 18px; }
-.fl-unsave { flex: 0 0 40px; height: 40px; border: none; border-radius: 50%; background: none; color: var(--flame); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.fl-unsave { flex: 0 0 40px; height: 40px; border: none; border-radius: 50%; background: none; color: var(--flame-text); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .fl-more { margin-top: 4px; }
 .fl-more > summary { list-style: none; cursor: pointer; padding: 10px 0 2px; font-size: 13px; font-weight: 600; color: var(--flame-text); }
 .fl-more > summary::-webkit-details-marker { display: none; }
@@ -4943,3 +4956,144 @@ button.vd-myrx-ask {
 .del-btn { display: block; width: 100%; margin-top: 18px; padding: 15px 16px; border-radius: 16px; font: 700 16px var(--font); background: #C93A1F; color: #fff; border: none; cursor: pointer; }
 .del-btn:disabled { opacity: .7; }
 [data-theme="dark"] .del-btn { background: #E5482B; }
+
+/* ---------- "How is it right now?" + regulars (Nov 2026) ----------
+   vibeAskHtml() / vibeNowHtml() / regularLineHtml() / regularsListHtml()
+   in js/app.js. Flat like the rest: ink fills, a coral ring for "picked". */
+.vibe-ask { margin: 4px 0 16px; text-align: left; }
+.vibe-ask-q { font-size: 14px; font-weight: 700; color: var(--bone); margin-bottom: 10px; }
+.vibe-ask-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.vibe-opt {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 58px; padding: 8px 4px; border: none; border-radius: 14px; cursor: pointer;
+  background: var(--ink3); color: var(--bone); font-family: var(--font);
+}
+.vibe-opt .lao { font-size: 15px; font-weight: 700; }
+.vibe-opt span:last-child { font-size: 12px; font-weight: 600; color: var(--secondary); }
+.vibe-opt[aria-pressed="true"] { background: var(--wash-flame); box-shadow: inset 0 0 0 1.5px var(--flame); }
+.vibe-opt[aria-pressed="true"] .lao { color: var(--flame-text); }
+.vibe-opt:active { transform: scale(.97); }
+.vibe-live {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; min-height: 36px; padding: 0 14px;
+  border: none; border-radius: 999px; cursor: pointer; background: var(--ink3); color: var(--bone);
+  font-family: var(--font); font-size: 13px; font-weight: 700;
+}
+.vibe-live[aria-pressed="true"] { background: var(--flame); color: var(--on-flame); }
+.vibe-ask-note { margin-top: 8px; font-size: 12px; line-height: 1.4; color: var(--secondary); }
+.vibe-ask.sent .vibe-ask-note { color: var(--bone); font-weight: 600; }
+/* the celebration grew a question: let a short phone scroll the card
+   instead of cutting the Nice button off (.celebrate is overflow: hidden) */
+.cel-card { max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; }
+.cel-card .vibe-ask { padding-top: 4px; }
+.status-pill svg { vertical-align: -1px; }
+
+.vd-now {
+  margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+  background-image: var(--card-fill); box-shadow: var(--card-edge);
+}
+.vd-now-main { display: flex; align-items: center; flex-wrap: wrap; font-size: 14.5px; color: var(--bone); }
+.vd-now-main b { font-weight: 700; }
+.vd-now-dot { width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; background: var(--flame); flex: 0 0 auto; }
+.vd-now-dot.vd-now-quiet { background: var(--mute); }
+.vd-now-dot.vd-now-packed { box-shadow: 0 0 0 3px var(--wash-flame); }
+.vd-now-live { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; color: var(--secondary); font-weight: 600; }
+.vd-now-sub { margin-top: 3px; font-size: 12px; color: var(--secondary); }
+.vd-now-tell {
+  margin-top: 10px; min-height: 36px; padding: 0 14px; border: none; border-radius: 999px; cursor: pointer;
+  background: var(--flame); color: var(--on-flame); font-family: var(--font); font-size: 13px; font-weight: 700;
+}
+
+.vd-reg { margin-top: 8px; font-size: 13.5px; color: var(--secondary); display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.vd-reg.is { color: var(--bone); font-weight: 600; }
+.vd-reg-n { color: var(--secondary); font-weight: 500; }
+.vd-reg-badge {
+  display: inline-block; margin-right: 4px; padding: 2px 8px; border-radius: 6px;
+  background: var(--flame); color: var(--on-flame); font-size: 11px; font-weight: 700;
+}
+.regs-card { margin-top: 12px; }
+.regs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.regs-p { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; background: var(--ink3); font-size: 13px; font-weight: 600; color: var(--bone); }
+.regs-p img, .regs-init { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; }
+.regs-init { display: inline-flex; align-items: center; justify-content: center; background: var(--wash-flame); color: var(--flame-text); font-weight: 700; font-size: 13px; }
+.regs-more { font-size: 13px; font-weight: 600; color: var(--secondary); }
+.reg-ask-p { margin: 0 0 4px; font-size: 14px; line-height: 1.5; color: var(--secondary); }
+.reg-ask-p b { color: var(--bone); }
+
+.fl-reg-toggle {
+  display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; padding: 12px 14px; border-radius: 14px;
+  background: var(--ink3); font-size: 13px; line-height: 1.45; color: var(--bone); cursor: pointer;
+}
+.fl-reg-toggle input { width: 20px; height: 20px; margin: 0; flex: 0 0 auto; accent-color: var(--flame); }
+
+/* ---------- Your year (openYearRecap() in js/app.js) ----------
+   Full-screen story cards. Their colours are fixed, not themed: each card
+   is its own little poster (coral, ink or cream) and reads the same on a
+   phone in either theme. Text on each was measured: ink #141215 on the
+   coral fill 7.69:1; bone on ink 15.9:1; #FF8361 as numbers on ink 7.26:1;
+   #2A2419 on cream 15.2:1; #C94E2E numbers on cream 4.44:1. */
+.yr {
+  position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column;
+  background: #1B181C; color: #F5F1E8; font-family: var(--font);
+  opacity: 0; transition: opacity .25s, background-color .3s, color .3s;
+}
+.yr.show { opacity: 1; }
+.yr[data-tone="flame"] { background: #FF8361; color: #141215; }
+.yr[data-tone="cream"] { background: #FFFCF5; color: #2A2419; }
+.yr-bars { display: flex; gap: 4px; padding: calc(12px + env(safe-area-inset-top)) 16px 0; position: relative; z-index: 3; }
+.yr-bars i { flex: 1; height: 3px; border-radius: 2px; background: currentColor; opacity: .22; }
+.yr-bars i.on { opacity: 1; }
+.yr-close {
+  position: absolute; top: calc(24px + env(safe-area-inset-top)); right: 12px; z-index: 3;
+  width: 44px; height: 44px; border: none; border-radius: 50%; cursor: pointer;
+  background: rgba(127,127,127,.18); color: inherit; font-size: 18px; font-family: var(--font);
+}
+.yr-prev, .yr-next { position: absolute; top: 70px; bottom: 0; z-index: 1; border: none; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.yr-prev { left: 0; width: 30%; }
+.yr-next { right: 0; width: 70%; }
+.yr.final .yr-next { cursor: default; }
+.yr-stage { flex: 1; position: relative; z-index: 2; pointer-events: none; display: flex; align-items: center; justify-content: center; padding: 40px 28px calc(40px + env(safe-area-inset-bottom)); }
+.yr-stage button { pointer-events: auto; }
+.yr-slide { width: 100%; max-width: 360px; text-align: center; animation: yr-in .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes yr-in { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .yr-slide { animation: none; } .yr { transition: none; } }
+.yr-lo { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.yr-h { font-size: 44px; font-weight: 700; line-height: 1.08; letter-spacing: -.5px; }
+.yr-h-sm { font-size: 36px; }
+.yr-phai { display: block; margin: 28px auto 8px; width: 170px; height: auto; }
+.yr-tap { margin-top: 18px; font-size: 14px; font-weight: 600; }
+.yr-kicker { font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.yr-big { font-size: 128px; font-weight: 700; line-height: 1; margin-top: 8px; letter-spacing: -3px; }
+.yr[data-tone="ink"] .yr-big, .yr[data-tone="ink"] .yr-top b { color: #FF8361; }
+.yr[data-tone="cream"] .yr-big, .yr[data-tone="cream"] .yr-grid b { color: #C94E2E; }
+.yr-unit { font-size: 26px; font-weight: 700; margin-top: 2px; }
+.yr-mid { font-size: 64px; font-weight: 700; line-height: 1.05; margin-top: 6px; }
+.yr-p { margin: 16px auto 0; max-width: 300px; font-size: 17px; line-height: 1.5; }
+.yr-small { margin-top: 8px; font-size: 14px; font-weight: 600; }
+.yr-bar { height: 10px; border-radius: 5px; margin: 22px auto 0; max-width: 280px; background: rgba(42,36,25,.12); overflow: hidden; }
+.yr-bar i { display: block; height: 100%; border-radius: 5px; background: #F27A57; }
+.yr-sep { height: 1px; margin: 28px auto; max-width: 120px; background: currentColor; opacity: .3; }
+.yr-top { list-style: none; margin: 22px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; text-align: left; }
+.yr-top li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: rgba(245,241,232,.08); }
+.yr-top b { font-size: 26px; font-weight: 700; width: 28px; text-align: center; }
+.yr-top span { flex: 1; font-size: 19px; font-weight: 700; }
+.yr-top em { font-style: normal; font-size: 15px; font-weight: 600; }
+.yr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+.yr-grid div { padding: 16px 8px; border-radius: 16px; background: #F4ECDC; }
+.yr-grid b { display: block; font-size: 40px; font-weight: 700; line-height: 1.1; }
+.yr-grid span { font-size: 14px; font-weight: 600; }
+.yr-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+.yr-share, .yr-done { min-height: 52px; border: none; border-radius: 16px; font-family: var(--font); font-size: 16px; font-weight: 700; cursor: pointer; }
+.yr-share { background: #F27A57; color: #141215; }
+.yr-done { background: transparent; color: inherit; }
+
+/* the You card that opens it */
+button.yr-card {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
+  border: none; font-family: var(--font); background: var(--flame); color: var(--on-flame);
+}
+.yr-card-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.yr-card-lo { font-size: 15px; font-weight: 700; }
+.yr-card-t { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.yr-card-s { font-size: 13px; font-weight: 600; }
+.yr-card-cta { margin-top: 6px; font-size: 14px; font-weight: 700; }
+.yr-card-art { flex: 0 0 auto; }

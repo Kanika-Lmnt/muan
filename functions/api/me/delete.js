@@ -44,6 +44,8 @@ export async function onRequest(context) {
     const db = context.env.DB, id = user.id;
     await db.batch([
       db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
+      // before checkins: each vibe report points at one (migrations/020)
+      db.prepare('DELETE FROM vibe_reports WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM checkins WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM user_badges WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM user_challenges WHERE user_id = ?').bind(id),

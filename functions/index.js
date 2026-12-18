@@ -92,7 +92,7 @@ function ogBlockFor(v, origin) {
   const image = photo || `${origin}/assets/og-default.png`;
   const name = v.name;
   // Lao first where there is Lao, same order as the venue detail's own title
-  const title = v.name_lo ? `${v.name_lo} · ${name} — Paisaidee` : `${name} — Paisaidee`;
+  const title = v.name_lo ? `${v.name_lo} · ${name} — Linshdee` : `${name} — Linshdee`;
   // v.short is the venue's one-line tagline. No invented copy when it is
   // absent — fall back to the site's own sentence rather than writing one.
   const desc = v.short || 'A live map of bars, cafes and events in Vientiane.';
@@ -104,7 +104,7 @@ function ogBlockFor(v, origin) {
   // index.html does declare them, because that card really is 1200x630.
   return `<!-- og:start -->
   <meta property="og:type" content="place">
-  <meta property="og:site_name" content="Paisaidee">
+  <meta property="og:site_name" content="Linshdee">
   <meta property="og:title" content="${attr(title)}">
   <meta property="og:description" content="${attr(desc)}">
   <meta property="og:url" content="${attr(url)}">
@@ -146,14 +146,14 @@ function wheelOgBlock(ids, origin, search) {
   const image = `${origin}/assets/og-default.png`;
   return `<!-- og:start -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Paisaidee">
+  <meta property="og:site_name" content="Linshdee">
   <meta property="og:title" content="${attr(title)}">
   <meta property="og:description" content="${attr(desc)}">
   <meta property="og:url" content="${attr(origin + '/' + search)}">
   <meta property="og:image" content="${attr(image)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Paisaidee — ໄປໃສດີ">
+  <meta property="og:image:alt" content="Linshdee — ຫຼິ້ນໃສດີ">
   <meta property="og:locale" content="lo_LA">
   <meta property="og:locale:alternate" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">

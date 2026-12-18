@@ -24,7 +24,9 @@
 // and show its errors back inline; it is not the source of truth for what's
 // allowed to be written.
 const ED_DAY_ORDER = ['mon','tue','wed','thu','fri','sat','sun'];
-const ED_DAY_LABELS = { mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun' };
+const ED_DAY_LABELS = LANG === 'lo'
+  ? { mon:'ຈັນ', tue:'ອັງຄານ', wed:'ພຸດ', thu:'ພະຫັດ', fri:'ສຸກ', sat:'ເສົາ', sun:'ອາທິດ' }
+  : { mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun' };
 const MAX_SIG_ITEMS = 3;
 const MAX_SIG_NAME = 60;
 const MAX_SIG_NOTE = 80;
@@ -67,9 +69,9 @@ window.addEventListener('beforeunload', (e) => {
 });
 function edLeavePromptHtml() {
   return `<div class="ed-leave" hidden>
-      <span class="ed-leave-text">You have unsaved changes.</span>
-      <button type="button" class="ed-leave-btn ed-leave-keep">Keep editing</button>
-      <button type="button" class="ed-leave-btn ed-leave-discard">Discard</button>
+      <span class="ed-leave-text">${tr('You have unsaved changes.')}</span>
+      <button type="button" class="ed-leave-btn ed-leave-keep">${tr('Keep editing')}</button>
+      <button type="button" class="ed-leave-btn ed-leave-discard">${tr('Discard')}</button>
     </div>`;
 }
 
@@ -134,10 +136,10 @@ function edDeriveLaoPhone(raw) {
 function edSigRowHtml(idx, item) {
   return `
     <div class="ed-sig-row" data-sig-idx="${idx}">
-      <input type="text" class="ed-input ed-sig-name" placeholder="Item name" maxlength="${MAX_SIG_NAME}" value="${esc(item.name || '')}">
+      <input type="text" class="ed-input ed-sig-name" placeholder="${tr('Item name')}" maxlength="${MAX_SIG_NAME}" value="${esc(item.name || '')}">
       <div class="ed-sig-sub">
-        <input type="number" inputmode="numeric" class="ed-input ed-sig-price" placeholder="Price (kip)" min="0" step="1000" value="${item.price != null ? item.price : ''}">
-        <input type="text" class="ed-input ed-sig-note" placeholder="Note (optional)" maxlength="${MAX_SIG_NOTE}" value="${esc(item.note || '')}">
+        <input type="number" inputmode="numeric" class="ed-input ed-sig-price" placeholder="${tr('Price (kip)')}" min="0" step="1000" value="${item.price != null ? item.price : ''}">
+        <input type="text" class="ed-input ed-sig-note" placeholder="${tr('Note (optional)')}" maxlength="${MAX_SIG_NOTE}" value="${esc(item.note || '')}">
       </div>
     </div>`;
 }
@@ -147,17 +149,17 @@ function edPhotoRowHtml(url, idx, total) {
   return `
     <div class="ed-photo${isMain ? ' ed-photo-main' : ''}" data-photo-url="${esc(url)}" draggable="true">
       <img src="${esc(cloudinaryUrl(url, 200))}" alt="">
-      ${isMain ? '<div class="ed-photo-main-label">Main photo — shown on cards and the map</div>' : ''}
+      ${isMain ? `<div class="ed-photo-main-label">${tr('Main photo — shown on cards and the map')}</div>` : ''}
       <div class="ed-photo-actions">
-        <button type="button" class="ed-photo-up" ${idx === 0 ? 'disabled' : ''} aria-label="Move earlier">↑</button>
-        <button type="button" class="ed-photo-down" ${idx === total - 1 ? 'disabled' : ''} aria-label="Move later">↓</button>
-        ${!isMain ? '<button type="button" class="ed-photo-main-btn" aria-label="Make main photo" title="Make main">★</button>' : ''}
-        <button type="button" class="ed-photo-remove" aria-label="Remove">✕</button>
+        <button type="button" class="ed-photo-up" ${idx === 0 ? 'disabled' : ''} aria-label="${tr('Move earlier')}">↑</button>
+        <button type="button" class="ed-photo-down" ${idx === total - 1 ? 'disabled' : ''} aria-label="${tr('Move later')}">↓</button>
+        ${!isMain ? `<button type="button" class="ed-photo-main-btn" aria-label="${tr('Make main photo')}" title="${tr('Make main photo')}">★</button>` : ''}
+        <button type="button" class="ed-photo-remove" aria-label="${tr('Remove')}">✕</button>
       </div>
       <div class="ed-photo-confirm" hidden>
-        <span>Remove this photo?</span>
-        <button type="button" class="ed-photo-confirm-yes">Remove</button>
-        <button type="button" class="ed-photo-confirm-no">Cancel</button>
+        <span>${tr('Remove this photo?')}</span>
+        <button type="button" class="ed-photo-confirm-yes">${tr('Remove')}</button>
+        <button type="button" class="ed-photo-confirm-no">${tr('Cancel')}</button>
       </div>
     </div>`;
 }
@@ -165,7 +167,7 @@ function edPhotoRowHtml(url, idx, total) {
 function edRenderPhotos(container, photos, onChange) {
   container.innerHTML = photos.length
     ? photos.map((p, i) => edPhotoRowHtml(p, i, photos.length)).join('')
-    : '<div class="ed-photos-empty">No photos yet</div>';
+    : `<div class="ed-photos-empty">${tr('No photos yet')}</div>`;
 
   // desktop drag-to-reorder, kept alongside the up/down arrows rather than
   // replacing them: arrows are the baseline (keyboard-accessible, and the
@@ -336,16 +338,16 @@ const REQUIRED_FIELD_KEYS = new Set(['name', 'type', 'area', 'maps_url']);
    note on OWNER_FIELD_LABELS below. */
 function edBlankHintHtml() {
   return `<div class="ed-blank-hint">
-      <span class="lao">ຖ້າບໍ່ແນ່ໃຈ ປະຫວ່າງໄວ້ ດີກວ່າເດົາ.</span>
-      <span class="ed-blank-hint-en">Not sure about something? Leave it blank. We would rather have an empty field than a guess, and you can add it later.</span>
+      ${LANG === 'lo' ? '<span class="lao">ຖ້າບໍ່ແນ່ໃຈ ປະຫວ່າງໄວ້ ດີກວ່າເດົາ.</span>'
+        : '<span class="ed-blank-hint-en">Not sure about something? Leave it blank. We would rather have an empty field than a guess, and you can add it later.</span>'}
     </div>`;
 }
 
 function edLabelHtml(key, forId) {
   const l = OWNER_FIELD_LABELS[key];
   const marker = REQUIRED_FIELD_KEYS.has(key)
-    ? '<span class="ed-label-req">ຈຳເປັນ / required</span>'
-    : '<span class="ed-label-opt">ບໍ່ຈຳເປັນ / optional</span>';
+    ? `<span class="ed-label-req">${LANG === 'lo' ? 'ຈຳເປັນ' : 'required'}</span>`
+    : `<span class="ed-label-opt">${LANG === 'lo' ? 'ບໍ່ຈຳເປັນ' : 'optional'}</span>`;
   // the worked example, Lao first then English, same order as the label
   // above it. It goes INSIDE the <label>, so tapping the example focuses
   // the field it describes — an instruction you have to read and then
@@ -354,13 +356,11 @@ function edLabelHtml(key, forId) {
   // explanation), so the whole block is skipped rather than left empty.
   const eg = l.eg
     ? `<span class="ed-label-eg">
-         ${l.eg_lo ? `<span class="lao">${esc(l.eg_lo)}</span>` : ''}
-         <span class="ed-label-eg-en">${esc(l.eg)}</span>
+         ${LANG === 'lo' ? `<span class="lao">${esc(l.eg_lo || tr(l.eg))}</span>` : `<span class="ed-label-eg-en">${esc(l.eg)}</span>`}
        </span>`
     : '';
   return `<label class="ed-label"${forId ? ` for="${forId}"` : ''}>
-      <span class="ed-label-lo lao">${l.lo}</span>
-      <span class="ed-label-en">${l.en}</span>
+      ${LANG === 'lo' ? `<span class="ed-label-lo lao">${l.lo}</span>` : `<span class="ed-label-en">${l.en}</span>`}
       ${marker}
       ${eg}
     </label>`;
@@ -423,12 +423,12 @@ function openVenueSubmitForm() {
 
   setSheet(`
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <button class="sheet-x" data-back-manage aria-label="Back">←</button>
-      <div class="s-title" style="flex:1;text-align:center;">List your venue</div>
+      <button class="sheet-x" data-back-manage aria-label="${tr('Back')}">←</button>
+      <div class="s-title" style="flex:1;text-align:center;">${tr('List your venue')}</div>
       <span style="width:32px;flex-shrink:0;"></span>
     </div>
     <div class="ed-hint" style="margin:4px 0 10px;">
-      This adds your place to the list right away. It won't show a pin on the map until we confirm the location from your Maps link below.
+      ${tr("This adds your place to the list right away. It won't show a pin on the map until we confirm the location from your Maps link below.")}
     </div>
     ${edBlankHintHtml()}
 
@@ -464,7 +464,7 @@ function openVenueSubmitForm() {
 
     <div class="ed-field">
       ${edLabelHtml('short', 'subShort')}
-      <input type="text" class="ed-input" id="subShort" maxlength="120" placeholder="Belgian beer bar on the riverfront, big bottle list">
+      <input type="text" class="ed-input" id="subShort" maxlength="120" placeholder="${tr('Belgian beer bar on the riverfront, big bottle list')}">
       <div class="ed-err" data-err-for="short"></div>
     </div>
 
@@ -496,7 +496,7 @@ function openVenueSubmitForm() {
 
     <div class="ed-field">
       ${edLabelHtml('parking', 'subParkingNote')}
-      <input type="text" class="ed-input" id="subParkingNote" maxlength="60" placeholder="e.g. free lot behind the building">
+      <input type="text" class="ed-input" id="subParkingNote" maxlength="60" placeholder="${tr('e.g. free lot behind the building')}">
       <div class="ed-err" data-err-for="parking"></div>
     </div>
 
@@ -509,23 +509,23 @@ function openVenueSubmitForm() {
       ${edLabelHtml('website', 'subWebsite')}
       <input type="url" class="ed-input" id="subWebsite" placeholder="https://...">
       <div class="ed-fb-warn" id="subWebsiteWarn" hidden>
-        <span>That looks like a Facebook link — Facebook goes in the field above.</span>
-        <button type="button" class="ed-fb-warn-move" id="subWebsiteMove">Move it</button>
+        <span>${tr('That looks like a Facebook link — Facebook goes in the field above.')}</span>
+        <button type="button" class="ed-fb-warn-move" id="subWebsiteMove">${tr('Move it')}</button>
       </div>
     </div>
     <div class="ed-field">
       ${edLabelHtml('maps_url', 'subMapsUrl')}
       <input type="url" class="ed-input" id="subMapsUrl" placeholder="https://maps.google.com/...">
-      <div class="ed-hint">This is how we place your pin — there's no other way to set it yet.</div>
+      <div class="ed-hint">${tr("This is how we place your pin — there's no other way to set it yet.")}</div>
       <div class="ed-err" data-err-for="maps_url"></div>
     </div>
 
     <div class="ed-save-bar">
       <div class="ed-save-note" id="subSaveNote" hidden></div>
-      <div class="btn-row"><button class="btn btn-go" id="subSaveBtn" style="flex:1;">Submit</button></div>
+      <div class="btn-row"><button class="btn btn-go" id="subSaveBtn" style="flex:1;">${tr('Submit')}</button></div>
       ${edLeavePromptHtml()}
     </div>
-    <div class="ed-hint" style="text-align:center;">You'll add photos in the next step</div>
+    <div class="ed-hint" style="text-align:center;">${tr("You'll add photos in the next step")}</div>
   `);
 
   const sheet = document.getElementById('sheet');
@@ -555,7 +555,7 @@ function wireVenueSubmitForm() {
 
   root.querySelector('#subPhone').addEventListener('input', (e) => {
     const { phone } = edDeriveLaoPhone(e.target.value);
-    document.getElementById('subPhonePreview').textContent = phone ? `Saves as ${phone}` : '';
+    document.getElementById('subPhonePreview').textContent = phone ? tr('Saves as {phone}', { phone }) : '';
   });
 
   root.querySelector('#subDescription').addEventListener('input', (e) => {
@@ -637,7 +637,7 @@ function wireVenueSubmitForm() {
         }
         saveNote.hidden = false;
         saveNote.className = 'ed-save-note ed-save-note-error';
-        saveNote.textContent = data.errors ? 'Fix the highlighted fields and try again.' : (data.error || 'Could not submit — try again.');
+        saveNote.textContent = data.errors ? tr('Fix the highlighted fields and try again.') : tr(data.error || 'Could not submit — try again.');
         saveBtn.textContent = 'Submit';
         saveBtn.disabled = false;
         return;
@@ -652,7 +652,7 @@ function wireVenueSubmitForm() {
     } catch (e) {
       saveNote.hidden = false;
       saveNote.className = 'ed-save-note ed-save-note-error';
-      saveNote.textContent = 'Connection error — try again.';
+      saveNote.textContent = tr('Connection error — try again.');
       saveBtn.textContent = 'Submit';
       saveBtn.disabled = false;
     }
@@ -692,22 +692,22 @@ function openVenueEditor(venue, opts = {}) {
   setSheet(`
     <span data-venue-detail hidden></span>
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <button class="sheet-x" data-back-manage aria-label="Back">←</button>
-      <div class="s-title" style="flex:1;text-align:center;">Edit venue</div>
+      <button class="sheet-x" data-back-manage aria-label="${tr('Back')}">←</button>
+      <div class="s-title" style="flex:1;text-align:center;">${tr('Edit venue')}</div>
       <span style="width:32px;flex-shrink:0;"></span>
     </div>
     ${edBlankHintHtml()}
 
     ${venue.pin_status === 'rejected' ? `
     <div class="ed-rejected-note">
-      <b>Not approved.</b> ${esc(venue.rejection_reason || '')}
-      <div>Fix what's above and it'll be reviewed again.</div>
+      <b>${tr('Not approved.')}</b> ${esc(venue.rejection_reason || '')}
+      <div>${tr("Fix what's above and it'll be reviewed again.")}</div>
     </div>` : ''}
 
     ${opts.justSubmitted && !venue.short && !venue.description ? `
     <div class="ed-empty-note" id="edEmptyNote">
-      <span>Your venue will look empty without a short tagline or description below — add them when you can.</span>
-      <button type="button" class="ed-empty-note-close" id="edEmptyNoteClose" aria-label="Dismiss">×</button>
+      <span>${tr('Your venue will look empty without a short tagline or description below — add them when you can.')}</span>
+      <button type="button" class="ed-empty-note-close" id="edEmptyNoteClose" aria-label="${tr('Dismiss')}">×</button>
     </div>` : ''}
 
     <div class="ed-field">
@@ -742,7 +742,7 @@ function openVenueEditor(venue, opts = {}) {
 
     <div class="ed-field">
       ${edLabelHtml('short', 'edShort')}
-      <input type="text" class="ed-input" id="edShort" value="${esc(venue.short || '')}" maxlength="120" placeholder="Belgian beer bar on the riverfront, big bottle list">
+      <input type="text" class="ed-input" id="edShort" value="${esc(venue.short || '')}" maxlength="120" placeholder="${tr('Belgian beer bar on the riverfront, big bottle list')}">
       <div class="ed-err" data-err-for="short"></div>
     </div>
 
@@ -762,15 +762,15 @@ function openVenueEditor(venue, opts = {}) {
     <div class="ed-field" id="edPhotoField">
       ${edLabelHtml('photos', null)}
       <div class="ed-photo-nudge" id="edPhotoNudge" hidden>
-        <span>Add a few photos so people know what to expect</span>
-        <button type="button" class="ed-photo-nudge-close" id="edPhotoNudgeClose" aria-label="Dismiss">×</button>
+        <span>${tr('Add a few photos so people know what to expect')}</span>
+        <button type="button" class="ed-photo-nudge-close" id="edPhotoNudgeClose" aria-label="${tr('Dismiss')}">×</button>
       </div>
       <div class="ed-photos" id="edPhotos"></div>
       <input type="file" id="edPhotoFile" accept="image/*" multiple hidden>
-      <button type="button" class="ed-photo-add" id="edPhotoAddBtn">+ Add photo</button>
+      <button type="button" class="ed-photo-add" id="edPhotoAddBtn">${tr('+ Add photo')}</button>
       <div class="ed-photo-progress" id="edPhotoProgress" hidden>
         <div class="ed-photo-progress-track"><div class="ed-photo-progress-bar" id="edPhotoProgressBar"></div></div>
-        <div class="ed-photo-progress-label" id="edPhotoProgressLabel">Uploading… ${uploadPctHtml(0)}</div>
+        <div class="ed-photo-progress-label" id="edPhotoProgressLabel">${tr('Uploading…')} ${uploadPctHtml(0)}</div>
       </div>
       <div class="ed-err" data-err-for="upload"></div>
     </div>
@@ -784,13 +784,13 @@ function openVenueEditor(venue, opts = {}) {
     <div class="ed-field">
       ${edLabelHtml('phone', 'edPhone')}
       <input type="tel" class="ed-input" id="edPhone" value="${esc(contact.phone_display || '')}" placeholder="020 5236 6087">
-      <div class="ed-hint" id="edPhonePreview">${contact.phone ? 'Saves as ' + esc(contact.phone) : ''}</div>
+      <div class="ed-hint" id="edPhonePreview">${contact.phone ? tr('Saves as {phone}', { phone: esc(contact.phone) }) : ''}</div>
       <div class="ed-err" data-err-for="contact"></div>
     </div>
 
     <div class="ed-field">
       ${edLabelHtml('parking', 'edParkingNote')}
-      <input type="text" class="ed-input" id="edParkingNote" value="${esc(parking.note || '')}" maxlength="60" placeholder="e.g. free lot behind the building">
+      <input type="text" class="ed-input" id="edParkingNote" value="${esc(parking.note || '')}" maxlength="60" placeholder="${tr('e.g. free lot behind the building')}">
       <div class="ed-err" data-err-for="parking"></div>
     </div>
 
@@ -803,20 +803,20 @@ function openVenueEditor(venue, opts = {}) {
       ${edLabelHtml('website', 'edWebsite')}
       <input type="url" class="ed-input" id="edWebsite" value="${esc(links.website || '')}" placeholder="https://...">
       <div class="ed-fb-warn" id="edWebsiteWarn" hidden>
-        <span>That looks like a Facebook link — Facebook goes in the field above.</span>
-        <button type="button" class="ed-fb-warn-move" id="edWebsiteMove">Move it</button>
+        <span>${tr('That looks like a Facebook link — Facebook goes in the field above.')}</span>
+        <button type="button" class="ed-fb-warn-move" id="edWebsiteMove">${tr('Move it')}</button>
       </div>
     </div>
     <div class="ed-field">
       ${edLabelHtml('maps_url', 'edMapsUrl')}
       <input type="url" class="ed-input" id="edMapsUrl" value="${esc(links.maps || '')}" placeholder="https://maps.google.com/...">
-      <div class="ed-hint">Changing this asks us to double-check your map pin.</div>
+      <div class="ed-hint">${tr('Changing this asks us to double-check your map pin.')}</div>
       <div class="ed-err" data-err-for="maps_url"></div>
     </div>
 
     <div class="ed-save-bar">
       <div class="ed-save-note" id="edSaveNote" hidden></div>
-      <div class="btn-row"><button class="btn btn-go" id="edSaveBtn" disabled style="flex:1;">Save</button></div>
+      <div class="btn-row"><button class="btn btn-go" id="edSaveBtn" disabled style="flex:1;">${tr('Save')}</button></div>
       ${edLeavePromptHtml()}
     </div>
   `);
@@ -913,8 +913,8 @@ function wireVenueEditor(venue, opts = {}) {
     saveNote.hidden = false;
     saveNote.className = 'ed-save-note ed-save-note-ok';
     saveNote.textContent = venue.pin_status === 'pending'
-      ? "Submitted — you're on the list now. Your pin goes on the map once we've checked your Maps link."
-      : "Submitted — you're on the list now.";
+      ? tr("Submitted — you're on the list now. Your pin goes on the map once we've checked your Maps link.")
+      : tr("Submitted — you're on the list now.");
   }
 
   edRenderPhotos(document.getElementById('edPhotos'), photosState, refreshDirty);
@@ -961,7 +961,7 @@ function wireVenueEditor(venue, opts = {}) {
   root.querySelector('#edPhone').addEventListener('input', (e) => {
     const { phone } = edDeriveLaoPhone(e.target.value);
     const preview = document.getElementById('edPhonePreview');
-    preview.textContent = phone ? `Saves as ${phone}` : '';
+    preview.textContent = phone ? tr('Saves as {phone}', { phone }) : '';
     refreshDirty();
   });
 
@@ -1006,7 +1006,7 @@ function wireVenueEditor(venue, opts = {}) {
         }
         saveNote.hidden = false;
         saveNote.className = 'ed-save-note ed-save-note-error';
-        saveNote.textContent = data.errors ? 'Fix the highlighted fields and try again.' : (data.error || 'Save failed — try again.');
+        saveNote.textContent = data.errors ? tr('Fix the highlighted fields and try again.') : tr(data.error || 'Save failed — try again.');
         saveBtn.textContent = 'Save';
         saveBtn.disabled = false; // still dirty — let them retry
         return;
@@ -1032,15 +1032,15 @@ function wireVenueEditor(venue, opts = {}) {
       // clear both fields back out during a later edit.
       const stillEmpty = !body.short && !body.description;
       const base = data.location_review
-        ? "Thanks — we'll check the pin against your map link."
-        : 'Saved.';
+        ? tr("Thanks — we'll check the pin against your map link.")
+        : tr('Saved.');
       saveNote.textContent = stillEmpty
-        ? `${base} Your venue will look empty without a short tagline or description.`
+        ? `${base} ${tr('Your venue will look empty without a short tagline or description.')}`
         : base;
     } catch (e) {
       saveNote.hidden = false;
       saveNote.className = 'ed-save-note ed-save-note-error';
-      saveNote.textContent = 'Connection error — try again.';
+      saveNote.textContent = tr('Connection error — try again.');
       saveBtn.textContent = 'Save';
       saveBtn.disabled = false;
     }
@@ -1061,12 +1061,12 @@ function openAdminPendingSheet(pendingVenues) {
 
   const cardsHtml = pendingVenues.length
     ? pendingVenues.map(adminPendingCardHtml).join('')
-    : '<div class="s-sub" style="text-align:center;padding:30px 0;">Nothing waiting on review.</div>';
+    : `<div class="s-sub" style="text-align:center;padding:30px 0;">${tr('Nothing waiting on review.')}</div>`;
 
   setSheet(`
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <button class="sheet-x" data-back-flame aria-label="Back">←</button>
-      <div class="s-title" style="flex:1;text-align:center;">Pending venues</div>
+      <button class="sheet-x" data-back-flame aria-label="${tr('Back')}">←</button>
+      <div class="s-title" style="flex:1;text-align:center;">${tr('Pending venues')}</div>
       <span style="width:32px;flex-shrink:0;"></span>
     </div>
     <div id="admList">${cardsHtml}</div>
@@ -1085,15 +1085,15 @@ function adminPendingCardHtml(v) {
   return `
     <div class="adm-card" data-adm-id="${esc(v.id)}">
       <div class="adm-name">${esc(v.short_name || v.name)}</div>
-      <div class="adm-meta">${esc(v.area || '—')} · ${esc(v.type)} · submitted by ${esc(v.submitted_by || 'unknown')}</div>
+      <div class="adm-meta">${esc(v.area || '—')} · ${esc(v.type)} · ${tr('submitted by {who}', { who: esc(v.submitted_by || tr('unknown')) })}</div>
       ${v.description ? `<div class="adm-desc">${esc(v.description)}</div>` : ''}
 
       ${v.maps_url
-        ? `<a class="adm-maps-link" href="${esc(v.maps_url)}" target="_blank" rel="noopener noreferrer">Open Maps link ↗</a>`
-        : '<div class="ed-hint">No Maps link submitted.</div>'}
+        ? `<a class="adm-maps-link" href="${esc(v.maps_url)}" target="_blank" rel="noopener noreferrer">${tr('Open Maps link ↗')}</a>`
+        : `<div class="ed-hint">${tr('No Maps link submitted.')}</div>`}
       <div class="ed-hint">${v.suggested_lat != null
-        ? 'Suggested from the Maps link — check it, not confirmed yet.'
-        : "Couldn't resolve coordinates from the link — enter them by hand."}</div>
+        ? tr('Suggested from the Maps link — check it, not confirmed yet.')
+        : tr("Couldn't resolve coordinates from the link — enter them by hand.")}</div>
 
       <div class="adm-coords">
         <input type="number" step="any" class="ed-input adm-lat" placeholder="latitude" value="${lat}">
@@ -1102,15 +1102,15 @@ function adminPendingCardHtml(v) {
       <div class="ed-err adm-err"></div>
 
       <div class="btn-row adm-actions">
-        <button type="button" class="btn btn-go adm-approve" style="flex:1;">Approve</button>
-        <button type="button" class="btn btn-back adm-reject-toggle" style="flex:1;">Reject</button>
+        <button type="button" class="btn btn-go adm-approve" style="flex:1;">${tr('Approve')}</button>
+        <button type="button" class="btn btn-back adm-reject-toggle" style="flex:1;">${tr('Reject')}</button>
       </div>
 
       <div class="adm-reject-panel" hidden>
-        <textarea class="ed-textarea adm-reason" maxlength="300" rows="2" placeholder="Why? The owner will see this."></textarea>
+        <textarea class="ed-textarea adm-reason" maxlength="300" rows="2" placeholder="${tr('Why? The owner will see this.')}"></textarea>
         <div class="btn-row">
-          <button type="button" class="btn btn-go adm-reject-confirm" style="flex:1;">Confirm reject</button>
-          <button type="button" class="btn btn-back adm-reject-cancel" style="flex:1;">Cancel</button>
+          <button type="button" class="btn btn-go adm-reject-confirm" style="flex:1;">${tr('Confirm reject')}</button>
+          <button type="button" class="btn btn-back adm-reject-cancel" style="flex:1;">${tr('Cancel')}</button>
         </div>
       </div>
     </div>`;
@@ -1130,7 +1130,7 @@ function admResolveCard(card, noteHtml) {
     .catch(e => console.warn('[muan] venue refresh after review failed', e));
   const list = document.getElementById('admList');
   if (list && !list.querySelector('.adm-card:not(.adm-done)')) {
-    list.insertAdjacentHTML('beforeend', '<div class="s-sub" style="text-align:center;padding:30px 0;">Nothing else waiting on review.</div>');
+    list.insertAdjacentHTML('beforeend', `<div class="s-sub" style="text-align:center;padding:30px 0;">${tr('Nothing else waiting on review.')}</div>`);
   }
 }
 
@@ -1157,7 +1157,7 @@ function wireAdminPendingSheet() {
       const lat = Number(latRaw);
       const lng = Number(lngRaw);
       if (!latRaw || !lngRaw || !Number.isFinite(lat) || !Number.isFinite(lng)) {
-        errEl.textContent = 'Enter both coordinates before approving.';
+        errEl.textContent = tr('Enter both coordinates before approving.');
         return;
       }
       approveBtn.disabled = true;
@@ -1174,7 +1174,7 @@ function wireAdminPendingSheet() {
         const name = card.querySelector('.adm-name')?.textContent || 'This venue';
         admResolveCard(card, `<b>Approved.</b> ${esc(name)} is on the map now.<div class="adm-done-sub">D1 changed — run scripts/export-venues.js to update data/venues.json.</div>`);
       } catch (e) {
-        errEl.textContent = 'Could not approve — try again.';
+        errEl.textContent = tr('Could not approve — try again.');
         approveBtn.disabled = false;
         rejectToggle.disabled = false;
         approveBtn.textContent = 'Approve';
@@ -1187,7 +1187,7 @@ function wireAdminPendingSheet() {
     rejectConfirm.addEventListener('click', async () => {
       errEl.textContent = '';
       const reason = card.querySelector('.adm-reason').value.trim();
-      if (!reason) { errEl.textContent = 'A reason is required.'; return; }
+      if (!reason) { errEl.textContent = tr('A reason is required.'); return; }
       rejectConfirm.disabled = true;
       rejectConfirm.textContent = 'Rejecting…';
       try {
@@ -1201,9 +1201,9 @@ function wireAdminPendingSheet() {
         const name = card.querySelector('.adm-name')?.textContent || 'This venue';
         admResolveCard(card, `<b>Rejected.</b> ${esc(name)} — the owner sees your reason when they next open it.`);
       } catch (e) {
-        errEl.textContent = 'Could not reject — try again.';
+        errEl.textContent = tr('Could not reject — try again.');
         rejectConfirm.disabled = false;
-        rejectConfirm.textContent = 'Confirm reject';
+        rejectConfirm.textContent = tr('Confirm reject');
       }
     });
   });
@@ -1226,7 +1226,7 @@ function wireVenuePhotoUpload(venue, root, photosState, onSaved) {
   const refreshAddBtn = () => {
     const full = photosState.length >= MAX_PHOTOS;
     addBtn.disabled = full;
-    addBtn.textContent = full ? `Max ${MAX_PHOTOS} photos` : '+ Add photo';
+    addBtn.textContent = full ? tr('Max {n} photos', { n: MAX_PHOTOS }) : tr('+ Add photo');
   };
   refreshAddBtn();
 
@@ -1252,7 +1252,7 @@ function wireVenuePhotoUpload(venue, root, photosState, onSaved) {
   }
 
   function showRetry(message, stored) {
-    uploadErr.innerHTML = `${esc(message)} — <button type="button" class="ed-photo-retry" id="edPhotoRetryBtn">Retry</button>`;
+    uploadErr.innerHTML = `${esc(tr(message))} — <button type="button" class="ed-photo-retry" id="edPhotoRetryBtn">${tr('Retry')}</button>`;
     uploadErr.querySelector('#edPhotoRetryBtn').addEventListener('click', async () => {
       uploadErr.textContent = 'Saving…';
       try {
@@ -1339,11 +1339,11 @@ function wireVenuePhotoUpload(venue, root, photosState, onSaved) {
     const failed = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const prefix = files.length > 1 ? `Uploading ${i + 1} of ${files.length}… ` : 'Uploading… ';
+      const prefix = files.length > 1 ? tr('Uploading {a} of {b}… ', { a: i + 1, b: files.length }) : tr('Uploading…') + ' ';
       progressBar.style.width = '0%';
       progressLabel.innerHTML = `${prefix}${uploadPctHtml(0)}`;
 
-      if (!file.type.startsWith('image/')) { failed.push(`${file.name} (images only)`); continue; }
+      if (!file.type.startsWith('image/')) { failed.push(`${file.name} (${tr('images only')})`); continue; }
       if (file.size > MAX_PHOTO_BYTES) { failed.push(`${file.name} (over 8MB)`); continue; }
 
       let uploadedRef;
@@ -1378,8 +1378,8 @@ function wireVenuePhotoUpload(venue, root, photosState, onSaved) {
     refreshAddBtn();
 
     const notes = [];
-    if (skipped > 0) notes.push(`Only room for ${room} more — uploaded the first ${room}, skipped ${skipped}.`);
-    if (failed.length) notes.push(`${uploadedCount} uploaded, ${failed.length} failed: ${failed.join(', ')}.`);
+    if (skipped > 0) notes.push(tr('Only room for {room} more — uploaded the first {room}, skipped {skipped}.', { room, skipped }));
+    if (failed.length) notes.push(tr('{ok} uploaded, {bad} failed: {list}.', { ok: uploadedCount, bad: failed.length, list: failed.join(', ') }));
     uploadErr.textContent = notes.join(' ');
   });
 }

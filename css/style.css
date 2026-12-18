@@ -5215,3 +5215,32 @@ button.yr-card {
   #shareBtn.vd-btn-icon { flex: 0 0 auto; padding: 0 14px; gap: 7px; }
   #shareBtn .vd-share-lbl { display: inline; font-size: 14px; font-weight: 700; }
 }
+
+/* ---------- language flag (langBtnHtml() in js/i18n.js) ----------
+   Top-right of the Home header, and on the welcome screen next to Skip.
+   It shows the flag of the language you would switch TO. In the header row
+   (.s-subrow, space-between) the weather widget sits between brand and
+   flag; margin-left:auto keeps the flag in the corner when there is no
+   weather to show. */
+.lang-btn {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+  height: 30px; padding: 0 10px 0 8px; border-radius: 999px;
+  background: var(--ink2); border: 1px solid var(--ink4);
+  font-family: var(--font); font-size: 12px; font-weight: 700; letter-spacing: .3px;
+  color: var(--bone); cursor: pointer;
+}
+.lang-btn svg { border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); display: block; }
+.home-top .lang-btn { margin-left: auto; }
+.home-top .weather-bar + .lang-btn { margin-left: 0; }
+.lang-btn.mi-lang {
+  position: absolute; z-index: 3;
+  top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px;
+  height: 36px; background: var(--frost);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+
+/* Lao mode: --font already falls back from Space Grotesk (no Lao glyphs)
+   to Noto Sans Lao glyph by glyph, so Latin and numbers keep their look.
+   Lao runs taller than Latin at the same size, so longer paragraphs get a
+   little more line height. */
+html[lang="lo"] .rv-body, html[lang="lo"] .mi-sub, html[lang="lo"] .fl-intro-line { line-height: 1.6; }

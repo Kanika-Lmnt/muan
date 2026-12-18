@@ -5,15 +5,18 @@ keep an eye on after. Tick things off by changing `[ ]` to `[x]`.
 
 ## The 3 must-dos for the legal pages
 
-- [ ] **Fill in the brackets** in `legal/privacy.html` and `legal/terms.html`:
+- [x] **Fill in the brackets** (done 18 Dec 2026: Kanika Luangmuninthone (the
+  Linshdee team), hello@linshdee.com forwarding to Gmail, section 16 = English
+  because only the summaries are in Lao) in `legal/privacy.html` and `legal/terms.html`:
   - `[operator]`: your full name, or your business name once it's registered.
   - `[contact email]`: an address you check, ideally a separate one such as
     hello@linshdee.com (Cloudflare Email Routing can forward it to your Gmail for free). Not your personal Gmail.
   - Terms section 16: choose whether the Lao or the English version wins if
     the two translations ever differ. Lao is the safer choice for users in
     Laos, but then the Lao text has to be checked carefully.
-  - Then delete the yellow "Draft" banner on both pages.
-- [ ] **Translate and check**: put the "short version" boxes into Lao (ideally
+  - The yellow "Draft" banner stays until the legal check below is done.
+- [ ] **Translate and check**: Lao "short version" boxes added 18 Dec 2026
+  (Kar to proofread). Still open: put them into Lao (ideally
   the whole pages), and have someone who knows Lao law read both. The
   relevant law is the Law on Electronic Data Protection (2017). Claude is not
   a lawyer: the pages are a careful draft written from what the code does,
@@ -33,7 +36,7 @@ keep an eye on after. Tick things off by changing `[ ]` to `[x]`.
 - [ ] Privacy "nutrition label" in App Store Connect: answer it from
   `legal/privacy.html`. The two must match.
 - [x] Buy linshdee.com (Cloudflare Registrar, 18 Dec 2026, about US$11/yr, auto-renew on).
-- [ ] Attach linshdee.com and www.linshdee.com to the muan project, and add both to
+- [x] (done 18 Dec 2026; www redirects to linshdee.com) Attach linshdee.com and www.linshdee.com to the muan project, and add both to
   the Google sign-in "Authorized JavaScript origins".
 
 ## Things to be wary of

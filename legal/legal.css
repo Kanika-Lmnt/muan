@@ -17,6 +17,8 @@ h1 { margin: 0; font-size: 30px; line-height: 1.2; }
 .draft { margin: 18px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--wash); font-size: 14px; }
 .summary { margin: 22px 0 8px; padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
 .summary h2 { margin-top: 0; }
+.summary h3 { margin: 18px 0 6px; font-size: 15px; }
+.summary small { color: var(--mute, #8A8494); }
 h2 { font-size: 19px; margin: 32px 0 6px; }
 p, li { max-width: 65ch; }
 ul { padding-left: 20px; }

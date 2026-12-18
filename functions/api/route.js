@@ -80,7 +80,10 @@ export async function onRequest(context) {
     // falls back from (the straight-line estimate)
     const limited = await rateLimit(context, 'route', 20, 60);
     if (limited) return Response.json({ ok: false }, { status: 200 });
-    const orsUrl = `https://api.openrouteservice.org/v2/directions/${mode}/geojson`;
+    // api.openrouteservice.org was shut down in Nov 2026 in favour of
+    // api.heigit.org/openrouteservice/ (same key, same request). Every
+    // route failed silently from then until this fix on 18 Dec 2026.
+    const orsUrl = `https://api.heigit.org/openrouteservice/v2/directions/${mode}/geojson`;
 
     const orsRes = await fetch(orsUrl, {
       method: 'POST',

@@ -1,0 +1,9 @@
+# Search engines: the app is one page plus the legal pages. /api/ is data
+# for the app itself (and changes by the minute), so keep crawlers out of it.
+# muan.pages.dev and preview deploys send "X-Robots-Tag: noindex" (see
+# _headers) so only linshdee.com gets listed.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://linshdee.com/sitemap.xml

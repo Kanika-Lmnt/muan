@@ -3474,7 +3474,14 @@ function initMap() {
       renderMarkersOnce();
       // pending venues have no lat/lng to extend the bounds with — see
       // renderMarkers()'s comment above
-      const placed = state.venues.filter(v => v.lat != null && v.lng != null);
+      // The first view frames the central cluster: venues within 6 km of
+      // the city centre. One far-out pin (a place 20 km up the road) used
+      // to stretch the bounds so far that the whole cluster sat squeezed
+      // into a corner. Those venues still have their markers; they're
+      // just not part of the opening frame.
+      const all = state.venues.filter(v => v.lat != null && v.lng != null);
+      const central = all.filter(v => haversine(VIENTIANE, v) <= 6000);
+      const placed = central.length > 1 ? central : all;
       if (placed.length > 1) {
         const b = new maplibregl.LngLatBounds();
         placed.forEach(v => b.extend([v.lng, v.lat]));

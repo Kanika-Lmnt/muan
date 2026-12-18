@@ -53,7 +53,7 @@ This weekend in Vientiane — [N] picks 🇱🇦
 • ...
 
 ແຜນທີ່ + ຂໍ້ມູນຮ້ານທັງໝົດ 👉 muan.pages.dev
-ຮູ້ຈັກອີເວັນທີ່ບໍ່ຢູ່ໃນລິສ? ຄອມເມັ້ນບອກແດ່! 🙏
+ຮູ້ຈັກອີເວັ່ນທີ່ບໍ່ຢູ່ໃນລິສ? ຄອມເມັ້ນບອກແດ່! 🙏
 (Know an event we missed? Drop it in the comments!)
 ```
 

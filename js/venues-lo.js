@@ -57,7 +57,7 @@ window.VENUE_LO = {
     },
     "description": {
       "en": "Vientiane's main hall for concerts, fairs and big events. Check the event listing for dates — the building itself is a mall during the day.",
-      "lo": "ຫໍຫຼັກຂອງວຽງຈັນສຳລັບຄອນເສີດ, ງານວາງສະແດງ ແລະ ງານໃຫຍ່. ກວດເບິ່ງວັນທີໃນລາຍການອີເວັນ — ຕອນກາງເວັນ ອາຄານນີ້ເປັນຫ້າງ."
+      "lo": "ຫໍຫຼັກຂອງວຽງຈັນສຳລັບຄອນເສີດ, ງານວາງສະແດງ ແລະ ງານໃຫຍ່. ກວດເບິ່ງວັນທີໃນລາຍການອີເວັ່ນ — ຕອນກາງເວັນ ອາຄານນີ້ເປັນຫ້າງ."
     },
     "area": {
       "en": "Ban Phonthan",
@@ -85,7 +85,7 @@ window.VENUE_LO = {
     },
     "description": {
       "en": "Restaurant-bar next door to Go Dunk that picked up the late-night crowd while its neighbour rebuilds. Live bands nightly — The Late play the early set daily, Felicia X VIP take the weekend — with acoustic, hiphop and DJ sets through the night. Table booking: 020 5236 6087.",
-      "lo": "ຮ້ານອາຫານ-ບາຣ໌ຂ້າງ Go Dunk ທີ່ໄດ້ລູກຄ້າຍາມເດິກໄປ ໃນຂະນະທີ່ຮ້ານຂ້າງໆສ້າງໃໝ່. ວົງດົນຕີສົດທຸກຄືນ — The Late ຫຼິ່ນຊ່ວງຫົວຄ່ຳທຸກມື້, Felicia X VIP ຫຼິ່ນທ້າຍອາທິດ — ມີອາຄູສະຕິກ, ຮິບຮັອບ ແລະ ດີເຈຕະຫຼອດຄືນ. ຈອງໂຕະ: 020 5236 6087."
+      "lo": "ຮ້ານອາຫານ-ບາຣ໌ຂ້າງ Go Dunk ທີ່ໄດ້ລູກຄ້າຍາມເດິກໄປ ໃນຂະນະທີ່ຮ້ານຂ້າງໆສ້າງໃໝ່. ວົງດົນຕີສົດທຸກຄືນ — The Late ຫຼິ້ນຊ່ວງຫົວຄ່ຳທຸກມື້, Felicia X VIP ຫຼິ້ນທ້າຍອາທິດ — ມີອາຄູສະຕິກ, ຮິບຮັອບ ແລະ ດີເຈຕະຫຼອດຄືນ. ຈອງໂຕະ: 020 5236 6087."
     },
     "area": {
       "en": "City center",
@@ -225,7 +225,7 @@ window.VENUE_LO = {
     },
     "description": {
       "en": "Open-air nightlife zone on the Mekong boardwalk that took over from the old Cowboy Park — beer and finger-food stalls with a young local crowd, reportedly with free live music on busy nights. No official listing; location approximate.",
-      "lo": "ໂຊນມ່ວນກາງຄືນກາງແຈ້ງເທິງທາງຍ່າງແຄມຂອງ ທີ່ມາແທນ Cowboy Park ເກົ່າ — ຮ້ານເບຍ ແລະ ອາຫານກິນຫຼິ່ນ ມີໄວລຸ້ນລາວຫຼາຍ, ມີຄົນບອກວ່າຄືນທີ່ຄົນຫຼາຍມີດົນຕີສົດຟຣີ. ບໍ່ມີຂໍ້ມູນທາງການ; ທີ່ຕັ້ງເປັນແບບປະມານ."
+      "lo": "ໂຊນມ່ວນກາງຄືນກາງແຈ້ງເທິງທາງຍ່າງແຄມຂອງ ທີ່ມາແທນ Cowboy Park ເກົ່າ — ຮ້ານເບຍ ແລະ ອາຫານກິນຫຼິ້ນ ມີໄວລຸ້ນລາວຫຼາຍ, ມີຄົນບອກວ່າຄືນທີ່ຄົນຫຼາຍມີດົນຕີສົດຟຣີ. ບໍ່ມີຂໍ້ມູນທາງການ; ທີ່ຕັ້ງເປັນແບບປະມານ."
     },
     "area": {
       "en": "Mekong boardwalk, near the King Anouvong statue — exact spot needs confirming",
@@ -263,7 +263,7 @@ window.VENUE_LO = {
   "parkson-laos": {
     "short": {
       "en": "Mall — events, food court, cinema crowd",
-      "lo": "ຫ້າງ — ງານອີເວັນ, ສູນອາຫານ, ຄົນມາເບິ່ງໜັງ"
+      "lo": "ຫ້າງ — ງານອີເວັ່ນ, ສູນອາຫານ, ຄົນມາເບິ່ງໜັງ"
     },
     "description": {
       "en": "The big air-conditioned mall on Khouvieng — shops, food court, kids' zone, and a regular stage for contests and brand events.",
@@ -281,7 +281,7 @@ window.VENUE_LO = {
     },
     "description": {
       "en": "Laos' first lifestyle mega mall, opened 8 August 2026. Built by Kolao Group with Grandview Property, about 500m from Patuxay at the junction opposite ICBC. 70+ international brands, heavy on Thai and Korean names, across four zones: dining, retail, an entertainment floor with kids' attractions, photo spots and gaming, and a services floor with banking, beauty and electronics.",
-      "lo": "ໄລຟ໌ສະໄຕລ໌ເມກາມໍລ໌ແຫ່ງທຳອິດຂອງລາວ, ເປີດ 8 ສິງຫາ 2026. ສ້າງໂດຍ Kolao Group ຮ່ວມກັບ Grandview Property, ຫ່າງຈາກປະຕູໄຊປະມານ 500 ແມັດ ຢູ່ສີ່ແຍກກົງກັນຂ້າມ ICBC. ມີ 70+ ແບຣນສາກົນ ສ່ວນຫຼາຍເປັນແບຣນໄທ ແລະ ເກົາຫຼີ, ແບ່ງເປັນສີ່ໂຊນ: ອາຫານ, ຮ້ານຄ້າ, ຊັ້ນບັນເທີງທີ່ມີເຄື່ອງຫຼິ່ນເດັກ, ຈຸດຖ່າຍຮູບ ແລະ ເກມ, ແລະ ຊັ້ນບໍລິການທີ່ມີທະນາຄານ, ຄວາມງາມ ແລະ ເຄື່ອງໃຊ້ໄຟຟ້າ."
+      "lo": "ໄລຟ໌ສະໄຕລ໌ເມກາມໍລ໌ແຫ່ງທຳອິດຂອງລາວ, ເປີດ 8 ສິງຫາ 2026. ສ້າງໂດຍ Kolao Group ຮ່ວມກັບ Grandview Property, ຫ່າງຈາກປະຕູໄຊປະມານ 500 ແມັດ ຢູ່ສີ່ແຍກກົງກັນຂ້າມ ICBC. ມີ 70+ ແບຣນສາກົນ ສ່ວນຫຼາຍເປັນແບຣນໄທ ແລະ ເກົາຫຼີ, ແບ່ງເປັນສີ່ໂຊນ: ອາຫານ, ຮ້ານຄ້າ, ຊັ້ນບັນເທີງທີ່ມີເຄື່ອງຫຼິ້ນເດັກ, ຈຸດຖ່າຍຮູບ ແລະ ເກມ, ແລະ ຊັ້ນບໍລິການທີ່ມີທະນາຄານ, ຄວາມງາມ ແລະ ເຄື່ອງໃຊ້ໄຟຟ້າ."
     },
     "parking": {
       "en": "Three zones — motorbikes at B on the main road, cars A or C",
@@ -355,7 +355,7 @@ window.VENUE_LO = {
     },
     "description": {
       "en": "Long-running live music pub on Khun Bu Lom — fairy lights, mismatched furniture, a house band that plays covers to a crowd that knows every word. Opens late and runs to 2am. Come for the music.",
-      "lo": "ຜັບດົນຕີສົດທີ່ເປີດມາດົນຢູ່ຂຸນບູລົມ — ໄຟດວງນ້ອຍໆ, ເຟີນີເຈີບໍ່ເຂົ້າຊຸດກັນ, ວົງປະຈຳຮ້ານຫຼິ່ນເພງຄັບເວີໃຫ້ຄົນທີ່ຮ້ອງຕາມໄດ້ທຸກຄຳ. ເປີດເດິກ ແລະ ຮອດ 2:00. ມາເພື່ອດົນຕີ."
+      "lo": "ຜັບດົນຕີສົດທີ່ເປີດມາດົນຢູ່ຂຸນບູລົມ — ໄຟດວງນ້ອຍໆ, ເຟີນີເຈີບໍ່ເຂົ້າຊຸດກັນ, ວົງປະຈຳຮ້ານຫຼິ້ນເພງຄັບເວີໃຫ້ຄົນທີ່ຮ້ອງຕາມໄດ້ທຸກຄຳ. ເປີດເດິກ ແລະ ຮອດ 2:00. ມາເພື່ອດົນຕີ."
     },
     "area": {
       "en": "Khun Bu Lom Rd",

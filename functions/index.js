@@ -153,7 +153,7 @@ function wheelOgBlock(ids, origin, search) {
   <meta property="og:image" content="${attr(image)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Linshdee — ຫຼິ່ນໃສດີ">
+  <meta property="og:image:alt" content="Linshdee — ຫຼິ້ນໃສດີ">
   <meta property="og:locale" content="lo_LA">
   <meta property="og:locale:alternate" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">

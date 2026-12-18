@@ -285,13 +285,13 @@
         "v1784844318/mahasanpf_rzgfg8"
       ],
       "hours": null,
-      "hours_note": null,
+      "hours_note": "Opens 6 pm every night, closes late",
       "links": {
         "facebook": "",
         "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9631989,102.6054431"
       },
       "verified": true,
-      "source": "Google Maps listing 2026-07-11, location confirmed in person",
+      "source": "Google Maps listing 2026-07-11, location confirmed in person; hours: TikTok @mahasan_music_bar and Instagram bio (\"Open 18:00 - Late\"), 2026-12-18",
       "pin_status": "placed",
       "updated": "2026-08-10"
     },
@@ -1212,9 +1212,10 @@
         "facebook": "https://www.facebook.com/profile.php?id=100095216469225"
       },
       "verified": false,
-      "source": "Coordinates supplied by Kar, 2026-10-25. Nothing else about this venue has been sourced yet.",
+      "source": "Coordinates supplied by Kar, 2026-10-25. Nothing else about this venue has been sourced yet.; Google Maps marks it permanently closed (checked 2026-12-18)",
       "pin_status": "placed",
-      "updated": "2026-10-27"
+      "updated": "2026-10-27",
+      "status": "closed"
     },
     {
       "id": "khop-chai-deu",
@@ -1496,13 +1497,13 @@
         "https://linshdee.com/assets/venues/crowne-plaza-garden/3.jpg"
       ],
       "hours": {
-        "mon": "19:00-24:00",
-        "tue": "19:00-24:00",
-        "wed": "19:00-24:00",
-        "thu": "19:00-24:00",
-        "fri": "19:00-24:00",
-        "sat": "19:00-24:00",
-        "sun": "19:00-24:00"
+        "mon": null,
+        "tue": "18:00-24:00",
+        "wed": "18:00-24:00",
+        "thu": "18:00-24:00",
+        "fri": "18:00-24:00",
+        "sat": "18:00-24:00",
+        "sun": null
       },
       "hours_note": null,
       "links": {
@@ -1510,7 +1511,7 @@
         "facebook": "https://www.facebook.com/diningatcrowneplazavte"
       },
       "verified": false,
-      "source": "Google Maps listing, 2026-11-06",
+      "source": "Google Maps listing, 2026-11-06; hours: Google Maps \"Beer Garden\" listing, 2026-12-18 (replaces every day 19:00-24:00 from the hotel listing, 2026-11-06)",
       "pin_status": "placed",
       "updated": "2026-11-06"
     },

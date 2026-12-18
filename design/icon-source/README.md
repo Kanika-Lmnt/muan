@@ -45,7 +45,7 @@ Design constraints baked into `icon.html`, worth keeping if it is edited:
   maskable"` — shrink the pin's share of the canvas and that stays true;
   grow it past ~62% and it stops being true and the purpose must change.
 
-## Dec 2026: the ຫຼິ່ນໃສດີ tag
+## Dec 2026: the ຫຼິ້ນໃສດີ tag
 
 `icon.html` now shows the new mark (coral pin, the tag's ຫ inside, on
 #141215); add `class="clear"` to `<body>` for the transparent Android

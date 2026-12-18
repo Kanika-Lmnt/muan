@@ -3,7 +3,7 @@
 Muan is a map-first web app answering "where should we go tonight?" in Vientiane.
 Phase 1: map + curated venues/events, no backend. Phase 2: check-ins via Cloudflare Workers + D1.
 
-Display name is Linshdee (ຫຼິ່ນໃສດີ), on linshdee.com since 18 Dec 2026 (before
+Display name is Linshdee (ຫຼິ້ນໃສດີ), on linshdee.com since 18 Dec 2026 (before
 that: Paisaidee, and Muan before that). Internal names (muan-db, repo,
 muan.pages.dev, file/variable names, Cloudinary folders paisaidee/...)
 intentionally remain as they are — do not rename them.
@@ -90,6 +90,11 @@ intentionally remain as they are — do not rename them.
   claims either way. Don't guess this from a photo or a name — a venue
   wrongly marked outdoor tells people it might be shut when it isn't.
   See migrations/016_outdoor.sql.
+- status: NULL = normal, "opening-soon" = not open yet (no hours), "closed"
+  = permanently closed. A closed venue stays in D1 and the mirror for the
+  record but publicVenues() in js/app.js drops it everywhere. Set it only
+  from a real source (e.g. Google Maps marking it permanently closed) and
+  note that source in the venue's source field.
 - pin_status: "placed" (real, Kar-confirmed lat/lng) or "pending" (owner
   submission awaiting Kar setting real coordinates by hand — see
   functions/api/pending.js). A pending venue has lat/lng NULL — never a

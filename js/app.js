@@ -4423,7 +4423,7 @@ function plainListCardHtml(v) {
       ${photoWrap(thumb, v, false)}
       <div class="card-body">
         <span style="font-size:13.5px;font-weight:700;">${esc(v.short_name || v.name)}</span>
-        <div class="t-sub">${venueLine(v, esc(v.area || ''))}</div>
+        <div class="t-sub">${venueLine(v, esc(venueTextL(v, 'area')))}</div>
         ${ratingLineHtml(v)}
         ${outdoorNoteHtml(v)}
       </div>
@@ -4447,7 +4447,7 @@ function rowCard(v, extraLine) {
   // same word on one card. Sleek item 30 (.row-card in style.css) is what
   // makes the thumbnail sit flush in the card's left edge.
   const d = distanceTo(v);
-  const place = d != null ? fmtDist(d) : esc(v.area || '');
+  const place = d != null ? fmtDist(d) : esc(venueTextL(v, 'area'));
   return `<div class="card row-card${st.open ? '' : ' closed'}" data-open-venue="${v.id}">
     ${photoWrap(thumb, v, false)}
     <div class="card-body">
@@ -4622,7 +4622,7 @@ function wheelResultCardHtml(v) {
       <span class="wheel-card-thumb">${thumb}</span>
       <span class="wheel-card-body">
         <span class="wheel-card-name">${esc(v.short_name || v.name)}</span>
-        <span class="wheel-card-sub">${esc(cap(st.label))}${v.area ? ' · ' + esc(v.area) : ''}</span>
+        <span class="wheel-card-sub">${esc(cap(st.label))}${v.area ? ' · ' + esc(venueTextL(v, 'area')) : ''}</span>
       </span>
       <span class="wheel-card-go">${tr('Open ›')}</span>
     </button>`;
@@ -5393,7 +5393,7 @@ function collageStatusLine(v) {
 // truncates the long description to ~80 chars at a word boundary — the
 // full text belongs on the venue sheet, not this card
 function collageDescLine(v) {
-  const d = (v.description || '').trim();
+  const d = venueTextL(v, 'description').trim();
   if (!d) return '';
   return d.length <= 80 ? d : d.slice(0, 80).replace(/\s+\S*$/, '') + '…';
 }
@@ -5495,6 +5495,18 @@ const labelL = o => LANG === 'lo' ? (o.label_lo || tr(o.label)) : o.label;
 
 // a badge's name in the current language: the server's name_lo (Kar's own,
 // migrations 003/019) where it came with one, else the dictionary
+// A venue's tagline / description / parking note in the current language.
+// The Lao lives in js/venues-lo.js with the English it was translated from;
+// it is used only while the venue's English (D1, owner-editable) still
+// matches, so an owner's edit shows their new English rather than a stale
+// translation.
+function venueTextL(v, field) {
+  const en = field === 'parking' ? v.parking?.note : v[field];
+  if (LANG !== 'lo' || !en) return en || '';
+  const entry = (window.VENUE_LO || {})[v.id]?.[field];
+  return entry && entry.en === en ? entry.lo : en;
+}
+
 const badgeNameL = b => LANG === 'lo' ? (b.name_lo || tr(b.name)) : b.name;
 
 const VIBE_TAGS = [
@@ -7566,7 +7578,7 @@ function railCardHtml(v) {
     ? `<img class="big-thumb" src="${esc(cloudinaryUrl(photo, 600))}" alt="" loading="lazy">`
     : `<img class="big-thumb" src="${venueTileUri(v.short_name || v.name, v.type, true)}" alt="" loading="lazy">`;
   const d = distanceTo(v);
-  const line = [VENUE_TYPE_META[v.type]?.one, d != null ? fmtDist(d) : v.area].filter(Boolean).map(esc).join(' · ');
+  const line = [VENUE_TYPE_META[v.type]?.one, d != null ? fmtDist(d) : venueTextL(v, 'area')].filter(Boolean).map(esc).join(' · ');
   return `<div class="card rail-card${openStatus(v).open ? '' : ' closed'}" data-open-venue="${v.id}">
     ${photoWrap(media, v, true)}
     <div class="rail-card-body">
@@ -7589,7 +7601,7 @@ function eventRowHtml(ev) {
     : `<img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy">`;
   const date = eventDate(ev);
   const when = (date === todayISO() ? tr('Tonight') : fmtDate(date)) + (ev.start_time ? ` · ${fmtTime(toMins(ev.start_time))}` : '');
-  const where = v ? esc(v.short_name || v.name) : (ev.short ? esc(ev.short) : '');
+  const where = v ? esc(v.short_name || v.name) : (ev.short ? esc(pickLang(ev.short, ev.short_lo)) : '');
   return `<div class="card row-card event-row${v ? '' : ' event-row-static'}"${v ? ` data-open-venue="${v.id}"` : ''}>
     <div class="photo-wrap">${thumb}</div>
     <div class="card-body">
@@ -7629,9 +7641,9 @@ function renderHomeSearchResults() {
   const terms = q.split(/\s+/);
   const hit = parts => { const h = searchNorm(parts.join(' ')); return terms.every(t => h.includes(t)); };
   const venues = sortForDisplay(state.venues.filter(v => hit([
-    v.name, v.short_name, v.name_lo, v.area, v.short, VENUE_TYPE_META[v.type]?.label, VENUE_TYPE_META[v.type]?.label_lo,
+    v.name, v.short_name, v.name_lo, v.area, venueTextL(v, 'area'), v.short, venueTextL(v, 'short'), VENUE_TYPE_META[v.type]?.label, VENUE_TYPE_META[v.type]?.label_lo,
   ])));
-  const events = state.events.filter(ev => hit([ev.title, ev.title_lo, ev.short, venueById(ev.venue_id)?.name]));
+  const events = state.events.filter(ev => hit([ev.title, ev.title_lo, ev.short, ev.short_lo, venueById(ev.venue_id)?.name]));
   const count = [venues.length && plural(venues.length, 'place', 'places'), events.length && plural(events.length, 'event', 'events')].filter(Boolean).join(' · ');
   box.innerHTML = (venues.length || events.length)
     ? `<div class="home-results-count">${count}</div>${venues.map(v => isMobile() ? rowCard(v) : plainListCardHtml(v)).join('')}${events.map(eventRowHtml).join('')}`
@@ -7939,7 +7951,7 @@ function renderHomeSheet() {
           ${photoWrap(media, v, true)}
           <div class="card-body">
             <div class="cb-name">${esc(pickLang(ev.title, ev.title_lo))} — ${esc(v.short_name || v.name)}</div>
-            <div class="t-sub">${evLine} · ${venueLine(v, esc(v.area || ''))}${ev.verified ? '' : ` · ${tr('unconfirmed')}`}</div>
+            <div class="t-sub">${evLine} · ${venueLine(v, esc(venueTextL(v, 'area')))}${ev.verified ? '' : ` · ${tr('unconfirmed')}`}</div>
           </div>
         </div>`;
     }
@@ -7975,7 +7987,7 @@ function renderHomeSheet() {
   if (showVenueSections && pickVenuesQ.length) {
     rendered = true;
     const railed = mobile && ON_FIRE_CAROUSEL;
-    const fireCards = pickVenuesQ.map(v => railed ? railCardHtml(v) : bigCard(v, venueLine(v, esc(v.area || '')))).join('');
+    const fireCards = pickVenuesQ.map(v => railed ? railCardHtml(v) : bigCard(v, venueLine(v, esc(venueTextL(v, 'area'))))).join('');
     // was 'On fire · ໄຟລຸກ'; renamed ແນະນຳ (recommended) on 13 Nov 2026 at Kar's call
     html += secH('Recommended · ແນະນຳ', esc(pickLang(state.picks?.note_en || '', state.picks?.note_lo))) +
       (railed ? `<div class="fire-rail">${fireCards}</div>` : fireCards) +
@@ -8041,7 +8053,7 @@ function renderHomeSheet() {
   if (showVenueSections && busyVenuesQ.length) {
     rendered = true;
     html += secH('Busy spots · ບ່ອນຄົນຫຼາຍ', esc(pickLang(state.picks?.busy_note_en || '', state.picks?.busy_note_lo))) +
-      sectionWrap(busyVenuesQ.map(v => mobile ? rowCard(v) : sectionCard(v, venueLine(v, esc(v.area || '')))).join('')) +
+      sectionWrap(busyVenuesQ.map(v => mobile ? rowCard(v) : sectionCard(v, venueLine(v, esc(venueTextL(v, 'area'))))).join('')) +
       `<div style="font-size:10.5px;color:var(--secondary);margin-top:8px;">${tr('our picks, not live counts')}</div>`;
   }
 
@@ -8076,7 +8088,7 @@ function renderHomeSheet() {
   if (showVenueSections && openingSoonQ.length) {
     rendered = true;
     html += secH('Opening soon · ກຳລັງຈະເປີດ') +
-      sectionWrap(openingSoonQ.map(v => mobile ? rowCard(v) : sectionCard(v, venueLine(v, esc(v.area || '')))).join(''));
+      sectionWrap(openingSoonQ.map(v => mobile ? rowCard(v) : sectionCard(v, venueLine(v, esc(venueTextL(v, 'area'))))).join(''));
   }
 
   const lateQ = sortForDisplay(late);
@@ -8439,7 +8451,7 @@ function openVenue(id) {
   // so it sits with the name instead of in a row below the fold. #travelLine
   // stays the element toggleRoute() rewrites with the routed distance/time.
   const metaBits = [];
-  if (v.short) metaBits.push(esc(v.short));
+  if (v.short) metaBits.push(esc(venueTextL(v, 'short')));
   metaBits.push(`<span id="travelLine">${travel}</span>`);
 
   // the venue's own vibe tags (migrations/013_vibe.sql), which until now only
@@ -8489,7 +8501,7 @@ function openVenue(id) {
       <p class="vd-why-body">${esc(v.why.trim())}</p>
     </div>` : '';
 
-  const [descFirst, descRest] = firstSentence(v.description || '');
+  const [descFirst, descRest] = firstSentence(venueTextL(v, 'description'));
   const descHtml = !descFirst ? '' : `
     <div class="vd-desc" id="vdDesc">
       <span>${esc(descFirst)}</span>${descRest ? `<span class="vd-desc-rest"> ${esc(descRest)}</span>
@@ -8500,7 +8512,7 @@ function openVenue(id) {
   // 16px from the next (see .vd-row in style.css), 20px stroke icons in a
   // tinted disc (never emoji — same reason the header lost its own)
   const detail = [];
-  if (v.area) detail.push(vdRow(icoPin(20), esc(v.area)));
+  if (v.area) detail.push(vdRow(icoPin(20), esc(venueTextL(v, 'area'))));
   detail.push(vdRow(icoClock(20), `
     <span class="vd-status">${esc(st.label)}</span>
     <span class="vd-dot">·</span>
@@ -8533,7 +8545,7 @@ function openVenue(id) {
       <div class="vd-row-label">${tr('Open-air')}</div>
       <div class="vd-row-sub">${esc(sub)}</div>`));
   }
-  if (v.parking?.note) detail.push(vdRow(icoParking(20), esc(v.parking.note)));
+  if (v.parking?.note) detail.push(vdRow(icoParking(20), esc(venueTextL(v, 'parking'))));
   if (v.contact?.phone) detail.push(vdRow(icoPhone(20), `
     <a href="tel:${esc(v.contact.phone)}" class="vd-phone">${esc(v.contact.phone_display || v.contact.phone)}</a>
     <div class="vd-row-sub">${tr('call to book a table')}</div>`));

@@ -239,8 +239,10 @@
       "start_time": "21:00",
       "price": 1100000,
       "short": "Countdown party at Avani+, 9pm–12:30am. Ticket includes 3 drinks; free with a dinner booking at the hotel",
-      "source_url": "https://vientianeon.com/events/avani-future-funk-countdown-20261231",
-      "verified": false
+      "source_url": "https://www.facebook.com/avanivientiane",
+      "verified": false,
+      "photo": "https://linshdee.com/assets/events/future-funk-2027.jpg",
+      "photo_permission": "not yet asked (Avani+ poster, their Facebook page)"
     },
     {
       "id": "sabaidee-sessions-dec",
@@ -251,9 +253,11 @@
       "repeat": { "weekly": ["thu",  "sat"], "until": "2026-12-31" },
       "start_time": "19:30",
       "price": 0,
-      "short": "Jazz, bossa nova, R&B and pop, 7:30–9pm. Free, book a table on +856 20 2889 2959",
+      "short": "Mina (The Voice Thailand 2026) with her band Beer Bubble: jazz, bossa nova, R&B and pop, 7:30–9pm. Free entry",
       "source_url": "https://vientiane.events/event/MCVpoGog-sabaidee-sessions-live-music-with-mina",
-      "verified": false
+      "verified": false,
+      "photo": "https://linshdee.com/assets/events/sabaidee-mina.jpg",
+      "photo_permission": "not yet asked (Avani+ poster, their Facebook page)"
     },
     {
       "id": "oath-soul-thu",
@@ -339,8 +343,10 @@
       "start_time": "20:00",
       "price": null,
       "short": "Kamala Lommonty (vocals) and Mod Thongsay Duangpaserth (guitar)",
-      "source_url": "https://vientiane.events/event/aYknG-1h-black-magic-duo-soul-jazz-and-blues",
-      "verified": false
+      "source_url": "https://www.facebook.com/CafeIndochine.Vientiane",
+      "verified": false,
+      "photo": "https://linshdee.com/assets/events/black-magic-indochine-dec.jpg",
+      "photo_permission": "not yet asked (Café Indochine December poster, their Facebook page)"
     },
     {
       "id": "booknroll-semi-1219",
@@ -391,6 +397,50 @@
       "short": "New, second-hand and vintage, 1st floor (motorbike-parking entrance), 26–30 Dec",
       "source_url": "https://vientiane.events/event/Xl0qmh4Z-folks-market-year-end-shopping",
       "verified": false
+    },
+    {
+      "id": "black-magic-boxing-1226",
+      "venue_id": "cafe-indochine",
+      "title": "Black Magic: Boxing Day Extravaganza",
+      "title_lo": "Black Magic ຄືນ Boxing Day",
+      "date": "2026-12-26",
+      "start_time": null,
+      "price": null,
+      "short": "Jazz, soul and blues, the last of Café Indochine's December Saturdays",
+      "source_url": "https://www.facebook.com/CafeIndochine.Vientiane",
+      "verified": false,
+      "photo": "https://linshdee.com/assets/events/black-magic-indochine-dec.jpg",
+      "photo_permission": "not yet asked (Café Indochine December poster, their Facebook page)"
+    },
+    {
+      "id": "indochine-salsa-sun",
+      "venue_id": "cafe-indochine",
+      "title": "Salsa Night at Café Indochine",
+      "title_lo": "ຄືນ Salsa ທີ່ Café Indochine",
+      "date": "2026-12-20",
+      "repeat": { "weekly": ["sun"], "until": "2026-12-27" },
+      "start_time": "20:30",
+      "price": null,
+      "short": "Salsa every Sunday, 8:30–11pm",
+      "source_url": "https://www.facebook.com/CafeIndochine.Vientiane",
+      "verified": false,
+      "photo": "https://linshdee.com/assets/events/black-magic-indochine-dec.jpg",
+      "photo_permission": "not yet asked (Café Indochine December poster, their Facebook page)"
+    },
+    {
+      "id": "saloon-friday-chess",
+      "venue_id": "the-saloon",
+      "title": "Friday Chess",
+      "title_lo": "ໝາກຮຸກ ຄືນວັນສຸກ",
+      "date": "2026-12-18",
+      "repeat": { "weekly": ["fri"], "until": null },
+      "start_time": "19:00",
+      "price": null,
+      "short": "Casual chess over a drink, all levels, no partner needed, rules taught",
+      "source_url": "https://www.facebook.com/profile.php?id=61586201171682",
+      "verified": false,
+      "photo": "https://linshdee.com/assets/events/saloon-friday-chess.jpg",
+      "photo_permission": "not yet asked (The Saloon's poster, their Facebook page)"
     }
   ]
 }

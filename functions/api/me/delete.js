@@ -1,4 +1,5 @@
 import { getSessionUser, sessionCookie } from '../_auth.js';
+import { refreshVenueRating } from '../_reviews.js';
 
 // POST /api/me/delete  { confirm: true }
 //
@@ -8,7 +9,8 @@ import { getSessionUser, sessionCookie } from '../_auth.js';
 //
 // What goes: the users row, every session (signs out every device),
 // check-ins, badges, challenges, "How was it?" reactions, quest progress,
-// comments, friendships, venue-owner links, and every photo in the user's
+// comments, reviews (and their reports, and reports they made),
+// friendships, venue-owner links, and every photo in the user's
 // own Cloudinary folder (paisaidee/users/<id>/, the only place avatar
 // uploads can go: see me/avatar.js).
 // What stays: venues the person listed. They're public listings, so the
@@ -42,6 +44,9 @@ export async function onRequest(context) {
     }
 
     const db = context.env.DB, id = user.id;
+    // the places this person reviewed, to recompute their ratings after
+    const reviewed = ((await db.prepare('SELECT DISTINCT venue_id FROM reviews WHERE user_id = ?').bind(id).all()).results || [])
+      .map(r => r.venue_id);
     await db.batch([
       db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
       // before checkins: each vibe report points at one (migrations/020)
@@ -52,10 +57,19 @@ export async function onRequest(context) {
       db.prepare('DELETE FROM user_reactions WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM quest_progress WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM comments WHERE user_id = ?').bind(id),
+      db.prepare('DELETE FROM review_reports WHERE reporter_id = ? OR review_id IN (SELECT id FROM reviews WHERE user_id = ?)').bind(id, id),
+      db.prepare('DELETE FROM reviews WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM friendships WHERE a = ? OR b = ?').bind(id, id),
       db.prepare('DELETE FROM venue_owners WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM users WHERE id = ?').bind(id),
     ]);
+
+    // their stars come off those places' averages too. After the batch, so
+    // a failure here can't undo the deletion; worst case a card shows the
+    // old average until the next review there.
+    for (const vid of reviewed) {
+      try { await refreshVenueRating(context, vid); } catch (e) { console.error('[delete] rating refresh', vid, e); }
+    }
 
     return Response.json({ ok: true }, { headers: { 'Set-Cookie': sessionCookie('', 0) } });
   } catch (e) {

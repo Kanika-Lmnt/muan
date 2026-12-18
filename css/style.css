@@ -5146,3 +5146,72 @@ button.yr-card {
   .hcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); flex-wrap: nowrap; }
   .hcard { max-width: none; min-width: 0; }
 }
+
+/* ---------- reviews on the venue page (renderVenueReviews() in app.js) ----------
+   Stars use the coral accent, the one saturated colour lists are allowed
+   (gold is for rewards and badges only). */
+.vd-reviews { margin-top: 22px; }
+.vd-reviews:empty { display: none; }
+.rv-h { font-size: 15px; font-weight: 700; color: var(--bone); margin-bottom: 10px; }
+.rv-stars { color: var(--flame); letter-spacing: 1px; }
+.rv-sum { display: flex; gap: 18px; align-items: center; padding: 12px 14px; border: 1px solid var(--ink4); border-radius: 14px; }
+.rv-avg { text-align: center; min-width: 76px; }
+.rv-avg-n { font-size: 30px; font-weight: 700; line-height: 1; color: var(--bone); }
+.rv-avg-stars { font-size: 13px; margin-top: 4px; }
+.rv-avg-c { font-size: 11px; color: var(--mute); margin-top: 3px; }
+.rv-bars { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.rv-bar { display: grid; grid-template-columns: 10px 1fr 22px; gap: 8px; align-items: center; font-size: 11px; color: var(--mute); }
+.rv-bar i { display: block; height: 6px; border-radius: 3px; background: var(--ink3); overflow: hidden; }
+.rv-bar b { display: block; height: 100%; background: var(--flame); border-radius: 3px; }
+.rv-bar em { font-style: normal; text-align: right; }
+.rv-empty { font-size: 13px; color: var(--mute); margin: 0 0 4px; }
+.rv-write {
+  margin-top: 10px; width: 100%; min-height: 42px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--flame); background: transparent; color: var(--flame);
+  font-family: var(--font); font-size: 14px; font-weight: 700;
+}
+.rv-list { margin-top: 6px; }
+.rv-item { padding: 14px 0; border-bottom: 1px solid var(--ink4); }
+.rv-item:last-child { border-bottom: none; }
+.rv-hidden { opacity: .6; }
+.rv-top { display: flex; gap: 10px; align-items: center; }
+.rv-av { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: 0 0 34px; }
+.rv-av-initial { display: inline-flex; align-items: center; justify-content: center; background: var(--ink3); color: var(--bone); font-weight: 700; font-size: 14px; }
+.rv-who { min-width: 0; }
+.rv-name { font-size: 13px; font-weight: 700; color: var(--bone); }
+.rv-you { font-size: 10.5px; font-weight: 700; color: var(--flame); margin-left: 4px; }
+.rv-meta { font-size: 11.5px; color: var(--mute); margin-top: 1px; }
+.rv-visited { color: var(--secondary); font-weight: 700; }
+.rv-body { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--bone); white-space: pre-line; overflow-wrap: anywhere; }
+.rv-hidden-note { margin-top: 6px; font-size: 11.5px; color: var(--mute); font-style: italic; }
+.rv-actions { display: flex; gap: 14px; margin-top: 8px; }
+.rv-link { background: none; border: none; padding: 0; cursor: pointer; font-family: var(--font); font-size: 12px; font-weight: 700; color: var(--mute); }
+.rv-link:hover { color: var(--bone); }
+.rv-done { font-size: 12px; color: var(--mute); }
+.rv-more { margin-top: 8px; background: none; border: none; padding: 6px 0; cursor: pointer; font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--flame); }
+.rv-form { margin-top: 12px; padding: 14px; border: 1px solid var(--ink4); border-radius: 14px; }
+.rv-form-h { font-size: 13px; font-weight: 700; color: var(--bone); }
+.rv-pick { display: flex; gap: 4px; margin: 8px 0 10px; }
+.rv-star { background: none; border: none; padding: 2px 4px; cursor: pointer; font-size: 30px; line-height: 1; color: var(--ink4); }
+.rv-star.on { color: var(--flame); }
+.rv-text {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 76px;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--ink4);
+  background: var(--ink2); color: var(--bone); font-family: var(--font); font-size: 14px; line-height: 1.45;
+}
+.rv-form-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 10px; }
+.rv-note { font-size: 11.5px; color: var(--mute); }
+.rv-form-btns { display: flex; gap: 8px; margin-left: auto; }
+.rv-cancel, .rv-post { min-height: 38px; padding: 0 16px; border-radius: 10px; cursor: pointer; font-family: var(--font); font-size: 13.5px; font-weight: 700; }
+.rv-cancel { background: transparent; border: 1px solid var(--ink4); color: var(--bone); }
+.rv-post { background: var(--flame); border: 1px solid var(--flame); color: #fff; }
+.rv-post:disabled { opacity: .45; cursor: default; }
+.vd-rating[role="button"] { cursor: pointer; }
+
+/* Share: an icon on phones (the row is already full at 320px), a labelled
+   button once there's room. */
+.vd-share-lbl { display: none; }
+@media (min-width: 768px) {
+  #shareBtn.vd-btn-icon { flex: 0 0 auto; padding: 0 14px; gap: 7px; }
+  #shareBtn .vd-share-lbl { display: inline; font-size: 14px; font-weight: 700; }
+}

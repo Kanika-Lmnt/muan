@@ -1545,6 +1545,13 @@ body {
      swipe: that gesture is JS-driven (an inline transform on #sheetInner)
      and touch-action governs browser-initiated panning only. */
   touch-action: pan-y;
+  /* Dec 19 2026: overflow-y:auto quietly makes overflow-x auto too, and
+     content 1px wider than the sheet (391 in 390 on an iPhone 13 — the
+     full-bleed sticky covers' -2px edges) turned the whole list into a
+     sideways scroller: a downward swipe that leaned a little drifted left
+     or right on iOS. Nothing in the list is meant to scroll sideways except
+     the rails, which scroll themselves. */
+  overflow-x: hidden; overscroll-behavior-x: none;
 }
 [data-theme="light"] #sheet { box-shadow: 2px 0 16px rgba(90,75,45,.10); }
 #sheetHandle {

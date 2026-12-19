@@ -4972,21 +4972,25 @@ button.vd-myrx-ask {
 .ci-pic { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: start; scroll-snap-stop: always;
   aspect-ratio: 1 / 1; overflow: hidden; border-radius: 20px; background: var(--ink2); }
 .ci-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* a card's scenes stack in the square and cross-fade: most cards have one,
+   two cards play two in turn (bindCheckinDeck) */
+.ci-scene { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease; }
+.ci-scene.act { opacity: 1; }
 /* the cut-out pieces (checkinPicHtml) — sized by width, placed by % */
 .ci-pic img.ci-layer { position: absolute; height: auto; object-fit: fill; }
-.ci-pic.on .ci-layer { animation: .8s cubic-bezier(.22, 1.15, .36, 1) var(--ld, 0s) both; }
+.ci-pic.on .act .ci-layer { animation: .8s cubic-bezier(.22, 1.15, .36, 1) var(--ld, 0s) both; }
 /* off-screen cards keep their pieces hidden, so the next card arrives as
    an empty scene and its pieces come in once it's the one in view —
    rather than showing, vanishing and flying back in */
-.ci-pic:not(.on) .ci-layer { opacity: 0; }
+.ci-pic:not(.on) .ci-layer, .ci-scene:not(.act) .ci-layer { opacity: 0; }
 .mi-slide:not(.in) .ci-layer { animation: none !important; }
-.ci-pic.on .lay-up { animation-name: lay-up; }
-.ci-pic.on .lay-drop { animation-name: lay-drop; animation-timing-function: ease-out; }
-.ci-pic.on .lay-left { animation-name: lay-left; }
-.ci-pic.on .lay-right { animation-name: lay-right; }
-.ci-pic.on .lay-pop { animation-name: lay-pop; }
-.ci-pic.on .lay-unfold { animation-name: lay-unfold; transform-origin: 50% 100%; }
-.ci-pic.on .lay-hand { animation-name: lay-hand; transform-origin: 80% 100%; }
+.ci-pic.on .act .lay-up { animation-name: lay-up; }
+.ci-pic.on .act .lay-drop { animation-name: lay-drop; animation-timing-function: ease-out; }
+.ci-pic.on .act .lay-left { animation-name: lay-left; }
+.ci-pic.on .act .lay-right { animation-name: lay-right; }
+.ci-pic.on .act .lay-pop { animation-name: lay-pop; }
+.ci-pic.on .act .lay-unfold { animation-name: lay-unfold; transform-origin: 50% 100%; }
+.ci-pic.on .act .lay-hand { animation-name: lay-hand; transform-origin: 80% 100%; }
 @keyframes lay-up { from { opacity: 0; transform: translateY(70%); } 40% { opacity: 1; } to { transform: none; } }
 @keyframes lay-drop { from { opacity: 0; transform: translateY(-160%); } 30% { opacity: 1; } 62% { transform: translateY(5%); } 80% { transform: translateY(-4%); } to { transform: none; } }
 @keyframes lay-left { from { opacity: 0; transform: translateX(-130%); } 35% { opacity: 1; } to { transform: none; } }
@@ -5009,7 +5013,7 @@ button.vd-myrx-ask {
    page itself is showing (.mi-slide.in). */
 .ci-fx { position: absolute; inset: 0; pointer-events: none; }
 .ci-fx > span { position: absolute; transform: translate(-50%, -50%); opacity: 0; }
-.ci-pic.on .ci-fx > span, .ci-pic.on .fx-shine i { animation-duration: 3.6s; animation-iteration-count: infinite; animation-delay: calc(var(--d, 0s) + .9s); animation-timing-function: ease-out; }
+.ci-pic.on .act .ci-fx > span, .ci-pic.on .act .fx-shine i { animation-duration: var(--dur, 3.6s); animation-iteration-count: infinite; animation-delay: calc(var(--d, 0s) + .9s); animation-timing-function: ease-out; }
 .mi-slide:not(.in) .ci-fx > span, .mi-slide:not(.in) .fx-shine i { animation: none !important; }
 .fx-chip { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
   padding: 4px 10px; border-radius: 999px; background: #FF5A3C; color: #fff;
@@ -5031,16 +5035,28 @@ button.vd-myrx-ask {
 .fx-shine { position: absolute; width: 66%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
 .fx-shine i { position: absolute; inset: 0; transform: translateX(-110%);
   background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.6) 50%, transparent 62%); }
-.ci-pic.on .fx-rise { animation-name: fx-rise; }
-.ci-pic.on .fx-pop { animation-name: fx-pop; }
-.ci-pic.on .fx-glow { animation-name: fx-pulse; }
-.ci-pic.on .fx-fall { animation-name: fx-fall; animation-timing-function: ease-in; }
-.ci-pic.on .fx-ring { animation-name: fx-ripple; }
-.ci-pic.on .fx-spark { animation-name: fx-twinkle; }
-.ci-pic.on .fx-shine i { animation-name: fx-sweep; animation-timing-function: ease-in-out; }
-.ci-pic.on .fx-hand { animation-name: fx-spin; animation-timing-function: linear; opacity: 1; }
-.ci-pic.on .fx-name { animation-name: fx-name; }
-.ci-pic.on .fx-count { animation-name: fx-count; }
+.ci-pic.on .act .fx-rise { animation-name: fx-rise; }
+.ci-pic.on .act .fx-pop { animation-name: fx-pop; }
+.ci-pic.on .act .fx-glow { animation-name: fx-pulse; }
+.ci-pic.on .act .fx-fall { animation-name: fx-fall; animation-timing-function: ease-in; }
+.ci-pic.on .act .fx-ring { animation-name: fx-ripple; }
+.ci-pic.on .act .fx-spark { animation-name: fx-twinkle; }
+.ci-pic.on .act .fx-shine i { animation-name: fx-sweep; animation-timing-function: ease-in-out; }
+.ci-pic.on .act .fx-hand { animation-name: fx-spin; animation-timing-function: linear; opacity: 1; }
+.ci-pic.on .act .fx-name { animation-name: fx-name; }
+.ci-pic.on .act .fx-count { animation-name: fx-count; }
+.fx-gold { background: #FFC24B; color: #131019; }
+.fx-q { padding: 4px 11px; font-size: 18px; }
+/* the stamp pressed into each space on the café card */
+.fx-stamp { width: 11.5%; aspect-ratio: 1; border-radius: 50%; background: #FF5A3C; color: #FFF3E6;
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(19,16,25,.15); }
+.fx-stamp svg { width: 58%; height: 58%; }
+.ci-pic.on .act .fx-stamp { animation-name: fx-stamp; }
+.ci-pic.on .act .fx-badge { animation-name: fx-badge; }
+@keyframes fx-stamp { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.9) rotate(-30deg); } 5% { opacity: 1; transform: translate(-50%, -50%) scale(.88) rotate(-6deg); }
+  8%, 72% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-12deg); } 78%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1) rotate(-12deg); } }
+@keyframes fx-badge { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 6% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  10%, 60% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 66%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
 @keyframes fx-rise { 0% { opacity: 0; transform: translate(-50%, -10%) scale(.6); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   50% { opacity: 1; transform: translate(-50%, -190%); } 64%, 100% { opacity: 0; transform: translate(-50%, -240%); } }
 @keyframes fx-pop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 10% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }

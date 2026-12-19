@@ -4957,15 +4957,22 @@ button.vd-myrx-ask {
    Labels on the "when and where" points, the venue-page link under the
    action row, and the card it opens (reuses .celebrate / .cel-card). */
 .mi-points .ci-label { color: var(--bone); font-weight: 700; margin-right: 2px; }
-.mi-slide-flame .mi-stage, .mi-slide-checkin-how .mi-stage { height: clamp(170px, 24vh, 230px); }
-.mi-slide-checkin-how .mi-phai-big, .mi-slide-flame .mi-phai-big { width: 90px; }
+/* Dec 19 2026: these two pages have scenes now (assets/welcome), drawn with
+   the subject on the right and kept shorter than the other pages' so the
+   four points still fit under them on a phone */
+.mi-slide-flame .mi-illus, .mi-slide-checkin-how .mi-illus { height: clamp(160px, 26vh, 260px); }
+.mi-slide-flame .mi-illus img, .mi-slide-checkin-how .mi-illus img { object-position: 72% 22%; }
+/* a small picture beside each point, in place of the dot */
+.mi-points li.ci-has-img { display: flex; align-items: center; gap: 12px; padding-left: 0; }
+.mi-points li.ci-has-img::before { display: none; }
+.ci-spot { flex: none; width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
 /* four points is more than the other pages carry: on a short phone the
    list may run under the dots, so these two pages scroll on their own */
 .mi-slide-flame, .mi-slide-checkin-how { overflow-y: auto; padding-bottom: 120px; }
 .ci-why-link { display: block; margin: 8px auto 0; background: none; border: none; padding: 4px 8px;
   font: inherit; font-size: 13px; font-weight: 600; color: var(--flame-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ci-card { text-align: left; max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; }
-.ci-phai { display: block; width: 84px; height: auto; margin: 0 auto 6px; }
+.ci-scene { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: 88% 30%; border-radius: 14px; margin: 0 0 4px; }
 .ci-h { font-size: 18px; font-weight: 700; color: var(--bone); margin-top: 14px; }
 .ci-card .ci-points { max-width: none; margin-top: 8px; }
 .ci-card .cel-done { margin-top: 18px; width: 100%; }

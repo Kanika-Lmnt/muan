@@ -5828,6 +5828,11 @@ function anyVibeTagged() {
 const WELCOME_SLIDES = [
   {
     key: 'hello',
+    // Dec 19 2026 (Kar): the three pages that still showed Phai on a photo
+    // (this one, near, privacy) are picture cards now, each with its own
+    // art — no page repeats another's picture. welcomeSlideHtml() renders
+    // s.pic; the photo / phai fields below are no longer shown.
+    pic: { img: 'hello', title: tr('Cafés, bars and what’s on in Vientiane'), line: tr('Every place added by hand, not scraped off the internet.') },
     photoDark: 'v1788009913/ChatGPT_Image_Aug_29_2026_06_31_59_PM_vivr57',
     photoLight: 'v1788348856/cafecard1_egqeb6',
     phai: 'phai-idle',
@@ -5847,6 +5852,7 @@ const WELCOME_SLIDES = [
   },
   {
     key: 'near',
+    pic: { img: 'near', title: tr('Sorted by distance, with directions'), line: tr('It stays on your phone. It only reaches us when you check in or ask for directions.') },
     photoDark: 'v1788009908/ChatGPT_Image_Aug_29_2026_06_38_56_PM_gmszju',
     photoLight: 'v1788348856/cafecard2_tuubpu',
     phai: 'phai-looking-over',
@@ -5870,6 +5876,7 @@ const WELCOME_SLIDES = [
   // TODO(lao): ຂໍ້ມູນຂອງເຈົ້າ ("your data")
   {
     key: 'privacy',
+    pic: { img: 'privacy', title: tr('Private by default'), line: tr('Places show how many people came, never who.') },
     phai: 'phai-looking-over',
     chip: tr('Private by default'),
     titleLo: 'ຂໍ້ມູນຂອງເຈົ້າ',
@@ -5927,8 +5934,8 @@ function checkinCards() {
       { img: 'private',      title: tr('Nobody sees where you went'),  line: tr('Places only show how many people came, never names.') },
     ] },
     // the closed-then-open pair moved to the app tour (it's what the app
-    // saves you from); here the open scene alone, its pieces coming in
-    { img: 'when-open', fresh: true, title: tr('Check in once you’re there'), line: tr('The place has to be open, and you have to be there. Not before you leave home.') },
+    // saves you from); this card has its own café scene
+    { img: 'cafe', title: tr('Check in once you’re there'), line: tr('The place has to be open, and you have to be there. Not before you leave home.') },
     { img: 'often',   title: tr('Once per place every 4 hours'),     line: tr('Up to 6 places a night. Bar-hopping counts.') },
     { img: 'where',   title: tr('Within {m} m of the place', { m: checkinRadiusShown() }), line: tr('Your phone checks that you’re really there.') },
   ];
@@ -5953,6 +5960,10 @@ function checkinFxHtml(key) {
     regular: stamps.map(([x, y], i) => el('fx-stamp', x, y, flame, i * .35, 6)).join('') + el('fx-chip fx-gold fx-badge', 72, 13, `${star} ${esc(tr('Regular'))}`, 2.0, 6),
     'private-open': el('fx-spark', 15, 25, '', .1) + el('fx-spark', 27, 20, '', .5) + el('fx-spark', 94, 34, '', 1.0),
     private: el('fx-chip fx-name', 70, 24, 'Noy', 0) + el('fx-chip fx-count', 70, 24, `${people} 4`, 0) + el('fx-ring fx-ring-sm', 70, 42, '', 1.1),
+    hello: el('fx-spark', 30, 12, '', .1) + el('fx-spark', 62, 10, '', .7) + el('fx-spark', 86, 12, '', 1.3),
+    near: el('fx-ring fx-ring-sm', 48.8, 18, '', .5) + el('fx-ring fx-ring-sm', 48.8, 18, '', 1.3),
+    privacy: el('fx-ring fx-ring-sm', 45, 38, '', .2) + el('fx-spark', 22, 50, '', .8) + el('fx-spark', 76, 9, '', 1.4),
+    cafe: el('fx-ring fx-ring-sm', 47.5, 36, '', .2) + el('fx-chip fx-pop', 70, 30, `${tick} ${esc(tr('Checked in!'))}`, .6),
     events: el('fx-chip fx-violet fx-pop', 52, 15, esc(tr('Tonight')), .2) + el('fx-note fx-rise', 64, 42, '♪', .5) + el('fx-note fx-rise', 47, 38, '♫', 1.1) + el('fx-note fx-rise', 60, 36, '♪', 1.7),
     reviews: el('fx-star', 57.9, 60, star, .5) + el('fx-chip fx-pop', 82, 19, `${share} ${esc(tr('Share'))}`, 1.1),
     'when-closed': el('fx-chip fx-pop fx-q', 81, 41, '?', .3) + el('fx-ring fx-ring-sm', 42, 65, '', .6),
@@ -5970,6 +5981,10 @@ function checkinFxHtml(key) {
 // are [piece, left %, top %, width %, entrance, delay s]. The fx above
 // start once the pieces have landed (.ci-fx delay in style.css).
 const CHECKIN_LAYERS = {
+  hello: [["0", 0.0, 8.47, 99.72, "up", 0], ["1", 48.06, 0.0, 8.61, "drop", 0.4]],
+  near: [["0", 0.42, 11.25, 99.31, "unfold", 0], ["1", 29.03, 0.28, 36.94, "drop", 0.45]],
+  privacy: [["0", 11.11, 2.5, 75.83, "pop", 0]],
+  cafe: [["0", 1.81, 0.97, 95.14, "up", 0]],
   events: [["0", 3.06, 5.97, 94.17, "up", 0]],
   reviews: [["0", 26.53, 5.42, 39.03, "up", 0], ["1", 3.89, 16.25, 22.64, "pop", 0.4], ["2", 61.53, 27.08, 35.56, "right", 0.25]],
   vote: [["0", 17.5, 27.78, 22.08, "up", 0], ["1", 39.58, 20.42, 20.97, "up", 0.12], ["2", 60.56, 27.78, 21.94, "up", 0.24]],
@@ -6004,7 +6019,7 @@ function checkinPicHtml(key, eager, fresh) {
   return `<img src="assets/welcome/layers/${key}-plate.webp" alt="" width="720" height="720"${lazy} draggable="false">` +
     L.map(([n, x, y, w, how, d], i) => `<img class="ci-layer lay-${how === 'none' && fresh ? (i ? 'up' : 'drop') : how}" src="assets/welcome/layers/${key}-${n}.webp" alt=""${lazy} draggable="false" style="left:${x}%;top:${y}%;width:${w}%;--ld:${d}s">`).join('');
 }
-function checkinDeckHtml(cards = checkinCards()) {
+function checkinDeckHtml(cards = checkinCards(), single = false) {
   return `<div class="ci-deck" data-ci-deck>
     <div class="ci-track" data-ci-track>${cards.map((c, i) => `
       <figure class="ci-pic${i ? '' : ' on'}" data-ci-i="${i}">${(c.scenes || [c]).map((sc, n) => `
@@ -6012,7 +6027,7 @@ function checkinDeckHtml(cards = checkinCards()) {
           <figcaption><b>${esc(sc.title)}</b><span>${esc(sc.line)}</span></figcaption></div>`).join('')}
       </figure>`).join('')}
     </div>
-    <div class="ci-dots" aria-hidden="true">${cards.map((_, i) => `<span class="ci-dot${i ? '' : ' on'}"></span>`).join('')}</div>
+    ${single ? '' : `<div class="ci-dots" aria-hidden="true">${cards.map((_, i) => `<span class="ci-dot${i ? '' : ' on'}"></span>`).join('')}</div>`}
   </div>`;
 }
 // wires one deck: dots follow the swipe; next() moves one card and returns
@@ -6136,6 +6151,16 @@ function welcomeSlideHtml(s, i) {
   if (s.deck) return `<div class="mi-slide mi-slide-deck mi-slide-${s.key}" data-mi-index="${i}">
     <div class="mi-deck-copy"><div class="mi-title${LANG === 'lo' ? ' lao' : ''}">${esc(LANG === 'lo' ? s.titleLo : s.title)}</div></div>
     ${checkinDeckHtml(s.deck === 'app' ? appCards() : checkinCards())}
+  </div>`;
+  const extra0 = s.key === 'near' ? '<div class="mi-loc" data-mi-loc aria-live="polite"></div>'
+    : s.key === 'privacy' ? `<p class="mi-agree">${tr('By using Linshdee you agree to the {links}.', { links: legalLinks() })}</p>`
+    : '';
+  // a page with one picture card: title, the card, then whatever the page
+  // needs under it (the location answer, the privacy points and terms)
+  if (s.pic) return `<div class="mi-slide mi-slide-deck mi-slide-pic mi-slide-${s.key}" data-mi-index="${i}">
+    <div class="mi-deck-copy"><div class="mi-title${LANG === 'lo' ? ' lao' : ''}">${esc(LANG === 'lo' ? s.titleLo : s.title)}</div></div>
+    ${checkinDeckHtml([s.pic], true)}
+    ${s.points || extra0 ? `<div class="mi-pic-extra">${s.points ? `<ul class="mi-points">${s.points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}${extra0}</div>` : ''}
   </div>`;
   const photo = welcomePhoto(s);
   const art = photo

@@ -159,7 +159,7 @@ function initNativeBackButton() {
   const App = NATIVE?.App;
   if (!App) return;
   App.addListener('backButton', () => {
-    if (lightbox) return closeLightbox();
+    if (lightbox) return closeLightbox(true);
     if (wheelPop) return closeWheel();
     if (vibePop) return closeVibePop();
     // the first-run intro: back = the previous page, never a surprise skip
@@ -1040,6 +1040,7 @@ async function boot() {
     // pressing back from a tab is unchanged from before this pass — it
     // still exits, since there was never anything to pop.
     window.addEventListener('popstate', () => {
+      if (lightboxOnPopstate()) return; // back closes an open photo first, nothing else
       if (isMobile() && state.sheetView.type === 'venue' && state.venuePushed) {
         leaveVenue(state.screenBeforeVenue || 'home', true);
       }
@@ -5178,86 +5179,172 @@ function uploadPctHtml(pct) {
 // between photos, tap outside or × to close, Escape on desktop. Requests
 // w_1600 (see cloudinaryUrl()) since this is the one place a photo needs to
 // read at full size, not the thumbnail width every other call site uses.
-let lightbox = null; // { photos, index, ov } while open, else null
+let lightbox = null; // { photos, index, ov, track, pushed } while open, else null
+// Dec 19 2026 rebuild: the photos sit side by side in a scroll-snap strip,
+// so a swipe follows the finger and glides to the next photo (the old viewer
+// swapped the src with no movement at all). Swipe down to close, tap the
+// dark area to close, × to close, and on phones the back button closes just
+// the photo (a history entry is pushed for it) rather than the venue under it.
+// Photos load as they come near (current ±1), each fading in over a shimmer.
+let lightboxSkipPop = false;
+
+function lightboxLoad(i) {
+  if (!lightbox) return;
+  const img = lightbox.track.children[i]?.querySelector('img');
+  if (!img || img.getAttribute('src')) return;
+  img.src = cloudinaryUrl(lightbox.photos[i], 1600);
+}
 
 function lightboxRender() {
   const { photos, index, ov } = lightbox;
-  const img = ov.querySelector('.lightbox-img');
-  img.src = cloudinaryUrl(photos[index], 1600);
-  img.alt = tr('Photo {a} of {b}', { a: index + 1, b: photos.length });
-  ov.querySelector('.lightbox-count').textContent = photos.length > 1 ? `${index + 1} / ${photos.length}` : '';
-  ov.querySelector('.lightbox-prev').hidden = photos.length <= 1;
-  ov.querySelector('.lightbox-next').hidden = photos.length <= 1;
+  const many = photos.length > 1;
+  ov.querySelector('.lightbox-count').textContent = many ? `${index + 1} / ${photos.length}` : '';
+  ov.querySelector('.lightbox-prev').hidden = !many || index === 0;
+  ov.querySelector('.lightbox-next').hidden = !many || index === photos.length - 1;
+  ov.querySelectorAll('.lb-dot').forEach((d, i) => d.classList.toggle('on', i === index));
+  [index, index + 1, index - 1].forEach(lightboxLoad);
 }
 
 function lightboxStep(delta) {
   if (!lightbox) return;
-  lightbox.index = (lightbox.index + delta + lightbox.photos.length) % lightbox.photos.length;
-  lightboxRender();
+  const i = Math.max(0, Math.min(lightbox.photos.length - 1, lightbox.index + delta));
+  if (i === lightbox.index) return;
+  const t = lightbox.track;
+  t.scrollTo({ left: i * t.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
 function lightboxKeydown(e) {
   if (!lightbox) return;
-  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'Escape') closeLightbox(true);
   else if (e.key === 'ArrowLeft') lightboxStep(-1);
   else if (e.key === 'ArrowRight') lightboxStep(1);
 }
 
-function closeLightbox() {
+// byUser: closed by the person (×, backdrop, swipe down, Escape), so the
+// history entry pushed for the viewer is taken back off too. Internal callers
+// (leaveVenue, goHome, a re-open) pass nothing and leave history alone.
+function closeLightbox(byUser) {
   if (!lightbox) return;
-  const { ov } = lightbox;
+  const { ov, pushed } = lightbox;
   document.removeEventListener('keydown', lightboxKeydown);
   ov.classList.remove('show');
-  setTimeout(() => ov.remove(), 200);
+  setTimeout(() => ov.remove(), 220);
   lightbox = null;
+  document.documentElement.classList.remove('lb-open');
+  if (byUser === true && pushed && history.state?.psdPhoto) { lightboxSkipPop = true; history.back(); }
+}
+
+// the browser/hardware back button while the viewer is open: close just the
+// viewer. Returns true when it handled the pop, so the venue's own popstate
+// handler leaves the venue alone.
+function lightboxOnPopstate() {
+  if (lightboxSkipPop) { lightboxSkipPop = false; return true; }
+  if (lightbox) { closeLightbox(); return true; }
+  return false;
 }
 
 // photos: array of stored "<version>/<publicId>" values; index: which one
-// to open on. Safe to call with an empty/missing array (no-ops) so a
-// click handler doesn't need its own guard.
-function openLightbox(photos, index) {
+// to open on; title (optional): the venue's name, shown above the photo.
+// Safe to call with an empty/missing array (no-ops) so a click handler
+// doesn't need its own guard.
+function openLightbox(photos, index, title) {
   if (!photos || !photos.length) return;
   closeLightbox(); // guard against a stray double-open
+  index = Math.max(0, Math.min(photos.length - 1, index || 0));
   const ov = document.createElement('div');
   ov.className = 'lightbox';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', title || tr('Photos'));
+  const many = photos.length > 1;
   ov.innerHTML = `
-    <button type="button" class="lightbox-close" aria-label="${tr('Close')}">✕</button>
+    <div class="lb-top">
+      <div class="lb-title">${title ? esc(title) : ''}</div>
+      <div class="lightbox-count" aria-live="polite"></div>
+      <button type="button" class="lightbox-close" aria-label="${tr('Close')}">✕</button>
+    </div>
+    <div class="lb-track">${photos.map((_, i) => `
+      <div class="lb-slide"><img class="lightbox-img" alt="${esc(tr('Photo {a} of {b}', { a: i + 1, b: photos.length }))}" decoding="async" draggable="false"></div>`).join('')}
+    </div>
     <button type="button" class="lightbox-prev" aria-label="${tr('Previous photo')}">‹</button>
-    <img class="lightbox-img" alt="">
-    <!-- alt is filled in by lightboxRender() once the index is known -->
     <button type="button" class="lightbox-next" aria-label="${tr('Next photo')}">›</button>
-    <div class="lightbox-count"></div>`;
+    ${many && photos.length <= 12 ? `<div class="lb-dots" aria-hidden="true">${photos.map(() => '<span class="lb-dot"></span>').join('')}</div>` : ''}`;
   document.body.appendChild(ov);
-  lightbox = { photos, index, ov };
+  const track = ov.querySelector('.lb-track');
+  lightbox = { photos, index, ov, track, pushed: false };
+  document.documentElement.classList.add('lb-open');
+  track.querySelectorAll('img').forEach(img => {
+    const done = () => img.closest('.lb-slide')?.classList.add('ready');
+    img.addEventListener('load', done);
+    img.addEventListener('error', done);
+  });
+  track.scrollLeft = index * track.clientWidth;
   lightboxRender();
+  if (isMobile()) {
+    try { history.pushState({ ...(history.state || {}), psdPhoto: 1 }, ''); lightbox.pushed = true; } catch (e) {}
+  }
   // double rAF — see showMoodIntro()'s comment; single rAF let this same
   // append+show sequence get stuck mid-transition
-  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('show')));
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ov.classList.add('show');
+    if (lightbox?.ov === ov) track.scrollLeft = index * track.clientWidth; // after layout settles
+  }));
 
-  // tap outside the image (the backdrop itself) closes, same as ×
-  ov.addEventListener('click', (e) => { if (e.target === ov) closeLightbox(); });
-  ov.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
+  // which photo is in view: whichever slide the strip is closest to
+  let raf = 0;
+  track.addEventListener('scroll', () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      if (lightbox?.ov !== ov) return;
+      const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+      if (i !== lightbox.index && i >= 0 && i < photos.length) { lightbox.index = i; lightboxRender(); }
+    });
+  }, { passive: true });
+  // rotating a phone or resizing a window: keep the same photo in view
+  const onResize = () => { if (lightbox?.ov === ov) track.scrollLeft = lightbox.index * track.clientWidth; };
+  window.addEventListener('resize', onResize);
+  ov.addEventListener('transitionend', () => { if (!ov.isConnected) window.removeEventListener('resize', onResize); });
+
+  // tap the dark area (anything that isn't the photo or a button) closes
+  ov.addEventListener('click', (e) => {
+    if (e.target === ov || e.target.classList.contains('lb-slide') || e.target === track || e.target.classList.contains('lb-top')) closeLightbox(true);
+  });
+  ov.querySelector('.lightbox-close').addEventListener('click', () => closeLightbox(true));
   ov.querySelector('.lightbox-prev').addEventListener('click', () => lightboxStep(-1));
   ov.querySelector('.lightbox-next').addEventListener('click', () => lightboxStep(1));
   document.addEventListener('keydown', lightboxKeydown);
 
-  // dy is recorded and compared, not just dx: the old test was |dx| > 40 with
-  // no vertical term at all, so a drag the user meant as vertical — scrolling
-  // the page behind, or just a thumb arcing on its way somewhere — stepped to
-  // the next photo on 40px of sideways drift. Requiring the horizontal
-  // component to exceed the vertical one is the minimum that makes this a
-  // horizontal gesture rather than "any gesture with 40px of x in it".
-  let touchStartX = null, touchStartY = null;
-  ov.addEventListener('touchstart', (e) => {
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
+  // swipe down (or up) to close. The strip is touch-action: pan-x, so the
+  // browser handles sideways swipes itself and leaves vertical ones to us.
+  // The direction is decided once, on the first 10px, so a sideways swipe
+  // that drifts never starts dragging the photo down.
+  let sx = 0, sy = 0, mode = null, dy = 0;
+  const slideNow = () => track.children[lightbox?.index ?? 0];
+  track.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { mode = 'multi'; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; mode = null; dy = 0;
   }, { passive: true });
-  ov.addEventListener('touchend', (e) => {
-    if (touchStartX == null) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    const dy = e.changedTouches[0].clientY - touchStartY;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) lightboxStep(dx > 0 ? -1 : 1);
-    touchStartX = touchStartY = null;
+  track.addEventListener('touchmove', (e) => {
+    if (mode === 'multi' || e.touches.length !== 1) { mode = 'multi'; return; }
+    const x = e.touches[0].clientX - sx, y = e.touches[0].clientY - sy;
+    if (!mode && Math.hypot(x, y) > 10) mode = Math.abs(y) > Math.abs(x) ? 'v' : 'h';
+    if (mode !== 'v') return;
+    dy = y;
+    const s = slideNow();
+    if (s) { s.style.transition = 'none'; s.style.transform = `translateY(${dy}px) scale(${1 - Math.min(Math.abs(dy) / 2000, .08)})`; }
+    ov.style.setProperty('--lb-fade', String(Math.max(0.35, 1 - Math.abs(dy) / 500)));
+  }, { passive: true });
+  track.addEventListener('touchend', () => {
+    if (mode === 'v') {
+      const s = slideNow();
+      if (Math.abs(dy) > 110) closeLightbox(true);
+      else {
+        if (s) { s.style.transition = ''; s.style.transform = ''; }
+        ov.style.removeProperty('--lb-fade');
+      }
+    }
+    mode = null; dy = 0;
   }, { passive: true });
 }
 
@@ -7034,6 +7121,7 @@ function homeDiscoverHeaderHtml() {
         <span class="home-search-ico">${icoSearch(18)}</span>
         <input id="homeSearch" type="search" autocomplete="off" enterkeyhint="search"
           placeholder="${tr('Search places & events')}" aria-label="${tr('Search places and events')}">
+        <button type="button" class="home-search-clear" aria-label="${tr('Clear search')}" hidden>✕</button>
       </label>
     </div>
     <div id="homeBody">
@@ -7904,12 +7992,26 @@ function eventRowHtml(ev) {
 // cleared; the query survives a re-render of Home (a live data refresh, a
 // location fix), though focus does not.
 const searchNorm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// other words people type for a type, in both languages, so "ກາເຟ" finds
+// every café and not only the ones whose name happens to contain it
+const SEARCH_TYPE_WORDS = {
+  cafe: 'cafe café coffee ກາເຟ ຄາເຟ ຄາເຟ່ ຮ້ານກາເຟ',
+  bar: 'bar bars pub ບາ ບາຣ໌ ບາ໌ ຜັບ',
+  restaurant: 'restaurant food ຮ້ານອາຫານ ອາຫານ',
+};
 function wireHomeSearch() {
   const input = document.getElementById('homeSearch');
   if (!input) return;
   input.value = state.homeQuery || '';
-  const run = () => { state.homeQuery = input.value; renderHomeSearchResults(); };
+  const clear = document.querySelector('.home-search-clear');
+  const run = () => {
+    state.homeQuery = input.value; renderHomeSearchResults();
+    if (clear) clear.hidden = !input.value;
+  };
   input.addEventListener('input', run);
+  // our own clear button: the browser's built-in one was a blue × on Android
+  clear?.addEventListener('click', (e) => { e.preventDefault(); input.value = ''; run(); input.focus(); });
+  if (clear) clear.hidden = !input.value;
   input.addEventListener('keydown', e => {
     if (e.key === 'Escape') { input.value = ''; run(); }
     if (e.key === 'Enter') input.blur();
@@ -7926,6 +8028,7 @@ function renderHomeSearchResults() {
   const hit = parts => { const h = searchNorm(parts.join(' ')); return terms.every(t => h.includes(t)); };
   const venues = sortForDisplay(state.venues.filter(v => hit([
     v.name, v.short_name, v.name_lo, v.area, venueTextL(v, 'area'), v.short, venueTextL(v, 'short'), VENUE_TYPE_META[v.type]?.label, VENUE_TYPE_META[v.type]?.label_lo,
+    SEARCH_TYPE_WORDS[v.type],
   ])));
   const events = state.events.filter(ev => hit([ev.title, ev.title_lo, ev.short, ev.short_lo, venueById(ev.venue_id)?.name]));
   const count = [venues.length && plural(venues.length, 'place', 'places'), events.length && plural(events.length, 'event', 'events')].filter(Boolean).join(' · ');
@@ -8997,7 +9100,7 @@ function openVenue(id) {
       const tile = e.target.closest('.collage-tile');
       if (!tile) return;
       const i = [...heroEl.querySelectorAll('.collage-tile')].indexOf(tile);
-      if (i >= 0 && i < photos.length) openLightbox(photos, i);
+      if (i >= 0 && i < photos.length) openLightbox(photos, i, v.name);
     });
   }
   document.getElementById('shareBtn')?.addEventListener('click', () => askAFriend(v));

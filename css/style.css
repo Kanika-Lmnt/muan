@@ -682,7 +682,20 @@ body {
   font-family: var(--font); font-size: 16px; color: var(--bone);
 }
 .home-search input::placeholder { color: var(--secondary); opacity: 1; }
+.home-search input::-webkit-search-cancel-button,
+.home-search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+.home-search-clear {
+  flex: none; width: 28px; height: 28px; margin-right: -6px; border: none; border-radius: 50%;
+  background: var(--ink4); color: var(--bone); font-size: 12px; line-height: 1; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+.home-search-clear[hidden] { display: none; }
+.home-search-clear::after { content: ''; position: absolute; inset: -9px; } /* 46px hit area */
 .home-search:focus-within { box-shadow: inset 0 0 0 2px var(--bone); }
+/* Dec 19 2026: the global input:focus-visible ring (further down) matches
+   any focused text field, touch included, so the search box drew a square
+   black ring inside its own rounded one. The bar's ring is the focus mark. */
+.home-search input:focus-visible { outline: none; }
 
 /* category tiles (homeCategoriesHtml()): rounded squares with a line icon
    and one coral accent, Lao label over English. The whole column — tile
@@ -2323,35 +2336,86 @@ body {
    somehow overlap, and it's always something the user explicitly asked
    for by tapping a photo. */
 .lightbox {
-  position: fixed; inset: 0; z-index: 60; display: flex;
-  align-items: center; justify-content: center;
-  background: rgba(10,8,14,.95);
-  opacity: 0; transition: opacity .18s ease;
+  position: fixed; inset: 0; z-index: 60;
+  /* solid, not 95%: at .95 the page's text showed through behind the photo */
+  background: rgba(6,5,9,var(--lb-fade, 1));
+  opacity: 0; transition: opacity .2s ease;
+  touch-action: none; overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
 }
 .lightbox.show { opacity: 1; }
-.lightbox-img {
-  max-width: 92vw; max-height: 86vh; width: auto; height: auto;
-  object-fit: contain; border-radius: 4px;
-  -webkit-user-drag: none; user-select: none;
+html.lb-open, html.lb-open body { overflow: hidden; }
+.lb-top {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 18px;
+  background: linear-gradient(rgba(6,5,9,.7), rgba(6,5,9,0));
+  color: #fff; font-family: var(--font);
 }
-.lightbox-close, .lightbox-prev, .lightbox-next {
-  position: absolute; border: none; border-radius: 50%;
-  background: rgba(255,255,255,.12); color: #fff; cursor: pointer;
+.lb-title {
+  flex: 1; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.3;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lightbox-count { font-size: 12.5px; font-weight: 700; color: rgba(255,255,255,.75); font-variant-numeric: tabular-nums; }
+.lb-track {
+  position: absolute; inset: 0; display: flex;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: none; touch-action: pan-x pinch-zoom;
+}
+.lb-track::-webkit-scrollbar { display: none; }
+.lb-slide {
+  flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always;
   display: flex; align-items: center; justify-content: center;
+  padding: calc(56px + env(safe-area-inset-top, 0px)) 0 calc(44px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box; position: relative;
+  transition: transform .22s ease;
 }
-/* single-photo venues hide prev/next via the [hidden] attribute (see
-   lightboxRender() in app.js) — same UA-stylesheet-vs-author-display
-   conflict as .ed-photo-confirm above, same fix */
+/* a soft shimmer where the photo will be, until it arrives */
+.lb-slide::before {
+  content: ''; position: absolute; width: 56%; aspect-ratio: 4 / 3; border-radius: 10px;
+  background: linear-gradient(100deg, rgba(255,255,255,.04) 30%, rgba(255,255,255,.10) 50%, rgba(255,255,255,.04) 70%);
+  background-size: 200% 100%; animation: lb-shimmer 1.2s linear infinite;
+}
+.lb-slide.ready::before { display: none; }
+@keyframes lb-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.lightbox-img {
+  max-width: 100%; max-height: 100%; width: auto; height: auto;
+  object-fit: contain; display: block;
+  opacity: 0; transition: opacity .25s ease;
+  -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none;
+}
+.lb-slide.ready .lightbox-img { opacity: 1; }
+.lightbox-close, .lightbox-prev, .lightbox-next {
+  border: none; border-radius: 50%;
+  background: rgba(255,255,255,.14); color: #fff; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font); line-height: 1;
+}
+/* single-photo venues and the first/last photo hide prev/next via the
+   [hidden] attribute (see lightboxRender() in app.js) — same
+   UA-stylesheet-vs-author-display conflict as .ed-photo-confirm above */
 .lightbox-prev[hidden], .lightbox-next[hidden] { display: none; }
-.lightbox-close { top: 14px; right: 14px; width: 40px; height: 40px; font-size: 18px; }
-.lightbox-prev, .lightbox-next { top: 50%; transform: translateY(-50%); width: 44px; height: 44px; font-size: 24px; }
-.lightbox-prev { left: 12px; }
-.lightbox-next { right: 12px; }
-.lightbox-count {
-  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-  color: rgba(255,255,255,.7); font-size: 12px; font-weight: 700; font-family: var(--font);
+.lightbox-close { flex: none; width: 40px; height: 40px; font-size: 17px; }
+.lightbox-prev, .lightbox-next {
+  position: absolute; z-index: 2; top: 50%; transform: translateY(-50%);
+  width: 46px; height: 46px; font-size: 26px; padding-bottom: 3px;
 }
-@media (prefers-reduced-motion: reduce) { .lightbox { transition: none; } }
+.lightbox-prev { left: 14px; }
+.lightbox-next { right: 14px; }
+/* phones swipe: arrows there only covered the photo */
+@media (hover: none) and (pointer: coarse) { .lightbox-prev, .lightbox-next { display: none; } }
+.lb-dots {
+  position: absolute; left: 0; right: 0; z-index: 2;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex; justify-content: center; gap: 6px; pointer-events: none;
+}
+.lb-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.35); transition: background .2s, transform .2s; }
+.lb-dot.on { background: #fff; transform: scale(1.25); }
+@media (prefers-reduced-motion: reduce) {
+  .lightbox, .lightbox-img, .lb-slide, .lb-dot { transition: none; }
+  .lb-slide::before { animation: none; }
+}
 
 .celebrate {
   position: fixed; inset: 0; z-index: 50; display: flex;
@@ -2750,7 +2814,7 @@ body {
   color: var(--bone); text-decoration: underline;
 }
 .adm-coords { display: flex; gap: 8px; margin-top: 8px; }
-.adm-coords .ed-input { font-size: 13px; padding: 9px 11px; }
+.adm-coords .ed-input { font-size: 16px; padding: 9px 11px; }
 .adm-actions { margin-top: 10px; }
 .adm-reject-panel { margin-top: 10px; }
 
@@ -3825,7 +3889,7 @@ body:has(#sheet.collapsed) #sheetToggle { left: 0; }
 .ed-input, .ed-textarea {
   width: 100%; background: var(--ink3); border: 1px solid var(--ink4);
   border-radius: 12px; padding: 11px 13px; font-family: var(--font);
-  font-size: 14px; color: var(--bone);
+  font-size: 16px; color: var(--bone); /* 16px: under that iOS zooms on tap */
 }
 .ed-input:focus, .ed-textarea:focus, .ed-hfrom:focus, .ed-hto:focus {
   outline: none; border-color: var(--flame);
@@ -5430,8 +5494,13 @@ button.yr-card {
 .rv-text {
   width: 100%; box-sizing: border-box; resize: vertical; min-height: 76px;
   padding: 10px 12px; border-radius: 10px; border: 1px solid var(--ink4);
-  background: var(--ink2); color: var(--bone); font-family: var(--font); font-size: 14px; line-height: 1.45;
+  background: var(--ink2); color: var(--bone); font-family: var(--font); font-size: 16px; line-height: 1.45;
 }
+/* 16px above, not 14: under 16px iOS zooms the page when the box is
+   tapped. The focus mark is the border and a soft halo, not the global
+   square outline, which sat badly on the rounded corners. */
+.rv-text:focus, .rv-text:focus-visible { outline: none; border-color: var(--flame); box-shadow: 0 0 0 3px rgba(255,90,60,.18); }
+html[lang="lo"] .rv-text { line-height: 1.6; }
 .rv-form-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 10px; }
 .rv-note { font-size: 11.5px; color: var(--mute); }
 .rv-form-btns { display: flex; gap: 8px; margin-left: auto; }

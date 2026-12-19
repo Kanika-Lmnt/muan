@@ -105,6 +105,7 @@ window.LO_STRINGS = {
   "Checking in…": "ກຳລັງເຊັກອິນ…",
   "Choose your avatar": "ເລືອກໂຕແທນຂອງເຈົ້າ",
   "Close": "ປິດ",
+  "Clear search": "ລຶບຄຳຄົ້ນຫາ",
   "Close to you": "ໃກ້ຂ້ອຍ",
   "Closed": "ປິດ",
   "closed": "ປິດ",

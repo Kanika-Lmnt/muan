@@ -5855,29 +5855,15 @@ const WELCOME_SLIDES = [
     title: tr('Close to you'),
     body: tr('Turn on location to sort places by distance and get directions. It stays on your phone, and only reaches us when you check in or ask for directions.'),
   },
-  // Dec 18 2026: one dense sentence became two pages, because "why should
-  // I check in?" was the question Kar's friends asked most. Same text as
-  // the "Why check in?" card on a venue page (openCheckinHelp()), from one
-  // source, checkinHelp(), so the two can never disagree.
+  // Dec 19 2026: the check-in explanation is a deck of 8 picture cards,
+  // each with a short headline the app writes over the picture (Kar: words
+  // on pictures, swiped through, instead of a list). Same deck as the "Why
+  // check in?" card on a venue page — checkinDeckHtml() / CHECKIN_CARDS.
   {
-    key: 'flame',
-    // the scenes for the two check-in pages are self-hosted (assets/welcome),
-    // generated Dec 19 2026 in the same retro-poster style as the others
-    photoDark: 'assets/welcome/why-night.webp',
-    photoLight: 'assets/welcome/why-day.webp',
-    phai: 'phai-idle',
+    key: 'checkin',
     titleLo: 'ເຊັກອິນໄປເພື່ອຫຍັງ?',
     title: tr('Why check in?'),
-    points: () => checkinHelp().why,
-  },
-  {
-    key: 'checkin-how',
-    photoDark: 'assets/welcome/where-night.webp',
-    photoLight: 'assets/welcome/where-day.webp',
-    phai: 'phai-looking-over',
-    titleLo: 'ເຊັກອິນຕອນໃດ, ຢູ່ໃສ?',
-    title: tr('When and where'),
-    points: () => [...checkinHelp().when, ...checkinHelp().where],
+    deck: true,
   },
   // Nov 2026: what a person should know before they hand over location and
   // a Google account, and the one place the terms and privacy policy are
@@ -5909,38 +5895,69 @@ function checkinRadiusShown() {
   // wording only, the server still decides every check-in
   return state.checkinRadiusM || 150;
 }
-function checkinHelp() {
+// The 8 cards, in the order they're swiped. Every claim is a rule the
+// server enforces — functions/api/checkin.js (radius, 4 hours per place,
+// 6 a night, must be open, 25 embers), _challenges.js (+50), _regulars.js
+// (5 visits) and the top-places list (people_30d) — so change them together.
+// Pictures: assets/welcome/spot-*.webp (generated Dec 19 2026, retro-poster
+// style, no lettering in them; the words are always ours, in both languages).
+function checkinCards() {
+  return [
+    { img: 'vote',    title: tr('Your check-in is a vote'),          line: tr('“Where Vientiane went this month” is ranked only by real check-ins.') },
+    { img: 'embers',  title: tr('Your nights add up'),               line: tr('+25 embers for a new place. Level up and keep your flame lit.') },
+    { img: 'badges',  title: tr('Badges and regulars'),              line: tr('+50 for the monthly challenge. 5 visits makes you a regular.') },
+    { img: 'private', title: tr('Nobody sees where you went'),       line: tr('Places only show how many people came, never names.') },
+    { img: 'when',    title: tr('When: once you’ve arrived'),        line: tr('The place has to be open. Not before you leave home.') },
+    { img: 'often',   title: tr('Once per place every 4 hours'),     line: tr('Up to 6 places a night. Bar-hopping counts.') },
+    { img: 'where',   title: tr('Within {m} m of the place', { m: checkinRadiusShown() }), line: tr('Your phone checks that you’re really there.') },
+    { img: 'tap',     title: tr('Tap Check in'),                     line: tr('First time? Sign in with Google from the You tab. It’s free.') },
+  ];
+}
+function checkinDeckHtml() {
+  const cards = checkinCards();
+  return `<div class="ci-deck" data-ci-deck>
+    <div class="ci-track" data-ci-track>${cards.map((c, i) => `
+      <figure class="ci-pic" data-ci-i="${i}">
+        <img src="assets/welcome/spot-${c.img}.webp" alt="" width="720" height="720" ${i < 2 ? '' : 'loading="lazy"'} draggable="false">
+        <figcaption><b>${esc(c.title)}</b><span>${esc(c.line)}</span></figcaption>
+      </figure>`).join('')}
+    </div>
+    <div class="ci-dots" aria-hidden="true">${cards.map((_, i) => `<span class="ci-dot${i ? '' : ' on'}"></span>`).join('')}</div>
+  </div>`;
+}
+// wires one deck: dots follow the swipe; next() moves one card and returns
+// false once it's on the last (so a Next button can move on past the deck)
+function bindCheckinDeck(deck, onChange) {
+  const track = deck.querySelector('[data-ci-track]');
+  const dots = [...deck.querySelectorAll('.ci-dot')];
+  const count = dots.length;
+  const index = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  let raf = null;
+  track.addEventListener('scroll', () => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = null;
+      const i = index();
+      dots.forEach((d, n) => d.classList.toggle('on', n === i));
+      onChange?.(i, count);
+    });
+  }, { passive: true });
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   return {
-    // img: a small picture beside each point (assets/welcome/spot-*.webp)
-    why: [
-      { img: 'vote', text: tr('Your check-in is a vote. “Where Vientiane went this month” is ranked only by real check-ins, so you help everyone find the good places.') },
-      { img: 'embers', text: tr('Your nights out add up: a new place earns 25 embers, embers raise your level, and going out once a month keeps your flame lit.') },
-      { img: 'badges', text: tr('Unlock badges, finish the monthly challenge for +50 embers, and after 5 visits to one place you’re a regular there.') },
-      { img: 'private', text: tr('Nobody sees where you went. Places only show how many people came, never names.') },
-    ],
-    when: [
-      { img: 'when', label: tr('When'), text: tr('Once you’ve arrived and the place is open, not before you leave home.') },
-      { img: 'often', label: tr('How often'), text: tr('Once per place every 4 hours, up to 6 places a night. Moving on to the next bar counts too.') },
-    ],
-    where: [
-      { img: 'where', label: tr('Where'), text: tr('At the place itself, within {m} m. Your phone’s location checks that you’re really there.', { m: checkinRadiusShown() }) },
-      { img: 'tap', label: tr('How'), text: tr('Open the place in the app and tap Check in. First time? Sign in with Google from the You tab. It’s free.') },
-    ],
+    count, index,
+    atEnd: () => index() >= count - 1,
+    next() {
+      const i = index();
+      if (i >= count - 1) return false;
+      track.scrollTo({ left: (i + 1) * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
+      return true;
+    },
   };
 }
-function checkinPointsHtml(points, cls) {
-  return `<ul class="${cls}">${points.map(p => {
-    if (typeof p === 'string') return `<li>${esc(p)}</li>`;
-    const label = p.label ? `<b class="ci-label">${esc(p.label)}</b> ` : '';
-    if (!p.img) return `<li>${label}${esc(p.text)}</li>`;
-    return `<li class="ci-has-img"><img class="ci-spot" src="assets/welcome/spot-${p.img}.webp" alt="" width="96" height="96" loading="lazy"><span>${label}${esc(p.text)}</span></li>`;
-  }).join('')}</ul>`;
-}
-// the same explainer as a card, from the "Why check in?" link under a venue's
+// the same deck as a card, from the "Why check in?" link under a venue's
 // Check in button: the welcome pages are shown once, and people who skipped
 // them were the ones asking
 function openCheckinHelp() {
-  const h = checkinHelp();
   const ov = document.createElement('div');
   ov.className = 'celebrate ci-help';
   ov.setAttribute('role', 'dialog');
@@ -5948,17 +5965,18 @@ function openCheckinHelp() {
   ov.setAttribute('aria-label', tr('Why check in?'));
   ov.innerHTML = `
     <div class="cel-card ci-card">
-      <img class="ci-scene" src="assets/welcome/${state.theme === 'light' ? 'why-day' : 'why-night'}.webp" alt="" width="1200" height="800">
       <div class="ci-h">${tr('Why check in?')}</div>
-      ${checkinPointsHtml(h.why, 'mi-points ci-points')}
-      <div class="ci-h">${tr('When and where')}</div>
-      ${checkinPointsHtml([...h.when, ...h.where], 'mi-points ci-points')}
-      <button class="btn cel-done" data-ci-done>${tr('Got it')}</button>
+      ${checkinDeckHtml()}
+      <button class="btn cel-done" data-ci-next>${tr('Next')}</button>
     </div>`;
   document.body.appendChild(ov);
   requestAnimationFrame(() => ov.classList.add('show'));
   const close = () => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 250); };
-  ov.querySelector('[data-ci-done]').addEventListener('click', close);
+  const btn = ov.querySelector('[data-ci-next]');
+  const deck = bindCheckinDeck(ov.querySelector('[data-ci-deck]'), (i, n) => {
+    btn.textContent = i >= n - 1 ? tr('Got it') : tr('Next');
+  });
+  btn.addEventListener('click', () => { if (!deck.next()) close(); });
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
 }
 
@@ -5992,6 +6010,10 @@ function legalLinks() {
 }
 
 function welcomeSlideHtml(s, i) {
+  if (s.deck) return `<div class="mi-slide mi-slide-${s.key}" data-mi-index="${i}">
+    <div class="mi-deck-copy"><div class="mi-title${LANG === 'lo' ? ' lao' : ''}">${esc(LANG === 'lo' ? s.titleLo : s.title)}</div></div>
+    ${checkinDeckHtml()}
+  </div>`;
   const photo = welcomePhoto(s);
   const art = photo
     ? `<div class="mi-illus"><img src="${esc(cloudinaryUrl(photo, 800))}" alt="" loading="eager"></div>
@@ -6011,7 +6033,6 @@ function welcomeSlideHtml(s, i) {
     <div class="mi-copy">
       <div class="mi-title${LANG === 'lo' ? ' lao' : ''}">${esc(LANG === 'lo' ? s.titleLo : s.title)}</div>
       ${s.body ? `<p class="mi-sub">${esc(s.body)}</p>` : ''}
-      ${s.points ? checkinPointsHtml(typeof s.points === 'function' ? s.points() : s.points, 'mi-points') : ''}
       ${extra}
     </div>
   </div>`;
@@ -6182,6 +6203,10 @@ function showMoodIntro({ startAtMood = false } = {}) {
   const laterBtn = ov.querySelector('[data-mi-later]');
   const actions = ov.querySelector('.mi-actions');
   const locBox = ov.querySelector('[data-mi-loc]');
+  // the check-in page's card deck: Next walks its cards before moving on
+  const deckIndex = WELCOME_SLIDES.findIndex(s => s.deck);
+  const deckEl = ov.querySelector('.mi-slide [data-ci-deck]');
+  const deck = deckEl ? bindCheckinDeck(deckEl) : null;
 
   const currentIndex = () => Math.round(viewport.scrollLeft / viewport.clientWidth);
   const goTo = (i) => viewport.scrollTo({ left: i * viewport.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
@@ -6333,6 +6358,7 @@ function showMoodIntro({ startAtMood = false } = {}) {
     const idx = currentIndex();
     if (idx === nearIndex && locState === 'idle') { askLocation(); return; }
     if (idx >= lastIndex) { logMoodPick('dismissed'); finish(); return; }
+    if (idx === deckIndex && deck?.next()) return;
     goTo(idx + 1);
   });
   laterBtn.addEventListener('click', () => goTo(nearIndex + 1));

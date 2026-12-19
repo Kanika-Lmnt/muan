@@ -4339,6 +4339,92 @@ function sortEditorial(list) {
   });
 }
 
+/* ---------- Recommended, by time of day and where people head (Dec 19 2026) ----------
+   Most people never check in, so "most visited" also counts anonymous taps
+   on Directions / Call / Google Maps (logTap() -> /api/tap -> taps_30d,
+   migrations/023). The list changes with the clock:
+     - open now first; opening within the hour still qualifies, lower;
+       closing within 45 minutes drops back; closed places are left out
+     - the time of day favours a type: cafés in the morning and afternoon,
+       bars from late afternoon into the night
+     - then how many people head there (taps) and check in (people_30d,
+       both only present from 3 up), Kar's picks get a nudge, and a place
+       with real photos beats one without
+   Returns [] when too few places qualify, and the caller falls back to
+   Kar's picks — Recommended is never an empty box. */
+const RECO_MAX = 8;
+const RECO_NOTE = { morning: 'open this morning', afternoon: 'open this afternoon', evening: 'for this evening', night: 'still open tonight' };
+function dayPart(d = new Date()) {
+  const h = d.getHours();
+  if (h >= 5 && h < 11) return 'morning';
+  if (h >= 11 && h < 16) return 'afternoon';
+  if (h >= 16 && h < 21) return 'evening';
+  return 'night';
+}
+const RECO_TYPE_FIT = {
+  morning:   { cafe: 4, restaurant: 1, bar: -3, venue: 0 },
+  afternoon: { cafe: 3, restaurant: 1, bar: 0, venue: 0 },
+  evening:   { cafe: 0, restaurant: 1, bar: 3, venue: 0 },
+  night:     { cafe: -1, restaurant: 0, bar: 4, venue: 0 },
+};
+function minsUntilClose(v) {
+  const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+  const y = parseHours(v.hours?.[DAYS[(now.getDay() + 6) % 7]]);
+  if (y && y.close > 1440 && mins < y.close - 1440) return y.close - 1440 - mins;
+  const t = parseHours(v.hours?.[DAYS[now.getDay()]]);
+  return t ? t.close - mins : null;
+}
+function recoJitter(id) {
+  const seed = `${id}|${new Date().toDateString()}|${dayPart()}`;
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return ((h >>> 0) % 1000) / 1000 * 1.5;
+}
+function recommendedVenues(matchType) {
+  const fit = RECO_TYPE_FIT[dayPart()];
+  const picks = new Set(state.picks?.venue_ids || []);
+  const scored = [];
+  for (const v of state.venues) {
+    if (v.pin_status === 'pending' || v.status === 'closed' || v.status === 'opening-soon' || !matchType(v)) continue;
+    const st = openStatus(v);
+    let score;
+    if (st.open) {
+      score = 6;
+      const left = minsUntilClose(v);
+      if (left != null && left < 45) score -= 4;
+    } else if (st.openingSoon) score = 2;
+    else continue;
+    score += fit[v.type] ?? 0;
+    score += 1.6 * Math.log2(1 + (v.taps_30d || 0));
+    score += 2 * Math.log2(1 + (v.people_30d || 0));
+    if (picks.has(v.id)) score += 2;
+    const n = (v.photos || []).length;
+    score += n >= 2 ? 1 : n === 1 ? 0 : -3;
+    if (v.rating && v.review_count >= 3) score += (v.rating - 3.5);
+    // a small shuffle that changes every day part, so places with the same
+    // score take turns instead of the data file's order always winning
+    score += recoJitter(v.id);
+    scored.push([score, v]);
+  }
+  scored.sort((a, b) => b[0] - a[0]);
+  return scored.length >= 3 ? scored.slice(0, RECO_MAX).map(x => x[1]) : [];
+}
+
+// "someone is heading here" — once per venue + kind per device per day,
+// fire-and-forget. See functions/api/tap.js.
+function logTap(venueId, kind) {
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    const key = `psd-tap-${kind}-${venueId}`;
+    if (localStorage.getItem(key) === day) return;
+    localStorage.setItem(key, day);
+  } catch (e) {}
+  try {
+    fetch('/api/tap', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ venue_id: venueId, kind }) }).catch(() => {});
+  } catch (e) {}
+}
+
 function parseHours(str) {
   if (!str) return null;
   const [a, b] = str.split('-');
@@ -8384,15 +8470,43 @@ function renderHomeSheet() {
       (railed ? `<div class="fire-rail">${cards}</div>` : cards);
   }
 
-  const pickVenuesQ = sortEditorial(pickVenues);
+  // Recommended follows the clock and where people head (recommendedVenues()
+  // above); Kar's picks are the fallback when too few places are open
+  const reco = showVenueSections ? recommendedVenues(matchType) : [];
+  const pickVenuesQ = reco.length ? reco : sortEditorial(pickVenues);
   if (showVenueSections && pickVenuesQ.length) {
     rendered = true;
     const railed = mobile && ON_FIRE_CAROUSEL;
     const fireCards = pickVenuesQ.map(v => railed ? railCardHtml(v) : bigCard(v, venueLine(v, esc(venueTextL(v, 'area'))))).join('');
     // was 'On fire · ໄຟລຸກ'; renamed ແນະນຳ (recommended) on 13 Nov 2026 at Kar's call
-    html += secH('Recommended · ແນະນຳ', esc(pickLang(state.picks?.note_en || '', state.picks?.note_lo))) +
+    const recoNote = reco.length ? tr(RECO_NOTE[dayPart()]) : esc(pickLang(state.picks?.note_en || '', state.picks?.note_lo));
+    html += secH('Recommended · ແນະນຳ', recoNote) +
       (railed ? `<div class="fire-rail">${fireCards}</div>` : fireCards) +
-      `<div style="font-size:10.5px;color:var(--secondary);margin-top:8px;">${tr('picked by us, not ranked by check-ins')}</div>`;
+      `<div style="font-size:10.5px;color:var(--secondary);margin-top:8px;">${tr(reco.length ? 'changes with the time of day and where people are heading' : 'picked by us, not ranked by check-ins')}</div>`;
+  }
+
+  // Cafés and Bars right under Recommended (Dec 19 2026), as two rails with
+  // See all. Which comes first follows the clock: cafés by day, bars from
+  // late afternoon. Open places first, then where people head and photos;
+  // anything already in Recommended is left out so the rails show more.
+  if (f === 'all' && !state.homeQuery) {
+    const shown = new Set(pickVenuesQ.map(v => v.id));
+    const rail = (type, label) => {
+      const list = state.venues.filter(v => v.type === type && v.pin_status !== 'pending' && v.status !== 'closed' && !shown.has(v.id))
+        .map(v => {
+          const st = openStatus(v), n = (v.photos || []).length;
+          return [(st.open ? 6 : st.openingSoon ? 3 : 0) + 1.6 * Math.log2(1 + (v.taps_30d || 0)) +
+            2 * Math.log2(1 + (v.people_30d || 0)) + (n >= 2 ? 1 : n ? 0 : -3), v];
+        })
+        .sort((a, b) => b[0] - a[0]).slice(0, 10).map(x => x[1]);
+      if (list.length < 3) return '';
+      const seeAll = `<button type="button" class="sec-see-all" data-see-all="${type}">${tr('See all')}</button>`;
+      return secH(label, seeAll) + `<div class="fire-rail">${list.map(railCardHtml).join('')}</div>`;
+    };
+    const cafes = rail('cafe', 'Cafés · ຄາເຟ'), bars = rail('bar', 'Bars · ບາຣ໌');
+    const dayFirst = ['morning', 'afternoon'].includes(dayPart());
+    const both = dayFirst ? cafes + bars : bars + cafes;
+    if (both) { rendered = true; html += both; }
   }
 
   if (f === 'all' && !state.homeQuery) {
@@ -9159,7 +9273,9 @@ function openVenue(id) {
   }
 
   const dirBtn = document.getElementById('dirBtn');
-  if (dirBtn) dirBtn.addEventListener('click', () => toggleRoute(v));
+  if (dirBtn) dirBtn.addEventListener('click', () => { if (dirBtn.dataset.showing !== '1') logTap(v.id, 'directions'); toggleRoute(v); });
+  document.querySelector('#sheetInner .vd-phone')?.addEventListener('click', () => logTap(v.id, 'call'));
+  document.getElementById('vdMapsLink')?.addEventListener('click', () => logTap(v.id, 'maps'));
 
   if (hasStickyRoute) {
     // rebuilding the sheet's HTML wiped dirBtn's dataset and label — put

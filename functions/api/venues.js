@@ -79,6 +79,20 @@ async function handleGet(context) {
     ).bind(since30).all();
     const people30 = new Map(visitRows.results.map((r) => [r.venue_id, r.people]));
 
+    // Directions / Call / Google Maps taps in the last 30 days
+    // (migrations/023, functions/api/tap.js) — anonymous counts of people
+    // heading somewhere, which rank Recommended in js/app.js. In its own
+    // try: a missing table (migration not run yet) must not take the whole
+    // venue list down, which is what happened with 008 and 010.
+    let taps30 = new Map();
+    try {
+      const since = new Date(Date.now() + 7 * 3600 * 1000 - 30 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+      const tapRows = await db.prepare(
+        'SELECT venue_id, SUM(n) AS n FROM venue_taps WHERE day >= ? GROUP BY venue_id'
+      ).bind(since).all();
+      taps30 = new Map(tapRows.results.map((r) => [r.venue_id, r.n]));
+    } catch (e) { console.error('[venues] taps', e); }
+
     const venues = rows.results.map((r) => {
       const v = {
         id: r.id,
@@ -138,6 +152,8 @@ async function handleGet(context) {
       // never shows fewer than 3 anyway (TOP_MIN_PEOPLE in js/app.js); this
       // keeps the raw API from saying it either.
       if ((people30.get(r.id) || 0) >= 3) v.people_30d = people30.get(r.id);
+      // same floor of 3 as people_30d
+      if ((taps30.get(r.id) || 0) >= 3) v.taps_30d = taps30.get(r.id);
       return v;
     });
 

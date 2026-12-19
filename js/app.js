@@ -207,6 +207,7 @@ const state = {
   tracking: null,
   trackWatchId: null,
   cafeTab: 'recommended', // 'recommended' | 'all' — sub-tab inside the Cafes filter
+  barTab: 'recommended',  // same for Bars (Dec 19 2026: Kar wanted Bars to look like Cafés)
   distanceFilterM: null,  // null (Any) | 500 | 1000 | 3000 | 5000 — see withinDistance()
   homeQuery: '',          // the Discover search box — see wireHomeSearch()
   ownPending: [],         // this owner's own pending submissions — see publicVenues()
@@ -8140,23 +8141,29 @@ function renderHomeSheet() {
     html += typeTopListHtml(f, secH);
     html += secH(label);
 
-    const cafeTab = state.cafeTab || 'recommended';
-    if (f === 'cafe') {
+    // Cafés and Bars both open on a photo view (big collage cards) with a
+    // switch to the plain list of every place of that type
+    const photoTypes = { cafe: 'cafeTab', bar: 'barTab' };
+    const tabKey = photoTypes[f];
+    const photoTab = tabKey ? (state[tabKey] || 'recommended') : 'all';
+    if (tabKey) {
+      const allLabel = f === 'cafe' ? tr('All cafés') : tr('All bars');
       html += `
         <div class="seg" role="tablist">
-          <button class="seg-btn ${cafeTab === 'recommended' ? 'on' : ''}" data-cafe-tab="recommended" role="tab" aria-selected="${cafeTab === 'recommended'}">${tr('Photos')}</button>
-          <button class="seg-btn ${cafeTab === 'all' ? 'on' : ''}" data-cafe-tab="all" role="tab" aria-selected="${cafeTab === 'all'}">${tr('All cafés')}</button>
+          <button class="seg-btn ${photoTab === 'recommended' ? 'on' : ''}" data-photo-tab="recommended" data-tab-key="${tabKey}" role="tab" aria-selected="${photoTab === 'recommended'}">${tr('Photos')}</button>
+          <button class="seg-btn ${photoTab === 'all' ? 'on' : ''}" data-photo-tab="all" data-tab-key="${tabKey}" role="tab" aria-selected="${photoTab === 'all'}">${allLabel}</button>
         </div>`;
     }
     const typePool = state.venues.filter(v => v.type === f && withinDistance(v));
     html += `<div class="filter-row">${openToggleHtml(typePool)}</div>`;
     html += distanceRowHtml();
 
-    if (f === 'cafe' && cafeTab === 'recommended') {
-      // cafés with enough photos for a collage card to be worth showing —
-      // pending venues excluded, same as On fire/Busy spots above
+    if (tabKey && photoTab === 'recommended') {
+      // places with enough photos for a collage card to be worth showing —
+      // pending venues excluded, same as On fire/Busy spots above. The rest
+      // are on the "All" switch.
       const cafeGallery = sortForDisplay(state.venues
-        .filter(v => v.type === 'cafe' && v.pin_status !== 'pending' && (v.photos?.length || 0) >= 2 && passesFilters(v))
+        .filter(v => v.type === f && v.pin_status !== 'pending' && (v.photos?.length || 0) >= 2 && passesFilters(v))
         .sort((a, b) => (b.photos.length - a.photos.length) ||
           (a.short_name || a.name).localeCompare(b.short_name || b.name)));
       if (!cafeGallery.length) {
@@ -9890,9 +9897,9 @@ function setSheet(html) {
       renderHomeSheet();
       if (sh) sh.scrollTop = y;
     }));
-  inner.querySelectorAll('[data-cafe-tab]').forEach(el =>
+  inner.querySelectorAll('[data-photo-tab]').forEach(el =>
     el.addEventListener('click', () => {
-      state.cafeTab = el.dataset.cafeTab;
+      state[el.dataset.tabKey] = el.dataset.photoTab;
       renderHomeSheet();
     }));
   inner.querySelectorAll('[data-cat]').forEach(el =>

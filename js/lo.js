@@ -39,6 +39,7 @@ window.LO_STRINGS = {
   "After that": "ຫຼັງຈາກນັ້ນ",
   "All": "ທັງໝົດ",
   "All cafés": "ຄາເຟທັງໝົດ",
+  "All bars": "ບາຣ໌ທັງໝົດ",
   "all hours": "ເວລາທັງໝົດ",
   "Already checked in tonight": "ເຊັກອິນຄືນນີ້ແລ້ວ",
   "and": "ແລະ",

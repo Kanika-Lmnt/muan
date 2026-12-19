@@ -5935,12 +5935,35 @@ function checkinFxHtml(key) {
   };
   return fx[key] ? `<div class="ci-fx ci-fx-${key}" aria-hidden="true">${fx[key]}</div>` : '';
 }
+// Dec 19 2026: each picture is also split into pieces (buildings, people,
+// jar, moon, clock…) that slide, drop or pop into the frame when the card
+// comes up (Kar: "sliding in to frame"), over an empty background plate.
+// Cut from the same art by a script (see assets/welcome/layers/); numbers
+// are [piece, left %, top %, width %, entrance, delay s]. The fx above
+// start once the pieces have landed (.ci-fx delay in style.css).
+const CHECKIN_LAYERS = {
+  vote: [["0", 17.5, 27.78, 22.08, "up", 0], ["1", 39.58, 20.42, 20.97, "up", 0.12], ["2", 60.56, 27.78, 21.94, "up", 0.24]],
+  embers: [["0", 32.22, 16.81, 35.69, "drop", 0]],
+  badges: [["0", 15.97, 12.36, 66.53, "pop", 0]],
+  private: [["0", 12.5, 20.0, 49.44, "up", 0], ["1", 63.89, 33.06, 13.06, "drop", 0.45], ["2", 55.83, 53.19, 28.89, "right", 0.2]],
+  when: [["0", 45.28, 8.06, 10.0, "drop", 0.35], ["1", 19.44, 18.89, 61.25, "up", 0]],
+  often: [["0", 40.56, 14.58, 18.89, "drop", 0.5], ["1", 4.44, 30.97, 31.11, "left", 0], ["2", 35.56, 35.42, 29.03, "left", 0.12], ["3", 64.58, 32.36, 30.83, "left", 0.24]],
+  where: [["0", 5.28, 19.44, 89.17, "unfold", 0]],
+  tap: [["0", 18.19, 16.39, 53.61, "hand", 0]],
+};
+function checkinPicHtml(key, eager) {
+  const lazy = eager ? '' : ' loading="lazy"';
+  const L = CHECKIN_LAYERS[key];
+  if (!L) return `<img src="assets/welcome/spot-${key}.webp" alt="" width="720" height="720"${lazy} draggable="false">`;
+  return `<img src="assets/welcome/layers/${key}-plate.webp" alt="" width="720" height="720"${lazy} draggable="false">` +
+    L.map(([n, x, y, w, how, d]) => `<img class="ci-layer lay-${how}" src="assets/welcome/layers/${key}-${n}.webp" alt=""${lazy} draggable="false" style="left:${x}%;top:${y}%;width:${w}%;--ld:${d}s">`).join('');
+}
 function checkinDeckHtml() {
   const cards = checkinCards();
   return `<div class="ci-deck" data-ci-deck>
     <div class="ci-track" data-ci-track>${cards.map((c, i) => `
       <figure class="ci-pic${i ? '' : ' on'}" data-ci-i="${i}">
-        <img src="assets/welcome/spot-${c.img}.webp" alt="" width="720" height="720" ${i < 2 ? '' : 'loading="lazy"'} draggable="false">
+        ${checkinPicHtml(c.img, i < 2)}
         ${checkinFxHtml(c.img)}
         <figcaption><b>${esc(c.title)}</b><span>${esc(c.line)}</span></figcaption>
       </figure>`).join('')}

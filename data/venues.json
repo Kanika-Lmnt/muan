@@ -2434,6 +2434,154 @@
         "phone_display": "020 98 812 243"
       },
       "updated": "2026-12-18"
+    },
+    {
+      "id": "525-cocktail-bar",
+      "name": "525 Cocktail Bar",
+      "short_name": "525 Cocktail Bar",
+      "name_lo": null,
+      "type": "bar",
+      "lat": 17.9646339,
+      "lng": 102.6027444,
+      "area": "Chao Anou Rd",
+      "short": "Cocktail bar on Chao Anou Rd",
+      "photos": [
+        "https://linshdee.com/assets/venues/525-cocktail-bar/1.jpg",
+        "https://linshdee.com/assets/venues/525-cocktail-bar/2.jpg",
+        "https://linshdee.com/assets/venues/525-cocktail-bar/3.jpg"
+      ],
+      "hours": {
+        "mon": "17:00-24:00",
+        "tue": "17:00-24:00",
+        "wed": "17:00-24:00",
+        "thu": "17:00-24:00",
+        "fri": "17:00-24:00",
+        "sat": "17:00-24:00",
+        "sun": "17:00-24:00"
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9646339,102.6027444",
+        "website": "https://525hospitality.com"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-19 — pin, hours, address and phone; photos from the same listing (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562056665046",
+        "phone_display": "020 56 665 046"
+      },
+      "updated": "2026-12-19"
+    },
+    {
+      "id": "the-block",
+      "name": "The Block – Café Bar Music",
+      "short_name": "The Block",
+      "name_lo": null,
+      "type": "bar",
+      "lat": 17.9657397,
+      "lng": 102.6022842,
+      "area": "Wat Inpeng, Ban Watchan",
+      "short": "Café by day, bar with music at night",
+      "photos": [
+        "https://linshdee.com/assets/venues/the-block/1.jpg",
+        "https://linshdee.com/assets/venues/the-block/2.jpg"
+      ],
+      "hours": {
+        "mon": null,
+        "tue": "11:00-24:30",
+        "wed": "11:00-24:30",
+        "thu": "11:00-24:30",
+        "fri": "11:00-26:00",
+        "sat": "11:00-26:00",
+        "sun": "11:00-24:30"
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9657397,102.6022842"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-19 — pin, hours, address and phone; photos from the same listing (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562056355656",
+        "phone_display": "020 56 355 656"
+      },
+      "updated": "2026-12-19"
+    },
+    {
+      "id": "bacan-cafe",
+      "name": "Bacan Café",
+      "short_name": "Bacan Café",
+      "name_lo": null,
+      "type": "cafe",
+      "lat": 17.9694045,
+      "lng": 102.6018693,
+      "area": "Rue Samsenthai",
+      "short": "Chilean café — coffee, empanadas, quesadillas",
+      "photos": [
+        "https://linshdee.com/assets/venues/bacan-cafe/1.jpg",
+        "https://linshdee.com/assets/venues/bacan-cafe/2.jpg",
+        "https://linshdee.com/assets/venues/bacan-cafe/3.jpg"
+      ],
+      "hours": {
+        "mon": "09:00-18:00",
+        "tue": "09:00-18:00",
+        "wed": "09:00-18:00",
+        "thu": "09:00-18:00",
+        "fri": "09:00-21:00",
+        "sat": "09:00-21:00",
+        "sun": null
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9694045,102.6018693",
+        "website": "https://bacancafe.com"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-19 — pin, hours, address and phone; photos from the same listing (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562052267758",
+        "phone_display": "020 52 267 758"
+      },
+      "updated": "2026-12-19"
+    },
+    {
+      "id": "see-you-coffee",
+      "name": "See You Coffee",
+      "short_name": "See You Coffee",
+      "name_lo": null,
+      "type": "cafe",
+      "lat": 17.9674371,
+      "lng": 102.602527,
+      "area": "Rue Hengboun",
+      "short": "Coffee shop on Rue Hengboun that also sells beans",
+      "photos": [
+        "https://linshdee.com/assets/venues/see-you-coffee/1.jpg",
+        "https://linshdee.com/assets/venues/see-you-coffee/2.jpg"
+      ],
+      "hours": {
+        "mon": "07:00-21:00",
+        "tue": "07:00-21:00",
+        "wed": "07:00-21:00",
+        "thu": "07:00-21:00",
+        "fri": "07:00-21:00",
+        "sat": "07:00-21:00",
+        "sun": "07:00-21:00"
+      },
+      "hours_note": null,
+      "links": {
+        "maps": "https://www.google.com/maps/dir/?api=1&destination=17.9674371,102.602527"
+      },
+      "verified": false,
+      "source": "Google Maps listing, 2026-12-19 — pin, hours, address and phone; photos from the same listing (permission not yet asked)",
+      "pin_status": "placed",
+      "contact": {
+        "phone": "+8562029816227",
+        "phone_display": "020 29 816 227"
+      },
+      "updated": "2026-12-19"
     }
   ]
 }

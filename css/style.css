@@ -1935,6 +1935,10 @@ body {
 .btn-back { flex-shrink: 0; width: 48px; height: 48px; background: var(--ink3); color: var(--mute); font-size: 18px; }
 .btn-go   { flex: 1; height: 48px; background: var(--flame); color: var(--on-flame); font-size: 15px; }
 .hint { text-align: center; font-size: 11px; color: var(--secondary); margin-top: 8px; }
+.vd-owner-note { text-align: center; font-size: 12px; line-height: 1.5; color: var(--secondary); margin: 14px 8px 4px; }
+.vd-owner-note a { color: var(--flame-text); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; display: inline-block; padding: 6px 2px; }
+html[lang="lo"] .vd-owner-note { line-height: 1.7; }
+html[lang="lo"] .vd-owner-note a { text-decoration: none; } /* an underline cuts through Lao below-vowels */
 /* selected pin + zoom labels */
 /* the selected marker paints above the rest of the cluster. MapLibre appends
    markers in data order and gives every one position: absolute with no

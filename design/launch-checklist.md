@@ -14,7 +14,11 @@ keep an eye on after. Tick things off by changing `[ ]` to `[x]`.
   - Terms section 16: choose whether the Lao or the English version wins if
     the two translations ever differ. Lao is the safer choice for users in
     Laos, but then the Lao text has to be checked carefully.
-  - The yellow "Draft" banner stays until the legal check below is done.
+  - The yellow "Draft" banner was removed on 19 Dec 2026 at Kar's call, for the
+    launch, before the legal check below. Still worth doing that check.
+- [x] (19 Dec 2026) Terms + Privacy updated: public reviews, owners can claim
+  or take down a listing (link at the bottom of every venue page), photo
+  removal within 7 days.
 - [ ] **Translate and check**: Lao "short version" boxes added 18 Dec 2026
   (Kar to proofread). Still open: put them into Lao (ideally
   the whole pages), and have someone who knows Lao law read both. The

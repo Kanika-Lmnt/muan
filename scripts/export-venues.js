@@ -118,7 +118,9 @@ function main() {
   // a pending owner submission is unreviewed text and a rejected one was
   // turned down, and neither belongs in a file anyone can fetch. Their rows
   // are still in D1; /api/pending is where Kar reviews them.
-  const venues = rows.filter((r) => r.pin_status === 'placed').map(rowToVenue);
+  // 'listed' (Dec 19 2026, migrations/026) is public too: checked by Kar,
+  // in the app's lists, just no map pin yet
+  const venues = rows.filter((r) => r.pin_status === 'placed' || r.pin_status === 'listed').map(rowToVenue);
   const skipped = rows.length - venues.length;
   const output = { _schema_notes: SCHEMA_NOTES, venues };
 
@@ -127,6 +129,8 @@ function main() {
 
   console.log(`Exported ${venues.length} venues from D1 to ${venuesPath}` +
     (skipped ? ` (left out ${skipped} pending/rejected)` : ''));
+  // keep sitemap.xml in step with the mirror
+  require('./sitemap.js');
 }
 
 main();

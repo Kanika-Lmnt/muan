@@ -3582,6 +3582,7 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
         <button class="fl-avatar-link" data-list-venue>${tr('+ List your venue')}</button>
 
         ${me.is_admin ? `<button class="fl-avatar-link fl-support-link" data-support-inbox>${tr('Support inbox')}<span class="fl-support-n" data-support-inbox-n hidden></span></button>` : ''}
+        ${me.is_admin ? `<div class="fl-clicks" data-clicks hidden></div>` : ''}
         ${me.is_admin ? (pendingVenuesResult.ok
           ? `<button class="fl-avatar-link" data-admin-pending>${tr('Venue submissions ({n})', { n: pendingVenuesResult.venues.length })}</button>`
           : `<button class="fl-avatar-link" data-retry-flame>${tr("Pending venues — couldn't load, tap to retry")}</button>`
@@ -3657,6 +3658,15 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
   const inboxBtn = document.querySelector('[data-support-inbox]');
   inboxBtn?.addEventListener('click', () => withChunk('support', () => openSupportInbox(), inboxBtn));
   refreshSupportBadge();
+  // admin: clicks on the ad/bio short links (linshdee.com/tt etc.)
+  const clicksEl = document.querySelector('[data-clicks]');
+  if (clicksEl) apiFetch('/api/clicks').then(r => r.json()).then(d => {
+    if (!d?.ok || !clicksEl.isConnected) return;
+    clicksEl.textContent = d.sources.length
+      ? tr('Link clicks, last 7 days: {list}', { list: d.sources.map(x => `${x.src} ${x.d7}`).join(' · ') })
+      : tr('No link clicks yet (linshdee.com/tt, /fb, /ig)');
+    clicksEl.hidden = false;
+  }).catch(() => {});
   // both the "couldn't load your venues" and "pending venues couldn't load"
   // states retry the same way: re-run the whole fetch+render cycle, since
   // both come from the same Promise.all in openFlameSheet()
@@ -4532,7 +4542,7 @@ function openStatus(v) {
   // spillover from yesterday (e.g. "17:00-25:30" = open till 1:30 am)
   const y = parseHours(v.hours[yesterday]);
   if (y && y.close > 1440 && mins < y.close - 1440) {
-    return { open: true, label: tr('open until {time}', { time: fmtTime(y.close - 1440) }) };
+    return { open: true, label: tr('open until {time}', { time: fmtClose(y.close - 1440) }) };
   }
   const t = parseHours(v.hours[today]);
   if (!t) return { open: false, label: tr('closed today') };
@@ -4541,7 +4551,7 @@ function openStatus(v) {
     return { open: false, opensLater: true, openingSoon: t.open - mins <= 60, label: tr('opens {time}', { time: fmtTime(t.open) }) };
   }
   if (mins < Math.min(t.close, 1440) || t.close > 1440) {
-    return { open: true, label: tr('open until {time}', { time: fmtTime(t.close % 1440) }) };
+    return { open: true, label: tr('open until {time}', { time: fmtClose(t.close) }) };
   }
   return { open: false, label: tr('closed') };
 }
@@ -4743,6 +4753,9 @@ function parseHours(str) {
 const toMins = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
 // "11:30 pm" in English, "23:30" in Lao (clockL in js/i18n.js)
 const fmtTime = m => clockL(m);
+// a closing time: midnight reads as "midnight" / ທ່ຽງຄືນ rather than the
+// 24h clock's "0:00", which looks like the place never opened (Dec 19 2026)
+const fmtClose = m => (m % 1440 === 0 ? tr('midnight') : clockL(m % 1440));
 
 /* ---------- sheet: home ---------- */
 function opensLate(v) {
@@ -9535,7 +9548,7 @@ function openVenue(id) {
     ? `<div>${tr('hours not yet confirmed')}</div>`
     : order.map(d => {
     const h = parseHours(v.hours[d]);
-    const label = h ? `${fmtTime(h.open)} – ${fmtTime(h.close % 1440)}` : tr('closed');
+    const label = h ? `${fmtTime(h.open)} – ${fmtClose(h.close)}` : tr('closed');
     const dayName = LANG === 'lo' ? DAYS_LO[DAYS.indexOf(d)] : d;
     return `<div class="${d === todayKey ? 'today' : ''}"><span>${dayName}</span><span>${label}</span></div>`;
   }).join('');

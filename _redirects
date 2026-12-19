@@ -1,0 +1,7 @@
+# Short links for ads and bios (Dec 19 2026) -> /go/<source>, which counts
+# the click and sends people into the app (functions/go/[src].js).
+/tt  /go/tiktok     302
+/fb  /go/facebook   302
+/ig  /go/instagram  302
+/yt  /go/youtube    302
+/qr  /go/qr         302

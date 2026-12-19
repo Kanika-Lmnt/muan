@@ -5779,6 +5779,7 @@ function observeChipPin() {
   if (!sentinel) return;
   chipPinObserver = new IntersectionObserver(([entry]) => {
     chipBarEl.classList.toggle('pinned', !entry.isIntersecting);
+    alignWeave();
   }, { root: document.getElementById('sheet'), threshold: 0 });
   chipPinObserver.observe(sentinel);
 }
@@ -8020,6 +8021,62 @@ function openProvinces() {
   document.querySelectorAll('#sheetInner [data-back], #sheetInner [data-prov-live]').forEach(b => b.addEventListener('click', home));
 }
 
+/* ---------- the woven ground (Dec 19 2026) ----------
+   #sheet paints --weave with background-attachment: local, so the pattern
+   moves with the content. The sticky bars (Home's search bar, the chip bar,
+   #sheetTopCover) paint their own copy to stay opaque when pinned; without
+   this, each copy starts at its own top-left corner and shows as a seam
+   while the bar still scrolls with the page. This shifts each copy by the
+   bar's place in the content so it lines up with the sheet's. Once a bar
+   is pinned the content slides under it and its hairline marks the edge.
+   offsetTop chains, not getBoundingClientRect: #sheetInner animates in with
+   a transform, and offsets ignore transforms and scrolling. The bars'
+   sentinels give their natural (unstuck) place. */
+function contentOffset(el, root) {
+  let x = 0, y = 0;
+  while (el && el !== root) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+  return el === root ? { x, y } : null;
+}
+function alignWeave() {
+  const sheet = document.getElementById('sheet');
+  if (!sheet) return;
+  const put = (bar, ref) => {
+    if (!bar || !ref || !sheet.contains(bar)) return;
+    const b = contentOffset(bar, sheet), r = contentOffset(ref, sheet);
+    if (!b || !r) return;
+    bar.style.backgroundPosition = `${-b.x}px ${-(r.y + ref.offsetHeight)}px`;
+  };
+  const search = document.querySelector('#sheetInner .home-search-bar');
+  put(search, document.getElementById('homeSearchSentinel'));
+  put(chipBarEl, document.getElementById('chipSentinel'));
+  // the thin strip above the bars: while a bar is pinned the two sit stuck
+  // together, so the strip carries on the bar's pattern (the tile origin
+  // has to land at the same screen y in both); otherwise it matches the
+  // content at the top of the page, worked out when the sheet is at 0
+  const cover = document.getElementById('sheetTopCover');
+  if (!cover) return;
+  const pinned = [search, chipBarEl].find(b => b && sheet.contains(b) && b.classList.contains('pinned'));
+  if (pinned) {
+    const [bx, by] = (pinned.style.backgroundPosition || '0px 0px').split(' ').map(parseFloat);
+    const br = pinned.getBoundingClientRect(), cr = cover.getBoundingClientRect();
+    cover.style.backgroundPosition = `${bx + br.left - cr.left}px ${by + br.top - cr.top}px`;
+  } else if (sheet.scrollTop === 0) {
+    const c = contentOffset(cover, sheet);
+    if (c) cover.style.backgroundPosition = cover.dataset.weaveRest = `${-c.x}px ${-c.y}px`;
+  } else if (cover.dataset.weaveRest) cover.style.backgroundPosition = cover.dataset.weaveRest;
+}
+let weaveRO = null;
+function watchWeave() {
+  alignWeave();
+  const sheet = document.getElementById('sheet');
+  if (!sheet || weaveRO || !('ResizeObserver' in window)) return;
+  // fonts, images and banners inside the content, plus #mapWarning and
+  // #staleWarning, which sit above #sheetInner and can appear after the
+  // first render, pushing every bar down
+  weaveRO = new ResizeObserver(() => alignWeave());
+  [...sheet.children].forEach(el => weaveRO.observe(el));
+}
+
 // a hairline under the search bar only while it's stuck to the top, the
 // same signal the pinned chip bar gives (observeChipPin())
 let searchPinObs = null;
@@ -8028,7 +8085,7 @@ function observeSearchPin() {
   const s = document.getElementById('homeSearchSentinel');
   const bar = document.querySelector('#sheetInner .home-search-bar');
   if (!s || !bar || !('IntersectionObserver' in window)) return;
-  searchPinObs = new IntersectionObserver(([e]) => bar.classList.toggle('pinned', !e.isIntersecting && e.boundingClientRect.top < 0),
+  searchPinObs = new IntersectionObserver(([e]) => { bar.classList.toggle('pinned', !e.isIntersecting && e.boundingClientRect.top < 0); alignWeave(); },
     { root: document.getElementById('sheet'), threshold: 0 });
   searchPinObs.observe(s);
 }
@@ -10502,6 +10559,7 @@ function setSheet(html) {
   inner.querySelector('[data-provinces]')?.addEventListener('click', openProvinces);
   initFeatureBanner(inner);
   observeSearchPin();
+  watchWeave();
   inner.querySelectorAll('[data-see-all]').forEach(el =>
     el.addEventListener('click', () =>
       chipBarEl.querySelector(`.chip[data-filter="${el.dataset.seeAll}"]`)?.click()));

@@ -27,6 +27,21 @@ export async function onRequest(context) {
 
     const venueId = context.params.id;
     const body = await context.request.json().catch(() => null);
+
+    /* mode 'list' (Dec 19 2026): Kar has checked the details but not the
+       location yet. The venue goes into the public lists as 'listed' — no
+       lat/lng, so no pin, Directions or check-in — and the owner sees it's
+       live. Placing the pin later is this same endpoint without the mode. */
+    if (body?.mode === 'list') {
+      const db = context.env.DB;
+      const row = await db.prepare('SELECT pin_status FROM venues WHERE id = ?').bind(venueId).first();
+      if (!row) return Response.json({ ok: false, error: 'not found' }, { status: 404 });
+      if (row.pin_status !== 'pending') return Response.json({ ok: false, error: 'only a venue under review can be listed' }, { status: 409 });
+      await db.prepare(`UPDATE venues SET pin_status = 'listed', rejection_reason = NULL, updated_at = ? WHERE id = ?`)
+        .bind(new Date().toISOString(), venueId).run();
+      await caches.default.delete(new Request(new URL('/api/venues', context.request.url).toString(), { method: 'GET' }));
+      return Response.json({ ok: true, pin_status: 'listed' });
+    }
     // Number(null), Number('') and Number(false) are all 0 — a missing or
     // blank coordinate must not become a real one. The admin card sends ''
     // for a box left empty, and 0,0 passed the range check below, so an

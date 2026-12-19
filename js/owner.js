@@ -402,7 +402,20 @@ function wireFacebookWebsiteGuard(root, prefix) {
 // POST /api/venues always inserts pin_status 'pending' with lat/lng NULL.
 // On success this hands off straight into openVenueEditor() for the venue
 // it just created, since photos and further edits happen there.
+/* "List your venue", reworked Dec 19 2026 (Kar): just the basics a
+   place needs — name, type, area, the Google Maps link, phone, hours,
+   Facebook/website. Description, signature items, parking and photos come
+   after, in the editor this hands over to, while we check it.
+   As the owner types, /api/venue-check looks for the place already being
+   on Linshdee (functions/api/_dupes.js). A match has to be answered before
+   Submit: "This is mine" opens a Linshdee Support claim for that venue;
+   "It's a different place" lets them carry on (the server records what
+   they were shown, venues.dup_hint, for the review). The server runs the
+   same check again on submit (409), so a stale form can't skip it.
+   Stages after Submit: under review (only them and us) → listed (in the
+   app, no map pin or Directions) → on the map. */
 function openVenueSubmitForm() {
+  if (typeof edBlocksLeave === 'function' && edBlocksLeave(openVenueSubmitForm)) return;
   toggleSheet(false);
   setSheetView({ type: 'venue-submit', venueId: null });
 
@@ -419,28 +432,23 @@ function openVenueSubmitForm() {
       </div>
     </div>`).join('');
 
-  const sigRowsHtml = [0, 1, 2].map(i => edSigRowHtml(i, {})).join('');
-
   setSheet(`
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <button class="sheet-x" data-back-manage aria-label="${tr('Back')}">←</button>
       <div class="s-title" style="flex:1;text-align:center;">${tr('List your venue')}</div>
       <span style="width:32px;flex-shrink:0;"></span>
     </div>
-    <div class="ed-hint" style="margin:4px 0 10px;">
-      ${tr("This adds your place to the list right away. It won't show a pin on the map until we confirm the location from your Maps link below.")}
-    </div>
+    <ol class="sub-steps">
+      <li><b>${tr('Send us the basics')}</b><span>${tr('Takes about two minutes.')}</span></li>
+      <li><b>${tr('We check it')}</b><span>${tr('Then it shows in the app: lists and search, with your Google Maps link.')}</span></li>
+      <li><b>${tr('On the map')}</b><span>${tr('Once we confirm the location: pin, Directions and check-ins.')}</span></li>
+    </ol>
     ${edBlankHintHtml()}
 
     <div class="ed-field">
       ${edLabelHtml('name', 'subName')}
-      <input type="text" class="ed-input" id="subName" maxlength="100">
+      <input type="text" class="ed-input" id="subName" maxlength="100" autocomplete="organization">
       <div class="ed-err" data-err-for="name"></div>
-    </div>
-    <div class="ed-field">
-      ${edLabelHtml('short_name', 'subShortName')}
-      <input type="text" class="ed-input" id="subShortName" maxlength="40" placeholder="Sathiti">
-      <div class="ed-err" data-err-for="short_name"></div>
     </div>
     <div class="ed-field">
       ${edLabelHtml('name_lo', 'subNameLo')}
@@ -457,34 +465,16 @@ function openVenueSubmitForm() {
     </div>
 
     <div class="ed-field">
+      ${edLabelHtml('maps_url', 'subMapsUrl')}
+      <input type="url" class="ed-input" id="subMapsUrl" placeholder="https://maps.app.goo.gl/...">
+      <div class="ed-hint">${tr('In Google Maps, open your place, tap Share and copy the link. It’s how we find you and place your pin.')}</div>
+      <div class="ed-err" data-err-for="maps_url"></div>
+    </div>
+
+    <div class="ed-field">
       ${edLabelHtml('area', 'subArea')}
       <input type="text" class="ed-input" id="subArea" maxlength="80" placeholder="Rue Hengboun, Ban Anou">
       <div class="ed-err" data-err-for="area"></div>
-    </div>
-
-    <div class="ed-field">
-      ${edLabelHtml('short', 'subShort')}
-      <input type="text" class="ed-input" id="subShort" maxlength="120" placeholder="${tr('Belgian beer bar on the riverfront, big bottle list')}">
-      <div class="ed-err" data-err-for="short"></div>
-    </div>
-
-    <div class="ed-field">
-      ${edLabelHtml('description', 'subDescription')}
-      <textarea class="ed-textarea" id="subDescription" maxlength="500" rows="4" placeholder="Specialty coffee house on Hengboun run by a competition barista — Champion of the Savannakhet Aeropress 2025 and third in the Vientiane Moka Pot Battle."></textarea>
-      <div class="ed-charcount"><span id="subDescCount">0</span>/500</div>
-      <div class="ed-err" data-err-for="description"></div>
-    </div>
-
-    <div class="ed-field">
-      ${edLabelHtml('signature', null)}
-      <div class="ed-sig-list" id="subSigList">${sigRowsHtml}</div>
-      <div class="ed-err" data-err-for="signature"></div>
-    </div>
-
-    <div class="ed-field">
-      ${edLabelHtml('hours', null)}
-      <div class="ed-hours" id="subHours">${hoursRowsHtml}</div>
-      <div class="ed-err" data-err-for="hours"></div>
     </div>
 
     <div class="ed-field">
@@ -494,10 +484,12 @@ function openVenueSubmitForm() {
       <div class="ed-err" data-err-for="contact"></div>
     </div>
 
+    <div class="sub-dupes" id="subDupes" hidden aria-live="polite"></div>
+
     <div class="ed-field">
-      ${edLabelHtml('parking', 'subParkingNote')}
-      <input type="text" class="ed-input" id="subParkingNote" maxlength="60" placeholder="${tr('e.g. free lot behind the building')}">
-      <div class="ed-err" data-err-for="parking"></div>
+      ${edLabelHtml('hours', null)}
+      <div class="ed-hours" id="subHours">${hoursRowsHtml}</div>
+      <div class="ed-err" data-err-for="hours"></div>
     </div>
 
     <div class="ed-field">
@@ -513,19 +505,13 @@ function openVenueSubmitForm() {
         <button type="button" class="ed-fb-warn-move" id="subWebsiteMove">${tr('Move it')}</button>
       </div>
     </div>
-    <div class="ed-field">
-      ${edLabelHtml('maps_url', 'subMapsUrl')}
-      <input type="url" class="ed-input" id="subMapsUrl" placeholder="https://maps.google.com/...">
-      <div class="ed-hint">${tr("This is how we place your pin — there's no other way to set it yet.")}</div>
-      <div class="ed-err" data-err-for="maps_url"></div>
-    </div>
 
     <div class="ed-save-bar">
       <div class="ed-save-note" id="subSaveNote" hidden></div>
-      <div class="btn-row"><button class="btn btn-go" id="subSaveBtn" style="flex:1;">${tr('Submit')}</button></div>
+      <div class="btn-row"><button class="btn btn-go" id="subSaveBtn" style="flex:1;">${tr('Send for review')}</button></div>
       ${edLeavePromptHtml()}
     </div>
-    <div class="ed-hint" style="text-align:center;">${tr("You'll add photos in the next step")}</div>
+    <div class="ed-hint" style="text-align:center;">${tr('Photos, a description and your signature items come next, while we check it.')}</div>
   `);
 
   const sheet = document.getElementById('sheet');
@@ -535,10 +521,41 @@ function openVenueSubmitForm() {
   wireVenueSubmitForm();
 }
 
+const SUB_STATUS = {
+  live: 'On Linshdee', listed: 'In the app, map pin coming', review: 'Being checked',
+};
+const SUB_REASON = { name: 'same name', phone: 'same phone number', map: 'same spot on the map' };
+
+function subDupesHtml(matches, notDuplicate) {
+  const rows = matches.map(m => {
+    const status = m.mine && m.status === 'review' ? tr('You already sent this one') : tr(SUB_STATUS[m.status] || '');
+    const img = m.photo
+      ? `<img src="${esc(cloudinaryUrl(m.photo, 160))}" alt="" loading="lazy">`
+      : `<img src="${venueTileUri(m.name, m.type, false)}" alt="">`;
+    return `<div class="sub-dupe">
+      ${img}
+      <div class="sub-dupe-body">
+        <div class="sub-dupe-name">${esc(pickLang(m.name, m.name_lo))}</div>
+        <div class="sub-dupe-line">${esc([m.area, status].filter(Boolean).join(' · '))}</div>
+        <div class="sub-dupe-why">${esc(m.reasons.map(r => tr(SUB_REASON[r] || r)).join(', '))}</div>
+      </div>
+      <button type="button" class="sub-dupe-mine" data-claim="${esc(m.id)}" data-claim-name="${esc(m.name)}">${tr('This is mine')}</button>
+    </div>`;
+  }).join('');
+  return `<div class="sub-dupes-h">${tr('Already on Linshdee?')}</div>
+    <div class="sub-dupes-sub">${tr('These look like the place you’re adding. If one is yours, tell us and we’ll hand it over to you instead of adding it twice.')}</div>
+    ${rows}
+    ${notDuplicate
+      ? `<div class="sub-dupes-ok">${tr('OK — we’ll add yours as a separate place and check it.')}</div>`
+      : `<button type="button" class="sub-dupes-diff" data-not-dup>${tr('None of these, mine is a different place')}</button>`}`;
+}
+
 function wireVenueSubmitForm() {
   const root = document.getElementById('sheetInner');
   const saveBtn = document.getElementById('subSaveBtn');
   const saveNote = document.getElementById('subSaveNote');
+  const dupBox = document.getElementById('subDupes');
+  let matches = [], notDuplicate = false, checkSeq = 0, checkTimer = 0;
 
   wireFacebookWebsiteGuard(root, 'sub');
 
@@ -558,11 +575,49 @@ function wireVenueSubmitForm() {
     document.getElementById('subPhonePreview').textContent = phone ? tr('Saves as {phone}', { phone }) : '';
   });
 
-  root.querySelector('#subDescription').addEventListener('input', (e) => {
-    document.getElementById('subDescCount').textContent = e.target.value.length;
-  });
-
   const clearErrors = () => root.querySelectorAll('.ed-err').forEach(e => e.textContent = '');
+
+  const renderDupes = () => {
+    dupBox.hidden = !matches.length;
+    dupBox.innerHTML = matches.length ? subDupesHtml(matches, notDuplicate) : '';
+    dupBox.querySelector('[data-not-dup]')?.addEventListener('click', () => { notDuplicate = true; renderDupes(); });
+    // leaving IS the answer here (the place already exists), so no
+    // "unsaved changes" prompt on the way out
+    dupBox.querySelectorAll('[data-claim]').forEach(b => b.addEventListener('click', () => {
+      edLeaveCheck = null;
+      withChunk('support', () => openSupportCompose({ topic: 'claim', venue: { id: b.dataset.claim, name: b.dataset.claimName } }), b);
+    }));
+  };
+  const setMatches = (list) => {
+    const before = matches.map(m => m.id).sort().join();
+    matches = list || [];
+    // a new set of look-alikes needs a new answer
+    if (matches.map(m => m.id).sort().join() !== before) notDuplicate = false;
+    renderDupes();
+  };
+  const runCheck = async () => {
+    // a check queued by the last keystroke or blur can fire after the
+    // owner has left the form (e.g. tapped "This is mine")
+    if (!document.getElementById('subName') || !dupBox.isConnected) return;
+    const q = new URLSearchParams();
+    const name = root.querySelector('#subName').value.trim();
+    const nameLo = root.querySelector('#subNameLo').value.trim();
+    const { phone } = edDeriveLaoPhone(root.querySelector('#subPhone').value);
+    const maps = root.querySelector('#subMapsUrl').value.trim();
+    if (name.length >= 3) q.set('name', name);
+    if (nameLo.length >= 2) q.set('name_lo', nameLo);
+    if (phone) q.set('phone', phone);
+    if (/^https?:\/\//i.test(maps)) q.set('maps_url', maps);
+    if (![...q.keys()].length) { setMatches([]); return; }
+    const seq = ++checkSeq;
+    try {
+      const r = await (await apiFetch('/api/venue-check?' + q)).json();
+      if (seq === checkSeq && r?.ok && dupBox.isConnected) setMatches(r.matches);
+    } catch (e) { /* the server checks again on submit */ }
+  };
+  const queueCheck = (ms) => { clearTimeout(checkTimer); checkTimer = setTimeout(runCheck, ms); };
+  ['#subName', '#subNameLo', '#subPhone'].forEach(sel => root.querySelector(sel).addEventListener('input', () => queueCheck(700)));
+  ['#subName', '#subNameLo', '#subPhone', '#subMapsUrl'].forEach(sel => root.querySelector(sel).addEventListener('change', () => queueCheck(0)));
 
   const readState = () => {
     const type = root.querySelector('.ed-type-btn.on')?.dataset.type || 'bar';
@@ -576,35 +631,18 @@ function wireVenueSubmitForm() {
       hours[day] = (from && to) ? edBuildHourRange(from, to) : null;
     });
     const { phone, phone_display } = edDeriveLaoPhone(root.querySelector('#subPhone').value);
-    const parkingNote = root.querySelector('#subParkingNote').value.trim();
-    const signature = [];
-    root.querySelectorAll('.ed-sig-row').forEach(row => {
-      const name = row.querySelector('.ed-sig-name').value.trim();
-      if (!name) return;
-      const priceRaw = row.querySelector('.ed-sig-price').value.trim();
-      const note = row.querySelector('.ed-sig-note').value.trim();
-      const item = { name };
-      if (priceRaw !== '') item.price = Math.round(Number(priceRaw));
-      if (note) item.note = note;
-      signature.push(item);
-    });
     return {
       name: root.querySelector('#subName').value.trim(),
-      short_name: root.querySelector('#subShortName').value.trim(),
       name_lo: root.querySelector('#subNameLo').value.trim(),
       type,
       area: root.querySelector('#subArea').value.trim(),
-      short: root.querySelector('#subShort').value.trim(),
-      description: root.querySelector('#subDescription').value,
       hours,
       contact: phone ? { phone, phone_display } : null,
-      parking: parkingNote ? { note: parkingNote, source: 'venue told us' } : null,
       links: {
         facebook: root.querySelector('#subFacebook').value.trim(),
         website: root.querySelector('#subWebsite').value.trim(),
       },
       maps_url: root.querySelector('#subMapsUrl').value.trim(),
-      signature: signature.length ? signature : null,
     };
   };
 
@@ -613,12 +651,24 @@ function wireVenueSubmitForm() {
   const initialState = JSON.stringify(readState());
   edSetLeaveCheck(root, () => JSON.stringify(readState()) !== initialState);
 
+  const showNote = (msg) => {
+    saveNote.hidden = false;
+    saveNote.className = 'ed-save-note ed-save-note-error';
+    saveNote.textContent = msg;
+  };
+  const resetBtn = () => { saveBtn.textContent = tr('Send for review'); saveBtn.disabled = false; };
+
   saveBtn.addEventListener('click', async () => {
     clearErrors();
     saveNote.hidden = true;
+    if (matches.length && !notDuplicate) {
+      dupBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showNote(tr('First tell us if one of these places is yours.'));
+      return;
+    }
     saveBtn.disabled = true;
-    saveBtn.innerHTML = `${loadingRing(16)}Submitting…`;
-    const body = readState();
+    saveBtn.innerHTML = `${loadingRing(16)}${tr('Sending…')}`;
+    const body = { ...readState(), ...(notDuplicate ? { not_duplicate: true } : {}) };
     try {
       const res = await apiFetch('/api/venues', {
         method: 'POST',
@@ -629,17 +679,22 @@ function wireVenueSubmitForm() {
       if (!data) throw new Error('bad response');
 
       if (!data.ok) {
+        if (data.duplicates) {
+          // the server's own check found something the live one hadn't
+          setMatches(data.duplicates);
+          dupBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showNote(tr('First tell us if one of these places is yours.'));
+          resetBtn();
+          return;
+        }
         if (data.errors) {
           for (const [field, msg] of Object.entries(data.errors)) {
             const el = root.querySelector(`[data-err-for="${field}"]`);
             if (el) el.textContent = msg;
           }
         }
-        saveNote.hidden = false;
-        saveNote.className = 'ed-save-note ed-save-note-error';
-        saveNote.textContent = data.errors ? tr('Fix the highlighted fields and try again.') : tr(data.error || 'Could not submit — try again.');
-        saveBtn.textContent = 'Submit';
-        saveBtn.disabled = false;
+        showNote(data.errors ? tr('Fix the highlighted fields and try again.') : tr(data.error || 'Could not submit — try again.'));
+        resetBtn();
         return;
       }
 
@@ -650,11 +705,8 @@ function wireVenueSubmitForm() {
       addOwnPending(data.venue);
       openVenueEditor(data.venue, { justSubmitted: true });
     } catch (e) {
-      saveNote.hidden = false;
-      saveNote.className = 'ed-save-note ed-save-note-error';
-      saveNote.textContent = tr('Connection error — try again.');
-      saveBtn.textContent = 'Submit';
-      saveBtn.disabled = false;
+      showNote(tr('Connection error — try again.'));
+      resetBtn();
     }
   });
 }
@@ -698,6 +750,8 @@ function openVenueEditor(venue, opts = {}) {
     </div>
     ${edBlankHintHtml()}
 
+    ${venue.pin_status === 'pending' ? `<div class="ed-status-note">${tr('Under review: only you and the Linshdee team can see it for now.')}</div>`
+      : venue.pin_status === 'listed' ? `<div class="ed-status-note">${tr('Listed: people can find it in the app. The map pin comes once we confirm the location.')}</div>` : ''}
     ${venue.pin_status === 'rejected' ? `
     <div class="ed-rejected-note">
       <b>${tr('Not approved.')}</b> ${esc(venue.rejection_reason || '')}
@@ -912,9 +966,7 @@ function wireVenueEditor(venue, opts = {}) {
   if (opts.justSubmitted) {
     saveNote.hidden = false;
     saveNote.className = 'ed-save-note ed-save-note-ok';
-    saveNote.textContent = venue.pin_status === 'pending'
-      ? tr("Submitted — you're on the list now. Your pin goes on the map once we've checked your Maps link.")
-      : tr("Submitted — you're on the list now.");
+    saveNote.textContent = tr("Sent! We'll check it and reply in Linshdee Support (You tab). Add photos below while you wait.");
   }
 
   edRenderPhotos(document.getElementById('edPhotos'), photosState, refreshDirty);
@@ -1059,14 +1111,19 @@ function openAdminPendingSheet(pendingVenues) {
   toggleSheet(false);
   setSheetView({ type: 'admin-pending', venueId: null });
 
+  // two stages (Dec 19 2026): submissions to check, then listed venues
+  // still waiting on a map pin
+  const review = pendingVenues.filter(v => v.pin_status !== 'listed');
+  const listed = pendingVenues.filter(v => v.pin_status === 'listed');
   const cardsHtml = pendingVenues.length
-    ? pendingVenues.map(adminPendingCardHtml).join('')
+    ? (review.length ? `<div class="adm-sec">${tr('To check ({n})', { n: review.length })}</div>` + review.map(adminPendingCardHtml).join('') : '') +
+      (listed.length ? `<div class="adm-sec">${tr('Listed, needs a map pin ({n})', { n: listed.length })}</div>` + listed.map(adminPendingCardHtml).join('') : '')
     : `<div class="s-sub" style="text-align:center;padding:30px 0;">${tr('Nothing waiting on review.')}</div>`;
 
   setSheet(`
     <div style="display:flex;justify-content:space-between;align-items:center;">
       <button class="sheet-x" data-back-flame aria-label="${tr('Back')}">←</button>
-      <div class="s-title" style="flex:1;text-align:center;">${tr('Pending venues')}</div>
+      <div class="s-title" style="flex:1;text-align:center;">${tr('Venue submissions')}</div>
       <span style="width:32px;flex-shrink:0;"></span>
     </div>
     <div id="admList">${cardsHtml}</div>
@@ -1082,10 +1139,21 @@ function openAdminPendingSheet(pendingVenues) {
 function adminPendingCardHtml(v) {
   const lat = v.suggested_lat != null ? v.suggested_lat : '';
   const lng = v.suggested_lng != null ? v.suggested_lng : '';
+  const isListed = v.pin_status === 'listed';
+  // the basics the owner sent, so they can be checked against the Maps
+  // listing / Facebook page without opening the editor
+  const facts = [
+    v.name_lo ? esc(v.name_lo) : '',
+    v.contact?.phone_display || v.contact?.phone ? `☎ ${esc(v.contact.phone_display || v.contact.phone)}` : '',
+    v.hours ? esc(Object.entries(v.hours).filter(([, h]) => h).map(([d, h]) => `${d} ${h}`).join(', ')) : '',
+  ].filter(Boolean);
+  const dupNames = (v.dup_of || []).map(id => venueById(id)?.name || id);
   return `
-    <div class="adm-card" data-adm-id="${esc(v.id)}">
+    <div class="adm-card${isListed ? ' adm-listed' : ''}" data-adm-id="${esc(v.id)}">
       <div class="adm-name">${esc(v.short_name || v.name)}</div>
       <div class="adm-meta">${esc(v.area || '—')} · ${esc(v.type)} · ${tr('submitted by {who}', { who: esc(v.submitted_by || tr('unknown')) })}</div>
+      ${facts.length ? `<div class="adm-facts">${facts.join('<br>')}</div>` : ''}
+      ${dupNames.length ? `<div class="adm-dup">⚠ ${tr('Looked like {names}. The owner said it’s a different place.', { names: esc(dupNames.join(', ')) })}</div>` : ''}
       ${v.description ? `<div class="adm-desc">${esc(v.description)}</div>` : ''}
 
       ${v.maps_url
@@ -1102,9 +1170,10 @@ function adminPendingCardHtml(v) {
       <div class="ed-err adm-err"></div>
 
       <div class="btn-row adm-actions">
-        <button type="button" class="btn btn-go adm-approve" style="flex:1;">${tr('Approve')}</button>
-        <button type="button" class="btn btn-back adm-reject-toggle" style="flex:1;">${tr('Reject')}</button>
+        ${isListed ? '' : `<button type="button" class="btn btn-go adm-list" style="flex:1;">${tr('List it (no map yet)')}</button>`}
+        <button type="button" class="btn ${isListed ? 'btn-go' : 'btn-back'} adm-approve" style="flex:1;">${tr('Put on the map')}</button>
       </div>
+      ${isListed ? '' : `<button type="button" class="adm-reject-toggle">${tr('Reject…')}</button>`}
 
       <div class="adm-reject-panel" hidden>
         <textarea class="ed-textarea adm-reason" maxlength="300" rows="2" placeholder="${tr('Why? The owner will see this.')}"></textarea>
@@ -1141,10 +1210,31 @@ function wireAdminPendingSheet() {
     const id = card.dataset.admId;
     const errEl = card.querySelector('.adm-err');
     const approveBtn = card.querySelector('.adm-approve');
-    const rejectToggle = card.querySelector('.adm-reject-toggle');
+    const rejectToggle = card.querySelector('.adm-reject-toggle') || document.createElement('button');
+    const listBtn = card.querySelector('.adm-list');
     const rejectPanel = card.querySelector('.adm-reject-panel');
     const rejectConfirm = card.querySelector('.adm-reject-confirm');
     const rejectCancel = card.querySelector('.adm-reject-cancel');
+
+    // checked, but no confirmed location yet: into the lists, no pin
+    listBtn?.addEventListener('click', async () => {
+      errEl.textContent = '';
+      listBtn.disabled = approveBtn.disabled = rejectToggle.disabled = true;
+      listBtn.textContent = tr('Listing…');
+      try {
+        const res = await apiFetch(`/api/venues/${encodeURIComponent(id)}/approve`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: 'list' }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!data?.ok) throw new Error(data?.error || 'list failed');
+        const name = card.querySelector('.adm-name')?.textContent || 'This venue';
+        admResolveCard(card, `<b>${tr('Listed.')}</b> ${esc(name)} ${tr('is in the app now, without a map pin. Put it on the map from here when the location is confirmed.')}`);
+      } catch (e) {
+        errEl.textContent = tr('Could not list it — try again.');
+        listBtn.disabled = approveBtn.disabled = rejectToggle.disabled = false;
+        listBtn.textContent = tr('List it (no map yet)');
+      }
+    });
 
     approveBtn.addEventListener('click', async () => {
       errEl.textContent = '';
@@ -1177,7 +1267,7 @@ function wireAdminPendingSheet() {
         errEl.textContent = tr('Could not approve — try again.');
         approveBtn.disabled = false;
         rejectToggle.disabled = false;
-        approveBtn.textContent = 'Approve';
+        approveBtn.textContent = tr('Put on the map');
       }
     });
 

@@ -87,7 +87,8 @@ async function save(context) {
   if (text.length > MAX_BODY) return json({ ok: false, error: `keep it under ${MAX_BODY} characters` }, 400);
   const db = context.env.DB;
   const venue = await db.prepare('SELECT id, pin_status FROM venues WHERE id = ?').bind(venueId).first();
-  if (!venue || venue.pin_status === 'pending') return json({ ok: false, error: 'no such place' }, 404);
+  // listed venues (no pin yet) take no reviews either, like the venue page
+  if (!venue || venue.pin_status === 'pending' || venue.pin_status === 'listed') return json({ ok: false, error: 'no such place' }, 404);
   const owner = await db.prepare('SELECT 1 FROM venue_owners WHERE user_id = ? AND venue_id = ?')
     .bind(user.id, venueId).first();
   if (owner) return json({ ok: false, error: "you can't review your own place" }, 403);

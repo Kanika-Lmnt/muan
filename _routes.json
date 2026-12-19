@@ -3,9 +3,20 @@
   "include": [
     "/",
     "/api/*",
-    "/CLAUDE.md", "/PHASE2.md", "/README.md", "/schema.sql",
-    "/app/*", "/design/*", "/marketing/*", "/migrations/*", "/scripts/*", "/functions/*",
-    "/.claude/*", "/.wrangler/*", "/.git/*"
+    "/go/*",
+    "/CLAUDE.md",
+    "/PHASE2.md",
+    "/README.md",
+    "/schema.sql",
+    "/app/*",
+    "/design/*",
+    "/marketing/*",
+    "/migrations/*",
+    "/scripts/*",
+    "/functions/*",
+    "/.claude/*",
+    "/.wrangler/*",
+    "/.git/*"
   ],
   "exclude": []
 }

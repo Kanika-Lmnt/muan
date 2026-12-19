@@ -5829,3 +5829,7 @@ html[lang="lo"] .vd-owner-link { text-decoration: none; }
   .wheel-bulb, .wheel-pointer, .wheel-phai img, .wheel-readout-name, .wheel-btn-go[data-wheel-spin], .wheel-slice-win { animation: none !important; }
   .wheel-bulb { opacity: .8; }
 }
+
+/* admin: short-link click counts on the You screen (Dec 19 2026) */
+.fl-clicks { font-size: 12px; color: var(--secondary); text-align: center; margin: 2px 0 6px; }
+.fl-clicks[hidden] { display: none; }

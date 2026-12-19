@@ -119,6 +119,65 @@ function ogBlockFor(v, origin) {
   <!-- og:end -->`;
 }
 
+/* Google (Dec 19 2026). index.html's <title>, description and canonical
+   all describe the homepage, and the canonical told Google every /?v= page
+   WAS the homepage, so no venue could ever be listed on its own. For a
+   venue link this rewrites those three to the venue and adds schema.org
+   data built only from fields the venue already has (name, Lao name, type,
+   area, coordinates, phone, hours, photo) — nothing guessed, and a field
+   that is missing is simply left out (CLAUDE.md data integrity). */
+const TITLE_RE = /<title>[\s\S]*?<\/title>/;
+const DESC_RE = /<meta name="description" content="[^"]*">/;
+const CANON_RE = /<link rel="canonical" href="[^"]*">/;
+const TYPE_WORD = { bar: 'Bar', cafe: 'Café', venue: 'Venue' };
+const SCHEMA_TYPE = { bar: 'BarOrPub', cafe: 'CafeOrCoffeeShop', venue: 'LocalBusiness' };
+const DAYS = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
+// '16:30-26:00' -> opens 16:30, closes 02:00 (the mirror writes past-midnight
+// closing as 24+h, see scripts/export-venues.js)
+function hoursSpec(hours) {
+  if (!hours || typeof hours !== 'object') return null;
+  const out = [];
+  for (const [d, h] of Object.entries(hours)) {
+    const m = typeof h === 'string' && h.match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
+    if (!DAYS[d] || !m) continue;
+    const wrap = (hh, mm) => `${String(Number(hh) % 24).padStart(2, '0')}:${mm}`;
+    out.push({ '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${DAYS[d]}`, opens: wrap(m[1], m[2]), closes: wrap(m[3], m[4]) });
+  }
+  return out.length ? out : null;
+}
+function seoFor(v, origin) {
+  const url = `${origin}/?v=${encodeURIComponent(v.id)}`;
+  const kind = TYPE_WORD[v.type] || 'Place';
+  const title = `${v.name}${v.name_lo ? ' · ' + v.name_lo : ''} — ${kind} in Vientiane | Linshdee`;
+  const desc = [v.short, v.area, 'Vientiane'].filter(Boolean).join(' · ');
+  const photo = v.photos && v.photos.length ? cloudinaryUrl(v.photos[0], 1200) : null;
+  const ld = {
+    '@context': 'https://schema.org', '@type': SCHEMA_TYPE[v.type] || 'LocalBusiness',
+    name: v.name, url,
+    address: { '@type': 'PostalAddress', addressLocality: 'Vientiane', addressCountry: 'LA', ...(v.area ? { streetAddress: v.area } : {}) },
+  };
+  if (v.name_lo) ld.alternateName = v.name_lo;
+  if (v.short) ld.description = v.short;
+  if (photo) ld.image = photo;
+  if (v.pin_status === 'placed' && typeof v.lat === 'number' && typeof v.lng === 'number') ld.geo = { '@type': 'GeoCoordinates', latitude: v.lat, longitude: v.lng };
+  if (v.contact && v.contact.phone) ld.telephone = v.contact.phone;
+  const spec = hoursSpec(v.hours);
+  if (spec) ld.openingHoursSpecification = spec;
+  // </script> can't appear inside the JSON: escape every "<"
+  const json = JSON.stringify(ld).replace(/</g, '\\u003c');
+  return { url, title, desc, ld: `<script type="application/ld+json">${json}</script>` };
+}
+function rewriteSeo(html, v, origin) {
+  const s = seoFor(v, origin);
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let out = html;
+  if (TITLE_RE.test(out)) out = out.replace(TITLE_RE, () => `<title>${esc(s.title)}</title>`);
+  if (DESC_RE.test(out)) out = out.replace(DESC_RE, () => `<meta name="description" content="${attr(s.desc)}">`);
+  if (CANON_RE.test(out)) out = out.replace(CANON_RE, () => `<link rel="canonical" href="${attr(s.url)}">`);
+  out = out.replace('</head>', () => `  ${s.ld}\n</head>`);
+  return out;
+}
+
 /* ?wheel=<id,id,…>&seed=<n> — a shared wheel (see shareWheel()/openWheel()
    in js/app.js). What arrives in a group chat is a decision to make
    together, so the preview asks the question rather than naming a place: a
@@ -178,10 +237,10 @@ export async function onRequestGet(context) {
        A ?wheel= whose ids are ALL unknown to this deploy gets no rewrite:
        there is no wheel to preview, so the generic site card is the honest
        answer. The ids are capped at the same 8 the wheel itself draws. */
-    let block = null;
+    let block = null, venue = null;
     if (id) {
       const v = byId.get(id);
-      if (v) block = (origin) => ogBlockFor(v, origin);
+      if (v) { block = (origin) => ogBlockFor(v, origin); venue = v; }
     } else {
       const ids = wheel.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 8);
       if (ids.some((x) => byId.has(x))) {
@@ -201,7 +260,10 @@ export async function onRequestGet(context) {
     // read rather than guessing where the tags are
     if (!OG_BLOCK.test(html)) return new Response(html, res);
 
-    const rewritten = html.replace(OG_BLOCK, () => block(url.origin));
+    let rewritten = html.replace(OG_BLOCK, () => block(url.origin));
+    // the canonical/title/description for Google, venue links only; its own
+    // try so a slip here still leaves the preview rewrite in place
+    if (venue) { try { rewritten = rewriteSeo(rewritten, venue, url.origin); } catch (e) { console.error('[seo]', e); } }
     const out = new Response(rewritten, res);
     // the body is no longer the bytes those headers describe: Content-Length
     // is wrong and the asset server's ETag now identifies different content.

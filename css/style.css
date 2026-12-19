@@ -4836,8 +4836,12 @@ button.vd-myrx-ask {
   padding: 0 0 12px; border: none; border-radius: 16px; overflow: hidden; text-align: left; cursor: pointer;
   background-image: var(--card-fill); box-shadow: var(--card-edge), var(--card-lift); font-family: var(--font); color: var(--bone);
 }
-.theme-pics { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; height: 110px; margin-bottom: 6px; }
-.theme-pics img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* minmax(0, …) not plain fr: a plain 1fr track's minimum is the image's
+   own height, and Safari let a tall self-hosted photo (1,000px+, no
+   Cloudinary resize) push the rows past 110px, over the title (Dec 19 2026).
+   flex:none + overflow:hidden so nothing can grow or spill either way. */
+.theme-pics { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; height: 110px; flex: none; overflow: hidden; margin-bottom: 6px; }
+.theme-pics img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; display: block; }
 .theme-pics img:first-child { grid-row: 1 / 3; }
 .theme-pics img:only-child { grid-column: 1 / 3; }
 .theme-title { padding: 0 12px; font-size: 15px; font-weight: 700; }

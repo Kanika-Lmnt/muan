@@ -659,5 +659,45 @@ window.VENUE_LO = {
       "en": "01 Dongpalan St",
       "lo": "01 ຖະໜົນດົງປາລານ"
     }
+  },
+  "525-cocktail-bar": {
+    "short": {
+      "en": "Cocktail bar on Chao Anou Rd",
+      "lo": "ບາຣ໌ຄັອກເທວ ຖະໜົນເຈົ້າອະນຸ"
+    },
+    "area": {
+      "en": "Chao Anou Rd",
+      "lo": "ຖະໜົນເຈົ້າອະນຸ"
+    }
+  },
+  "the-block": {
+    "short": {
+      "en": "Café by day, bar with music at night",
+      "lo": "ກາງເວັນເປັນຄາເຟ, ກາງຄືນເປັນບາຣ໌ມີດົນຕີ"
+    },
+    "area": {
+      "en": "Wat Inpeng, Ban Watchan",
+      "lo": "ວັດອິນແປງ, ບ້ານວັດຈັນ"
+    }
+  },
+  "bacan-cafe": {
+    "short": {
+      "en": "Chilean café — coffee, empanadas, quesadillas",
+      "lo": "ຄາເຟຊິລີ — ກາເຟ, ເອັມປານາດາ, ເຄຊາດີຢາ"
+    },
+    "area": {
+      "en": "Rue Samsenthai",
+      "lo": "ຖະໜົນສາມແສນໄທ"
+    }
+  },
+  "see-you-coffee": {
+    "short": {
+      "en": "Coffee shop on Rue Hengboun that also sells beans",
+      "lo": "ຮ້ານກາເຟຖະໜົນເຮັງບູນ ມີຂາຍເມັດກາເຟນຳ"
+    },
+    "area": {
+      "en": "Rue Hengboun",
+      "lo": "ຖະໜົນເຮັງບູນ"
+    }
   }
 };

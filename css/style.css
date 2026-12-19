@@ -5659,3 +5659,173 @@ button.fr-body { cursor: pointer; }
    Restates width/height/opacity because the phone block shrinks the old
    dot to 5px at .55 opacity. */
 .sec-h .dot { width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); background: var(--flame); opacity: 1; }
+
+/* ---------- listing a venue + Linshdee Support (Dec 19 2026) ---------- */
+/* venue page: the owner note is a button now (opens Linshdee Support), the
+   same look the mailto link had */
+.vd-owner-link { background: none; border: none; font-family: var(--font); font-size: inherit; cursor: pointer;
+  color: var(--flame-text); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; display: inline-block; padding: 6px 2px; }
+html[lang="lo"] .vd-owner-link { text-decoration: none; }
+
+/* Home: the way in for owners */
+.list-free-card {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 28px; padding: 14px;
+  border: 1px dashed var(--ink4); border-radius: 16px; background: var(--surface); color: var(--bone);
+  font-family: var(--font); text-align: left; cursor: pointer;
+}
+.list-free-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  background: var(--wash-flame); color: var(--flame-text); font-size: 24px; font-weight: 700; }
+.list-free-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.list-free-txt b { font-size: 15px; }
+.list-free-txt span { font-size: 13px; color: var(--secondary); line-height: 1.4; }
+.list-free-go { flex: none; font-size: 22px; color: var(--secondary); }
+.list-free-card:active { transform: scale(.98); }
+
+/* You screen */
+.fl-support-link { position: relative; color: var(--bone); font-weight: 700; font-size: 13px; }
+.fl-support-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--flame); margin-left: 6px; vertical-align: middle; }
+.fl-support-dot[hidden], .fl-support-n[hidden] { display: none; }
+.fl-support-n { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 6px; border-radius: 9px; background: var(--flame); color: var(--on-flame); font-size: 11px; line-height: 18px; text-align: center; }
+.fl-guest-owner { margin-top: 18px; text-align: center; font-size: 12.5px; color: var(--secondary); }
+#bottomNav .nav-item[data-nav="you"] { position: relative; }
+#bottomNav .nav-item.has-dot::after {
+  content: ''; position: absolute; top: 8px; left: calc(50% + 9px); width: 8px; height: 8px; border-radius: 50%;
+  background: var(--flame); box-shadow: 0 0 0 2px var(--ground);
+}
+
+/* listing form */
+.sub-steps { list-style: none; margin: 6px 0 14px; padding: 0; counter-reset: sub; display: flex; flex-direction: column; gap: 8px; }
+.sub-steps li { counter-increment: sub; position: relative; padding-left: 32px; font-size: 13px; line-height: 1.45; color: var(--secondary); }
+.sub-steps li::before { content: counter(sub); position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--wash-flame); color: var(--flame-text); font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.sub-steps b { display: block; color: var(--bone); font-size: 14px; }
+.sub-dupes { margin: 4px 0 18px; padding: 14px; border-radius: 14px; border: 1.5px solid var(--flame); background: var(--surface); }
+.sub-dupes[hidden] { display: none; }
+.sub-dupes-h { font-weight: 700; font-size: 15px; color: var(--bone); }
+.sub-dupes-sub { font-size: 12.5px; color: var(--secondary); margin: 4px 0 10px; line-height: 1.45; }
+.sub-dupe { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--ink4); }
+.sub-dupe img { flex: none; width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+.sub-dupe-body { flex: 1; min-width: 0; }
+.sub-dupe-name { font-weight: 700; font-size: 14px; color: var(--bone); }
+.sub-dupe-line, .sub-dupe-why { font-size: 12px; color: var(--secondary); }
+.sub-dupe-why { color: var(--flame-text); }
+.sub-dupe-mine { flex: none; border: none; border-radius: 10px; padding: 8px 10px; background: var(--flame); color: var(--on-flame);
+  font-family: var(--font); font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.sub-dupes-diff { margin-top: 10px; width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--ink4); background: none;
+  color: var(--bone); font-family: var(--font); font-size: 13px; cursor: pointer; }
+.sub-dupes-ok { margin-top: 10px; font-size: 12.5px; color: var(--secondary); }
+.ed-status-note { background: var(--wash-flame); border-radius: 12px; padding: 10px 12px; margin: 12px 0 4px; font-size: 12.5px; line-height: 1.5; color: var(--bone); }
+
+/* admin queue */
+.adm-sec { margin: 18px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--mute); }
+.adm-card + .adm-card { margin-top: 10px; }
+.adm-facts { font-size: 12px; color: var(--bone); margin-top: 6px; line-height: 1.5; }
+.adm-dup { font-size: 12px; color: var(--flame-text); margin-top: 6px; font-weight: 700; }
+.adm-listed { border-style: dashed; }
+.adm-reject-toggle { display: block; margin: 8px auto 0; background: none; border: none; color: var(--mute); font-family: var(--font); font-size: 12px; cursor: pointer; padding: 6px; }
+
+/* Linshdee Support */
+.sup-intro { font-size: 13px; line-height: 1.5; color: var(--secondary); margin: 6px 0 12px; }
+.sup-new { width: 100%; }
+.sup-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.sup-row { position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 12px 14px; text-align: left;
+  border: none; border-radius: 14px; background: var(--surface); box-shadow: var(--card-shadow); color: var(--bone); font-family: var(--font); cursor: pointer; }
+.sup-row-top { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.sup-row-time { flex: none; font-size: 11.5px; color: var(--secondary); }
+.sup-row-sub { font-size: 12px; color: var(--secondary); }
+.sup-row-last { font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 16px; }
+.sup-unread .sup-row-last { color: var(--bone); font-weight: 600; }
+.sup-closed { opacity: .6; }
+.sup-dot { position: absolute; right: 14px; bottom: 16px; width: 8px; height: 8px; border-radius: 50%; background: var(--flame); }
+.sup-topics { display: flex; flex-wrap: wrap; gap: 8px; }
+.sup-topic { border: 1px solid var(--ink4); border-radius: 999px; padding: 8px 12px; background: var(--surface); color: var(--bone);
+  font-family: var(--font); font-size: 13px; cursor: pointer; }
+.sup-topic.on { background: var(--flame); border-color: var(--flame); color: var(--on-flame); font-weight: 700; }
+.sup-about { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 12px; padding: 8px 12px;
+  border-radius: 12px; background: var(--wash-flame); font-size: 13px; color: var(--bone); }
+.sup-about-x { background: none; border: none; font-size: 18px; color: var(--mute); cursor: pointer; padding: 0 4px; }
+.sup-sent { text-align: center; padding: 30px 10px; color: var(--secondary); font-size: 13.5px; line-height: 1.5; }
+.sup-sent b { display: block; color: var(--bone); font-size: 16px; margin-bottom: 4px; }
+.sup-sent-ico { width: 48px; height: 48px; margin: 0 auto 10px; border-radius: 50%; background: var(--wash-flame); color: var(--flame-text);
+  display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; }
+.sup-thread-h { margin: 6px 0 12px; }
+.sup-thread-h b { font-size: 16px; color: var(--bone); }
+.sup-thread-sub { font-size: 12.5px; color: var(--secondary); margin-top: 2px; }
+.sup-venue-link { background: none; border: none; padding: 0; font-family: var(--font); font-size: inherit; color: var(--flame-text); font-weight: 700; cursor: pointer; }
+.sup-note { background: var(--wash-flame); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: var(--bone); margin-bottom: 12px; }
+.sup-msgs { display: flex; flex-direction: column; gap: 10px; }
+.sup-msg { display: flex; flex-direction: column; max-width: 85%; }
+.sup-mine { align-self: flex-end; align-items: flex-end; }
+.sup-theirs { align-self: flex-start; align-items: flex-start; }
+.sup-bubble { padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sup-mine .sup-bubble { background: var(--flame); color: var(--on-flame); border-bottom-right-radius: 5px; }
+.sup-theirs .sup-bubble { background: var(--surface); color: var(--bone); box-shadow: var(--card-shadow); border-bottom-left-radius: 5px; }
+.sup-msg-meta { font-size: 11px; color: var(--secondary); margin-top: 3px; }
+.sup-reply { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.sup-reply .ed-textarea { font-size: 16px; }
+/* .btn is flex: 1 for button rows; in this column that collapsed it to a sliver */
+.sup-reply .btn, .sup-new { flex: none; min-height: 48px; }
+.sup-mail { display: flex; justify-content: center; margin-top: 16px; text-decoration: none; }
+.sup-close { display: block; margin: 14px auto 0; background: none; border: none; color: var(--mute); font-family: var(--font); font-size: 12.5px; cursor: pointer; padding: 6px; }
+
+/* ---------- the wheel, polished (Dec 19 2026) — see wheelFrameHtml() ----------
+   Rim and hub are dark in both themes (a wheel reads as an object on its
+   own frame); bulbs are a warm white, not gold, which is for rewards. */
+/* night: the rim is darker than the sheet AND carries a warm edge — the
+   same near-black as the sheet with no edge made the bulbs float */
+:root { --wheel-rim: #0C0910; --wheel-rim-edge: rgba(255, 196, 160, .34); --wheel-bulb: #FFE9C9; }
+[data-theme="light"] { --wheel-rim: #2A2419; --wheel-rim-edge: transparent; }
+.wheel-dial { overflow: visible; filter: drop-shadow(0 10px 18px rgba(20, 12, 8, .28)); }
+.wheel-rim { fill: var(--wheel-rim); stroke: var(--wheel-rim-edge); stroke-width: 1.6; }
+.wheel-rim-in { fill: none; stroke: rgba(255, 233, 201, .16); stroke-width: 1; }
+.wheel-hub { fill: var(--wheel-rim); stroke: rgba(255, 233, 201, .22); stroke-width: 1; }
+.wheel-hub-gem { fill: var(--flame); }
+.wheel-pointer path { fill: var(--flame); stroke: var(--wheel-rim); stroke-width: 2; stroke-linejoin: round; }
+.wheel-pointer { transform-box: view-box; transform-origin: 100px 4px; }
+.wheel-pointer.tick-a { animation: wheel-tick-a .16s ease-out; }
+.wheel-pointer.tick-b { animation: wheel-tick-b .16s ease-out; }
+@keyframes wheel-tick-a { 35% { transform: rotate(-16deg); } }
+@keyframes wheel-tick-b { 35% { transform: rotate(-16deg); } }
+/* the old bone notch under Phai: the SVG pointer above replaces it.
+   Every property it set is cleared (CLAUDE.md: per-property cascade). */
+.wheel-phai::after { content: none; border: 0; filter: none; }
+.wheel-phai { top: -6px; }
+
+/* bulbs: twinkle while waiting, chase while spinning, flash on landing */
+.wheel-bulb { fill: var(--wheel-bulb); opacity: .35; }
+.wheel-idle .wheel-bulb { animation: wheel-twinkle 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.15s); }
+.wheel-spinning .wheel-bulb { animation: wheel-chase .48s linear infinite; animation-delay: calc(var(--i) * -0.03s); }
+.wheel-landed .wheel-bulb { animation: wheel-flash .36s steps(1) 5; opacity: 1; }
+@keyframes wheel-twinkle { 50% { opacity: 1; } }
+@keyframes wheel-chase { 0%, 70% { opacity: .3; } 85% { opacity: 1; } }
+@keyframes wheel-flash { 50% { opacity: .25; } }
+
+/* Phai bobs while it spins and jumps when it lands */
+.wheel-dial.wheel-spinning ~ .wheel-phai img, .wheel-stage:has(.wheel-spinning) .wheel-phai img { animation: wheel-bob .5s ease-in-out infinite; }
+.wheel-stage:has(.wheel-landed) .wheel-phai img { animation: wheel-pop .55s cubic-bezier(.3,1.7,.5,1); }
+@keyframes wheel-bob { 50% { transform: translateY(-4px) rotate(-3deg); } }
+@keyframes wheel-pop { 0% { transform: scale(.85); } 60% { transform: scale(1.22) translateY(-6px); } 100% { transform: none; } }
+
+/* the winning slice lights up instead of fading in and out. Every
+   property the old rule set is restated (animation, transform-origin) */
+.wheel-slice-win { transform-box: fill-box; transform-origin: center; animation: wheel-win-glow .45s ease-in-out 4; }
+.wheel-slice-win path { stroke: var(--wheel-bulb); stroke-width: 2.6; }
+@keyframes wheel-win-glow { 50% { filter: brightness(1.25); } }
+
+/* the readout under the dial: flickers through names as it slows */
+.wheel-readout { text-align: center; margin-top: 14px; min-height: 30px; }
+.wheel-readout-name { display: inline-block; font-size: 15px; font-weight: 700; color: var(--secondary); transition: color .2s; }
+.wheel-stage:has(.wheel-spinning) + .wheel-readout .wheel-readout-name { color: var(--bone); font-size: 18px; }
+.wheel-readout-won .wheel-readout-name { color: var(--flame-text); font-size: 24px; animation: wheel-name-in .6s cubic-bezier(.3,1.7,.5,1); }
+.wheel-readout-closed .wheel-readout-name { color: var(--secondary); font-size: 18px; }
+@keyframes wheel-name-in { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: none; } }
+
+/* Spin invites a tap while nothing is happening */
+.wheel-btn-go[data-wheel-spin]:not(:disabled) { animation: wheel-btn-glow 1.8s ease-in-out infinite; }
+@keyframes wheel-btn-glow { 50% { box-shadow: 0 0 0 6px var(--wash-flame), 0 6px 18px rgba(242, 122, 87, .35); } }
+.wheel-stage { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wheel-bulb, .wheel-pointer, .wheel-phai img, .wheel-readout-name, .wheel-btn-go[data-wheel-spin], .wheel-slice-win { animation: none !important; }
+  .wheel-bulb { opacity: .8; }
+}

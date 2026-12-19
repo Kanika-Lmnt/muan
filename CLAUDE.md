@@ -110,6 +110,16 @@ intentionally remain as they are — do not rename them.
   from Recommended/Busy Spots/On Fire (those are editorial, Kar's call).
   It still appears in list sections and type filters so the owner can see
   their submission went through.
+  Third value since Dec 19 2026 (migrations/026_support.sql): "listed" =
+  Kar checked the owner's details but hasn't confirmed the location. It IS
+  in the public /api/venues feed (pending isn't — only its owner sees it),
+  with lat/lng NULL and the same exclusions as pending (no marker,
+  check-in, Directions, distance, reviews or editorial sections); the venue
+  page offers the owner's Google Maps link instead. noPin(v) in js/app.js
+  is the one test for "no pin yet" — use it, not a pin_status comparison.
+  Stages: pending (under review) → listed (approve with mode 'list') →
+  placed (approve with lat/lng). New submissions go through the duplicate
+  check in functions/api/_dupes.js (name / phone / Maps location).
 
 ## Design tokens (do not drift)
 - Ink #131019 / #1C1726 / #241E31 / #2E2740

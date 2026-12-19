@@ -33,7 +33,8 @@ const RESOLVABLE_HOSTS = new Set(['maps.app.goo.gl', 'goo.gl']);
 // report for what was checked. Capped at a few hops in case Google ever
 // inserts an intermediate redirect (e.g. a consent gate) that this can't
 // authenticate through anyway; those cases just fall through to null.
-async function resolveMapsCoords(mapsUrl) {
+// exported for functions/api/_dupes.js (the duplicate check), Dec 19 2026
+export async function resolveMapsCoords(mapsUrl) {
   if (!mapsUrl) return null;
   const direct = mapsUrl.match(COORD_RE);
   if (direct) return { lat: Number(direct[1]), lng: Number(direct[2]) };
@@ -78,12 +79,12 @@ export async function onRequest(context) {
     const rows = await db.prepare(
       `SELECT v.id, v.name, v.short_name, v.name_lo, v.type, v.area, v.short,
               v.description, v.hours, v.contact, v.parking, v.links,
-              v.signature, v.updated_at, u.handle AS submitted_by
+              v.signature, v.updated_at, v.pin_status, v.dup_hint, u.handle AS submitted_by
        FROM venues v
        JOIN venue_owners o ON o.venue_id = v.id
        JOIN users u ON u.id = o.user_id
-       WHERE v.pin_status = 'pending'
-       ORDER BY v.updated_at ASC`
+       WHERE v.pin_status IN ('pending', 'listed')
+       ORDER BY v.pin_status = 'listed', v.updated_at ASC`
     ).all();
 
     const venues = await Promise.all(rows.results.map(async (r) => {
@@ -110,6 +111,11 @@ export async function onRequest(context) {
         suggested_lng: coords ? coords.lng : null,
         submitted_by: r.submitted_by,
         submitted_at: r.updated_at,
+        // 'pending' = under review, 'listed' = in the lists, waiting on a pin
+        pin_status: r.pin_status,
+        // venues the duplicate check showed the owner, who said "different
+        // place" (functions/api/_dupes.js); names looked up for the card
+        dup_of: r.dup_hint ? JSON.parse(r.dup_hint) : [],
       };
     }));
 

@@ -352,7 +352,7 @@ function updateMapPeek() {
   const c = state.map.getCenter();
   const f = state.filter || 'all';
   const inView = state.venues
-    .filter(v => v.pin_status !== 'pending' && v.lat != null && v.lng != null)
+    .filter(v => !noPin(v) && v.lat != null && v.lng != null)
     .filter(v => f === 'all' || f === 'event' || v.type === f)
     .filter(v => b.contains([v.lng, v.lat]))
     .map(v => ({ v, d: (v.lat - c.lat) ** 2 + ((v.lng - c.lng) * Math.cos(c.lat * Math.PI / 180)) ** 2 }))
@@ -650,6 +650,14 @@ const venuesFingerprint = list => JSON.stringify(canonicalise(list));
    returns pending rows; the submitter's own come from /api/my-venues
    (loadOwnPending()) and are appended here, so the owner still sees their
    submission went through, as CLAUDE.md asks. */
+/* no confirmed map pin (Dec 19 2026): an owner's submission under review
+   ('pending', which only that owner sees) or a venue Kar has checked and
+   'listed' but not placed yet (migrations/026). Both get CLAUDE.md's
+   pending rule: no marker, Directions, check-in, distance or reviews, kept
+   out of the editorial sections, still in type lists, Newly opened and
+   search. A listed venue's page offers its Google Maps link instead. */
+function noPin(v) { return v.pin_status === 'pending' || v.pin_status === 'listed'; }
+
 const publicVenues = list => {
   // status 'closed' (Dec 18 2026): permanently closed, kept in D1 for the
   // record but never shown — on the map, in lists or by a ?v= link
@@ -894,6 +902,7 @@ async function boot() {
           if (sh) sh.scrollTop = y;
         }
         loadOwnPending().catch(() => {});
+        refreshSupportBadge();
       }
     });
     // "Open · lively" on cards: what people who checked in said lately.
@@ -1551,6 +1560,38 @@ function withChunk(name, fn, where) {
   });
 }
 
+/* ---------- Linshdee Support badge (Dec 19 2026) ----------
+   A dot on the You tab while a reply from us is unread (js/support.js).
+   For an admin it also counts unread conversations and venues waiting to
+   be checked. Read at boot once signed in, whenever the You screen draws,
+   after a conversation is opened, and every 3 minutes while the app is on
+   screen. Signed out it costs nothing: no request at all. */
+let supportBadgeTimer = 0;
+async function refreshSupportBadge() {
+  if (!state.me || state.me.signed_out) return setSupportBadge(null);
+  try {
+    const d = await (await apiFetch('/api/support?count=1')).json();
+    if (d?.ok) setSupportBadge(d);
+  } catch (e) { /* keep whatever was showing */ }
+  if (!supportBadgeTimer) supportBadgeTimer = setInterval(() => { if (!document.hidden) refreshSupportBadge(); }, 180000);
+}
+function setSupportBadge(d) {
+  const mine = d?.unread || 0;
+  const adminN = d?.admin ? d.admin.inbox + d.admin.review : 0;
+  document.querySelector('#bottomNav [data-nav="you"]')?.classList.toggle('has-dot', mine + adminN > 0);
+  const dot = document.querySelector('[data-support-dot]');
+  if (dot) dot.hidden = !mine;
+  const n = document.querySelector('[data-support-inbox-n]');
+  if (n) { n.hidden = !d?.admin?.inbox; n.textContent = d?.admin?.inbox || ''; }
+}
+// "List your venue" from anywhere (Home's card, the venue page): the form
+// when signed in, the You screen to sign in first otherwise
+function openListVenue(where) {
+  if (state.me && !state.me.signed_out) return withChunk('owner', () => openVenueSubmitForm(), where);
+  openFlameSheet();
+  showToast(tr('Sign in first, then tap List your venue'));
+}
+
 /* swaps an element's content for `msg`, then puts the original back — unless
    something else has changed it in the meantime, in which case the newer
    text wins. Generalised out of the old Surprise me button's
@@ -1736,6 +1777,7 @@ function openDeleteAccount(me) {
       if (!r.ok || !out.ok) throw new Error(out.error || tr("Couldn't delete your account just now. Nothing was deleted. Please try again."));
       setAppToken(null);
       state.me = null; state.myCounts = {}; state.myReactions = {};
+      setSupportBadge(null);
       await openFlameSheet();
       showToast(tr('Your account has been deleted.'));
     } catch (e) {
@@ -1750,7 +1792,8 @@ async function signOut() {
   try {
     const r = await apiFetch('/api/auth/logout', { method: 'POST' });
     ok = r.ok;
-    if (ok) setAppToken(null);
+    // state.me too: js/support.js reads it to decide signed in or not
+    if (ok) { setAppToken(null); state.me = null; setSupportBadge(null); }
   } catch (e) { console.warn('[muan] sign-out failed', e); }
   await openFlameSheet();
   if (!ok) flashLabel(document.querySelector('[data-sign-out]'), "Couldn't sign out — still signed in", 4000);
@@ -1896,10 +1939,16 @@ async function openFlameSheet() {
         <div id="gsi-err" class="hint" style="text-align:center;margin:-6px 0 10px;" hidden></div>
         <p class="fl-legal">${tr('By signing in you agree to the {links}.', { links: legalLinks() })}</p>
         ${savedCardHtml()}
+        <div class="fl-links">
+          <div class="fl-guest-owner">${tr('Own a café or bar? Sign in above to list it for free.')}</div>
+          <button class="fl-avatar-link" data-support-guest>${tr('Message Linshdee')}</button>
+        </div>
         <div class="btn-row"><button class="btn btn-back" data-home style="flex:1;">${tr('Done')}</button></div>
       </div>
     `);
     bindSavedCard(document.getElementById('sheetInner'));
+    const guestBtn = document.querySelector('[data-support-guest]');
+    guestBtn?.addEventListener('click', () => withChunk('support', () => openSupportCompose({}), guestBtn));
     const sheet = document.getElementById('sheet');
     if (sheet) sheet.scrollTop = 0;
     pauseFlameIfReducedMotion();
@@ -2266,7 +2315,7 @@ function nextUpHtml(me, items, stageLabels, stageLo) {
     const places = Math.max(1, Math.ceil(left / per));
     // "about 72 new places" when there are 45 left to find would be a
     // promise the city can't keep — say what actually gets you there
-    const unfound = state.venues.filter(v => v.pin_status !== 'pending' && !(me.venue_counts || {})[v.id]).length;
+    const unfound = state.venues.filter(v => !noPin(v) && !(me.venue_counts || {})[v.id]).length;
     const how = places <= unfound
       ? tr('about {n}', { n: plural(places, 'new place', 'new places') })
       : tr('new places and going back both count');
@@ -2329,7 +2378,7 @@ function nextUpHtml(me, items, stageLabels, stageLo) {
 function yourCityHtml(me) {
   const counts = me.venue_counts || {};
   const last = me.venue_last || {};
-  const live = state.venues.filter(v => v.pin_status !== 'pending');
+  const live = state.venues.filter(v => !noPin(v));
   const visited = live.filter(v => counts[v.id])
     .sort((a, b) => String(last[b.id] || '').localeCompare(String(last[a.id] || '')));
   const types = ['cafe', 'bar', 'restaurant', 'venue']
@@ -3525,14 +3574,16 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
         <div class="fl-manage">
           <div class="fl-manage-h">${tr('Manage your venue')}</div>
           ${myVenuesResult.venues.map(v => `<button class="fl-manage-item" data-manage-venue="${v.id}">
-              <span>${esc(v.short_name || v.name)}${v.pin_status === 'pending' ? `<span class="fl-manage-pending"> · ${tr('pending')}</span>` : ''}${v.pin_status === 'rejected' ? `<span class="fl-manage-rejected"> · ${tr('rejected')}</span>` : ''}</span><span class="fl-manage-arrow">›</span>
+              <span>${esc(v.short_name || v.name)}${v.pin_status === 'pending' ? `<span class="fl-manage-pending"> · ${tr('under review')}</span>` : ''}${v.pin_status === 'listed' ? `<span class="fl-manage-pending"> · ${tr('listed, map pin coming')}</span>` : ''}${v.pin_status === 'rejected' ? `<span class="fl-manage-rejected"> · ${tr('rejected')}</span>` : ''}</span><span class="fl-manage-arrow">›</span>
             </button>`).join('')}
         </div>` : ''}
 
+        <button class="fl-avatar-link fl-support-link" data-support>${tr('Linshdee Support')}<span class="fl-support-dot" data-support-dot hidden></span></button>
         <button class="fl-avatar-link" data-list-venue>${tr('+ List your venue')}</button>
 
+        ${me.is_admin ? `<button class="fl-avatar-link fl-support-link" data-support-inbox>${tr('Support inbox')}<span class="fl-support-n" data-support-inbox-n hidden></span></button>` : ''}
         ${me.is_admin ? (pendingVenuesResult.ok
-          ? `<button class="fl-avatar-link" data-admin-pending>${tr('Pending venues ({n})', { n: pendingVenuesResult.venues.length })}</button>`
+          ? `<button class="fl-avatar-link" data-admin-pending>${tr('Venue submissions ({n})', { n: pendingVenuesResult.venues.length })}</button>`
           : `<button class="fl-avatar-link" data-retry-flame>${tr("Pending venues — couldn't load, tap to retry")}</button>`
         ) : ''}
       </div>
@@ -3601,6 +3652,11 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
     if (v) withChunk('owner', () => openVenueEditor(v), el);
   }));
   adminBtn?.addEventListener('click', () => withChunk('owner', () => openAdminPendingSheet(pendingVenuesResult.venues), adminBtn));
+  const supBtn = document.querySelector('[data-support]');
+  supBtn?.addEventListener('click', () => withChunk('support', () => openSupportHome(), supBtn));
+  const inboxBtn = document.querySelector('[data-support-inbox]');
+  inboxBtn?.addEventListener('click', () => withChunk('support', () => openSupportInbox(), inboxBtn));
+  refreshSupportBadge();
   // both the "couldn't load your venues" and "pending venues couldn't load"
   // states retry the same way: re-run the whole fetch+render cycle, since
   // both come from the same Promise.all in openFlameSheet()
@@ -4324,7 +4380,7 @@ function renderMarkers() {
   // lat/lng — no marker at all until Kar places the pin, not a marker at
   // some placeholder location
   const visible = state.venues.filter(v =>
-    v.pin_status !== 'pending' && v.lat != null && v.lng != null &&
+    !noPin(v) && v.lat != null && v.lng != null &&
     (state.filter === 'all' ||
     v.type === state.filter ||
     (state.filter === 'event' && venueEvents(v.id).length > 0))
@@ -4639,7 +4695,7 @@ function recommendedVenues(matchType) {
   const picks = new Set(state.picks?.venue_ids || []);
   const scored = [];
   for (const v of state.venues) {
-    if (v.pin_status === 'pending' || v.status === 'closed' || v.status === 'opening-soon' || !matchType(v)) continue;
+    if (noPin(v) || v.status === 'closed' || v.status === 'opening-soon' || !matchType(v)) continue;
     const st = openStatus(v);
     let score;
     if (st.open) {
@@ -4874,7 +4930,7 @@ function seededShuffle(list, rng) {
 const WHEEL_ALL_TYPES = ['bar', 'cafe', 'restaurant'];
 function wheelCandidates(filter) {
   return sortForDisplay(state.venues.filter(v =>
-    v.pin_status !== 'pending' && v.lat != null && v.lng != null &&
+    !noPin(v) && v.lat != null && v.lng != null &&
     (filter === 'all' ? WHEEL_ALL_TYPES.includes(v.type) : v.type === filter) &&
     openStatus(v).open && withinDistance(v)
   )).slice(0, WHEEL_MAX_SLICES);
@@ -4918,7 +4974,9 @@ function wheelWinner(pool, seed) {
    the colour rhythm has to be relied on for, and it is why an odd wheel
    still reads correctly. */
 function wheelDialHtml(slices) {
-  const R = 96, CX = 100, CY = 100;
+  // 84, not the full 96: the outer ring (rim + bulbs, wheelFrameHtml())
+  // takes the last 15 units of the 200 viewBox
+  const R = 84, CX = 100, CY = 100;
   const step = 360 / slices.length;
   // clock degrees (0 = 12 o'clock, growing clockwise) -> SVG x/y
   const pt = (deg, r) => {
@@ -4947,15 +5005,53 @@ function wheelDialHtml(slices) {
     const rot = mid > 180 ? mid + 180 : mid;
     const name = v.short_name || v.name;
     const label = name.length > 15 ? name.slice(0, 14) + '…' : name;
-    const size = slices.length > 6 ? 8.5 : 10;
+    const size = slices.length > 6 ? 8.2 : 9.5;
     return `<g data-slice="${esc(v.id)}">
       <path d="M${CX} ${CY} L${x1} ${y1} A${R} ${R} 0 ${large} 1 ${x2} ${y2} Z"
-            fill="${fill}" stroke="var(--ground)" stroke-width="1.5"/>
+            fill="${fill}" stroke="var(--wheel-rim)" stroke-width="1.2"/>
       <text x="${lx}" y="${ly}" fill="${ink}" font-size="${size}" font-weight="700"
             text-anchor="middle" dominant-baseline="central"
             transform="rotate(${(rot - 90).toFixed(2)} ${lx} ${ly})">${esc(label)}</text>
     </g>`;
   }).join('');
+}
+
+/* The wheel's frame (Dec 19 2026 polish, Kar: "more appealing and
+   anticipating"). Drawn around the slices:
+   - a dark rim with WHEEL_BULBS warm bulbs, which twinkle while it waits,
+     chase while it spins and flash together when it lands. Warm white,
+     not gold: gold is for rewards only (CLAUDE.md tokens).
+   - shading on the slices (darker toward the rim) and a gloss on the top
+     half. The gloss is outside the spinner, so the light stays put while
+     the wheel turns under it, like a real one.
+   - a hub carrying the lozenge from the woven ground (--weave).
+   - the pointer: a flap under Phai that ticks over as each slice edge
+     passes it (spinWheel() drives that). */
+const WHEEL_BULBS = 16;
+function wheelFrameHtml(slicesHtml) {
+  const bulbs = Array.from({ length: WHEEL_BULBS }, (_, i) => {
+    const a = (i * 360 / WHEEL_BULBS - 90) * Math.PI / 180;
+    return `<circle class="wheel-bulb" style="--i:${i}" cx="${(100 + 92 * Math.cos(a)).toFixed(2)}" cy="${(100 + 92 * Math.sin(a)).toFixed(2)}" r="2.7"/>`;
+  }).join('');
+  return `<defs>
+      <radialGradient id="whShade" cx="100" cy="100" r="84" gradientUnits="userSpaceOnUse">
+        <stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/>
+      </radialGradient>
+      <linearGradient id="whGloss" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <circle class="wheel-rim" cx="100" cy="100" r="99"/>
+    <circle class="wheel-rim-in" cx="100" cy="100" r="85.5"/>
+    <g class="wheel-spinner">${slicesHtml}
+      <circle cx="100" cy="100" r="84" fill="url(#whShade)" pointer-events="none"/>
+    </g>
+    <path d="M30 86 A71 71 0 0 1 170 86 Q100 66 30 86 Z" fill="url(#whGloss)" pointer-events="none"/>
+    <g class="wheel-bulbs">${bulbs}</g>
+    <circle class="wheel-hub" cx="100" cy="100" r="15"/>
+    <path class="wheel-hub-gem" d="M100 90.5 L109.5 100 L100 109.5 L90.5 100 Z"/>
+    <circle cx="100" cy="100" r="2.2" fill="var(--wheel-rim)"/>
+    <g class="wheel-pointer"><path d="M100 25 L91.5 5 Q100 1 108.5 5 Z"/></g>`;
 }
 
 /* the compact card the result lands on. Not rowCard(): that one's layout
@@ -5040,7 +5136,7 @@ function openWheel(opts = {}) {
   // no confirmed location, so "go here" is not a thing we can say yet.
   const pool = shared
     ? opts.ids.map(venueById).filter(Boolean)
-        .filter(v => v.pin_status !== 'pending' && v.lat != null && v.lng != null)
+        .filter(v => !noPin(v) && v.lat != null && v.lng != null)
         .slice(0, WHEEL_MAX_SLICES)
     : wheelCandidates(filter);
 
@@ -5103,11 +5199,9 @@ function openWheel(opts = {}) {
           <span class="wheel-phai">
             <img src="assets/mascot/phai-looking-over.svg" alt="" width="200" height="240" draggable="false">
           </span>
-          <svg class="wheel-dial" viewBox="0 0 200 200" aria-hidden="true">
-            <g class="wheel-spinner">${wheelDialHtml(slices)}</g>
-            <circle cx="100" cy="100" r="13" fill="var(--ground)" stroke="var(--ink4)" stroke-width="1.5"/>
-          </svg>
-        </div>` : ''}
+          <svg class="wheel-dial wheel-idle" viewBox="0 0 200 200" aria-hidden="true">${wheelFrameHtml(wheelDialHtml(slices))}</svg>
+        </div>
+        <div class="wheel-readout" aria-hidden="true"><span class="wheel-readout-name">${tr('Tap Spin and let Phai choose')}</span></div>` : ''}
         ${closedNote}
         ${emptyNote}
         ${staticResult}
@@ -5146,6 +5240,8 @@ function openWheel(opts = {}) {
     renderHomeSheet();
   });
   ov.querySelector('[data-wheel-spin]')?.addEventListener('click', () => spinWheel());
+  // the dial itself spins it too: it's the thing people reach for
+  ov.querySelector('.wheel-stage')?.addEventListener('click', () => spinWheel());
   ov.querySelector('[data-wheel-share]')?.addEventListener('click', () => shareWheel());
 }
 
@@ -5181,13 +5277,66 @@ function spinWheel() {
 
   if (btn) { btn.disabled = true; btn.textContent = tr('Spinning…'); }
 
-  if (g) {
-    g.style.transition = reduced ? 'none' : 'transform 3s cubic-bezier(.16,.84,.26,1)';
+  const dial = ov.querySelector('.wheel-dial');
+  const readout = ov.querySelector('.wheel-readout-name');
+  dial?.classList.remove('wheel-idle');
+  /* The motion (Dec 19 2026): a short wind-up backwards, the long spin
+     slowing right down, a creep just past the landing point and a rock
+     back onto it. The creep stays inside the winning slice — jitter is at
+     most 0.3 of a slice and the creep at most 0.16 — so the readout never
+     names anything but the winner once it has stopped. One Web Animation
+     with keyframes, so the whole curve is one object to cancel. */
+  let total = 0;
+  if (g && !reduced && g.animate) {
+    const over = Math.min(step * 0.16, 7);
+    total = WHEEL_SPIN_MS;
+    g.animate([
+      { transform: 'rotate(0deg)', easing: 'cubic-bezier(.45,0,.55,1)' },
+      { transform: 'rotate(-16deg)', offset: 0.07, easing: 'cubic-bezier(.1,.62,.12,1)' },
+      { transform: `rotate(${(target + over).toFixed(2)}deg)`, offset: 0.91, easing: 'cubic-bezier(.45,0,.55,1)' },
+      { transform: `rotate(${target.toFixed(2)}deg)` },
+    ], { duration: total, fill: 'forwards' });
+    dial?.classList.add('wheel-spinning');
+    // the pointer flap and the readout follow the dial: which slice is under
+    // 12 o'clock, read off the rotation the browser is actually drawing
+    const pointer = ov.querySelector('.wheel-pointer');
+    let last = -1, lastTick = 0;
+    const follow = (now) => {
+      if (!wheelPop || wheelPop.ov !== ov || !dial?.classList.contains('wheel-spinning')) return;
+      const m = getComputedStyle(g).transform;
+      const mm = m && m !== 'none' ? m.match(/matrix\(([^,]+),\s*([^,]+)/) : null;
+      if (mm) {
+        const ang = Math.atan2(parseFloat(mm[2]), parseFloat(mm[1])) * 180 / Math.PI;
+        const under = Math.floor((((360 - ang) % 360) + 360) % 360 / step) % slices.length;
+        if (under !== last) {
+          if (last !== -1 && pointer) {
+            // two classes with the same keyframes under two names: swapping
+            // them restarts the flick without forcing a reflow per frame
+            const odd = pointer.classList.contains('tick-a');
+            pointer.classList.toggle('tick-a', !odd); pointer.classList.toggle('tick-b', odd);
+            // a buzz per click, only once it's slow enough to count them
+            if (now - lastTick > 140) { try { navigator.vibrate?.(6); } catch (e) {} }
+          }
+          last = under; lastTick = now;
+          if (readout) readout.textContent = slices[under].short_name || slices[under].name;
+        }
+      }
+      requestAnimationFrame(follow);
+    };
+    requestAnimationFrame(follow);
+  } else if (g) {
+    g.style.transition = 'none';
     g.style.transform = `rotate(${target.toFixed(2)}deg)`;
   }
 
   const land = () => {
     if (!wheelPop || wheelPop.ov !== ov) return;   // closed mid-spin
+    dial?.classList.remove('wheel-spinning');
+    if (readout) {
+      readout.textContent = winner.short_name || winner.name;
+      readout.parentElement.classList.add(winnerClosed ? 'wheel-readout-closed' : 'wheel-readout-won');
+    }
+    if (!winnerClosed) dial?.classList.add('wheel-landed');
     // a winner that has shut is not something to be delighted about: Phai
     // stays as it was, the winning slice dims, and the result is a status
     // line rather than a card to tap through to
@@ -5213,7 +5362,7 @@ function spinWheel() {
       }
     }
   };
-  if (reduced) land(); else setTimeout(land, 3050);
+  if (reduced || !total) land(); else setTimeout(land, total + 60);
 }
 
 /* "Share this wheel" — /?wheel=<id,id,…>&seed=<n>, and nothing else. The
@@ -5235,7 +5384,10 @@ function spinWheel() {
    own page, with Phai's "picked this one" banner on top (pickBannerHtml())
    and a second burst of confetti over it. A closed winner gets none of
    this (see the closed branch in spinWheel()). */
-const PICK_REVEAL_MS = 1300;
+// a beat longer than before the wheel polish: the landing (bulbs flashing,
+// the name bouncing in) is the moment, and it needs time to be seen
+const PICK_REVEAL_MS = 1800;
+const WHEEL_SPIN_MS = 5200;
 
 function revealWheelPick(ov, winner) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6145,7 +6297,7 @@ const TYPE_LISTS = [
     key: 'our-picks', label: 'Our picks', label_lo: 'ທີ່ພວກເຮົາເລືອກ',
     venues: (type) => sortEditorial((state.picks?.venue_ids || [])
       .map(venueById).filter(Boolean)
-      .filter(v => v.type === type && v.pin_status !== 'pending')),
+      .filter(v => v.type === type && !noPin(v))),
   },
   {
     key: 'newly-opened', label: 'Newly opened', label_lo: 'ເປີດໃໝ່',
@@ -6583,7 +6735,7 @@ function welcomePhoto(s) {
 // confirmed anything yet). Falls back to the plain total when nothing is
 // open, rather than printing "0 open" at 5 am as if the app were broken.
 function welcomeOpenLine() {
-  const live = state.venues.filter(v => v.pin_status !== 'pending');
+  const live = state.venues.filter(v => !noPin(v));
   const open = live.filter(v => openStatus(v).open).length;
   if (open > 0) {
     return `<div class="mi-live"><span class="mi-live-dot" aria-hidden="true"></span>${open === 1 ? tr('1 place is open right now') : tr('{n} places are open right now', { n: open })}</div>`;
@@ -7610,12 +7762,12 @@ const TOP_SIZE = 5;
 const TOP_TYPES = ['bar', 'cafe', 'restaurant'];
 
 function topListFor(type) {
-  const live = state.venues.filter(v => v.type === type && v.pin_status !== 'pending');
+  const live = state.venues.filter(v => v.type === type && !noPin(v));
   const counted = live.filter(v => (v.people_30d || 0) >= TOP_MIN_PEOPLE)
     .sort((a, b) => b.people_30d - a.people_30d);
   const seen = new Set(counted.map(v => v.id));
   const picks = (state.picks?.top?.[type] || []).map(venueById)
-    .filter(v => v && v.type === type && v.pin_status !== 'pending' && !seen.has(v.id));
+    .filter(v => v && v.type === type && !noPin(v) && !seen.has(v.id));
   return [...counted.map(v => ({ v, by: 'visits' })), ...picks.map(v => ({ v, by: 'pick' }))]
     .slice(0, TOP_SIZE);
 }
@@ -7702,7 +7854,7 @@ function allThemes() {
     venues: () => (t.venue_ids || []).map(venueById).filter(Boolean),
   }));
   return [...kar, ...COMPUTED_THEMES]
-    .map(t => ({ ...t, list: t.venues().filter(v => v.pin_status !== 'pending') }))
+    .map(t => ({ ...t, list: t.venues().filter(v => !noPin(v)) }))
     .filter(t => t.list.length >= 2);
 }
 
@@ -7775,13 +7927,13 @@ function featureSlides() {
     sub: `${plural(yr.nights, 'night out', 'nights out')} · ${plural(yr.places, 'place', 'places')}`, cta: tr('See your year') });
   for (const f of state.picks?.featured || []) {
     const v = venueById(f.venue);
-    if (!v || v.pin_status === 'pending') continue;
+    if (!v || noPin(v)) continue;
     const photo = f.photo || v.photos?.[0];
     if (!photo) continue;
     slides.push({ kind: 'photo', act: 'venue:' + v.id, photo: cloudinaryUrl(photo, 900),
       eyebrow: tr('Featured'), title: v.short_name || v.name, sub: pickLang(f.line || '', f.line_lo) });
   }
-  const live = state.venues.filter(v => v.pin_status !== 'pending').length;
+  const live = state.venues.filter(v => !noPin(v)).length;
   const { photo } = heroVariant(HOME_HERO);
   slides.push({ kind: 'photo', act: 'map', photo: photo ? cloudinaryUrl(photo, 900) : '',
     eyebrow: tr('Vientiane'), title: tr('{n} places on one map', { n: live }), cta: tr('Open the map') });
@@ -7997,7 +8149,7 @@ const REGIONS = [
 
 function openProvinces() {
   setSheetView({ type: 'provinces', venueId: null });
-  const live = state.venues.filter(v => v.pin_status !== 'pending').length;
+  const live = state.venues.filter(v => !noPin(v)).length;
   const card = p => p.live
     ? `<button type="button" class="prov-card live" data-prov-live>
         <span class="prov-lo${LANG === 'lo' ? ' lao' : ''}">${esc(pickLang(p.en, p.lo))}</span>
@@ -8405,7 +8557,7 @@ function toggleSaved(id) {
 }
 // saved venues that still exist and are listable, in saved order
 function savedVenues() {
-  return savedIds().map(venueById).filter(v => v && v.pin_status !== 'pending');
+  return savedIds().map(venueById).filter(v => v && !noPin(v));
 }
 function icoHeart(size, filled) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"
@@ -8656,7 +8808,7 @@ function renderHomeSheet() {
   // On fire / Busy spots are editorial (Kar's picks, state.picks.*) — a
   // pending venue (no confirmed location yet) is excluded even if it
   // somehow ended up in picks.json
-  const notPending = v => v.pin_status !== 'pending';
+  const notPending = v => !noPin(v);
   const pickVenues = (state.picks?.venue_ids || []).map(venueById).filter(Boolean).filter(matchType).filter(notPending);
   const busyVenues = (state.picks?.busy_venue_ids || []).map(venueById).filter(Boolean).filter(matchType).filter(notPending);
   const openingSoon = state.venues.filter(v => v.status === 'opening-soon' && matchType(v));
@@ -8757,7 +8909,7 @@ function renderHomeSheet() {
       // pending venues excluded, same as On fire/Busy spots above. The rest
       // are on the "All" switch.
       const cafeGallery = sortForDisplay(state.venues
-        .filter(v => v.type === f && v.pin_status !== 'pending' && (v.photos?.length || 0) >= 2 && passesFilters(v))
+        .filter(v => v.type === f && !noPin(v) && (v.photos?.length || 0) >= 2 && passesFilters(v))
         .sort((a, b) => (b.photos.length - a.photos.length) ||
           (a.short_name || a.name).localeCompare(b.short_name || b.name)));
       if (!cafeGallery.length) {
@@ -8894,7 +9046,7 @@ function renderHomeSheet() {
   if (f === 'all' && !state.homeQuery) {
     const shown = new Set(pickVenuesQ.map(v => v.id));
     const rail = (type, label) => {
-      const list = state.venues.filter(v => v.type === type && v.pin_status !== 'pending' && v.status !== 'closed' && !shown.has(v.id))
+      const list = state.venues.filter(v => v.type === type && !noPin(v) && v.status !== 'closed' && !shown.has(v.id))
         .map(v => {
           const st = openStatus(v), n = (v.photos || []).length;
           return [(st.open ? 6 : st.openingSoon ? 3 : 0) + 1.6 * Math.log2(1 + (v.taps_30d || 0)) +
@@ -9039,6 +9191,16 @@ function renderHomeSheet() {
      section above appears twice — the list is predictable (everything,
      once each, in one order) at the cost of repeats. true lists only the
      venues not already on screen. Kar's call; see autonomous-run.md. */
+  // "List it free" (Dec 19 2026): the way in for owners, who used to have
+  // to find "+ List your venue" at the bottom of the You screen
+  if (f === 'all' && !state.homeQuery) {
+    html += `<button type="button" class="list-free-card" data-list-free>
+        <span class="list-free-ico" aria-hidden="true">+</span>
+        <span class="list-free-txt"><b>${tr('Own a café or bar?')}</b><span>${tr('List it on Linshdee for free. We check it, then it’s in the app.')}</span></span>
+        <span class="list-free-go" aria-hidden="true">›</span>
+      </button>`;
+  }
+
   if (f === 'all' && state.venues.length) {
     const shownAbove = new Set([
       ...pickVenuesQ, ...busyVenuesQ, ...openingSoonQ, ...lateQ,
@@ -9094,7 +9256,7 @@ function renderHomeSheet() {
 function travelLineHtml(v) {
   // owner-submitted venue awaiting Kar's pin (migrations/009_pin_status.sql)
   // — no confirmed lat/lng, so there is no distance to state
-  if (v.pin_status === 'pending') return tr('Location being confirmed');
+  if (noPin(v)) return v.pin_status === 'listed' ? tr('Not on our map yet') : tr('Location being confirmed');
   // a route drawn to THIS venue owns the line (see toggleRoute()); its
   // routed distance/time is better than our straight line, so keep it
   if (state.routeVenueId === v.id && state.currentRouteGeometry && state.routeLabel) {
@@ -9291,18 +9453,11 @@ function askAFriend(v) {
 // can ask to manage it or to have it (or its photos) taken down. A plain
 // email to hello@linshdee.com with the venue named, since a claim has to be
 // checked by a person anyway (terms §9: owners may be asked for proof).
+// Dec 19 2026: goes to Linshdee Support (claim topic, this venue attached)
+// instead of a mailto; signed-out visitors get the Message us form there.
 function ownerNoteHtml(v) {
-  const subject = `Linshdee listing: ${v.name} (${v.id})`;
-  const body = LANG === 'lo'
-    ? 'ຂ້ອຍເປັນເຈົ້າຂອງ ຫຼື ດູແລບ່ອນນີ້ ແລະ ຢາກ:\n' +
-      '[ ] ຈັດການຂໍ້ມູນເອງ\n[ ] ປ່ຽນຂໍ້ມູນ ຫຼື ຮູບບາງຢ່າງ\n[ ] ເອົາບ່ອນນີ້ອອກຈາກແອັບ\n\n' +
-      'ຊື່ ແລະ ໜ້າທີ່:\nຊ່ອງທາງຕິດຕໍ່:\n'
-    : 'I own or run this place and would like to:\n' +
-      '[ ] manage the listing myself\n[ ] change some details or photos\n[ ] take the listing down\n\n' +
-      'My name and role:\nHow to reach me:\n';
-  const href = `mailto:hello@linshdee.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   return `<div class="vd-owner-note">${tr('Own or run this place?')} ` +
-    `<a href="${esc(href)}">${tr('Ask to manage it, or to take it down')}</a></div>`;
+    `<button type="button" class="vd-owner-link" data-owner-claim>${tr('Ask to manage it, or to take it down')}</button></div>`;
 }
 
 const VENUE_LOGO_LAYOUT = 'overlap';   // 'overlap' | 'above'
@@ -9336,7 +9491,7 @@ function openVenue(id) {
   const evs = venueEvents(id);
   // owner-submitted venue awaiting Kar's pin (migrations/009_pin_status.sql)
   // — no confirmed lat/lng, so no check-in, no Directions, no distance
-  const isPending = v.pin_status === 'pending';
+  const isPending = noPin(v);
 
   const photos = v.photos || [];
   // full-bleed photo collage (see .vd-hero in style.css), replacing the single
@@ -9414,6 +9569,7 @@ function openVenue(id) {
      instead of a bare URL. See askAFriend(). */
   const actionsHtml = isPending
     ? `<div class="vd-actions">
+        ${v.links?.maps ? `<a class="vd-btn vd-btn-primary vd-gmaps" id="vdGmapsBtn" href="${esc(v.links.maps)}" target="_blank" rel="noopener">${tr('Open in Google Maps')}</a>` : ''}
         <button class="vd-btn vd-btn-secondary" id="shareBtn">${icoShare(16)}<span>${tr('Ask a friend')}</span></button>
       </div>`
     : `<div class="vd-actions">
@@ -9595,7 +9751,7 @@ function openVenue(id) {
     <div id="vdBusy"></div>
     ${isPending ? '' : '<div id="vdReviews" class="vd-reviews"></div>'}
     ${v.verified ? '' : `<div class="hint">${tr('details unconfirmed — hours may differ')}</div>`}
-    ${isPending ? '' : ownerNoteHtml(v)}
+    ${v.pin_status === 'pending' ? '' : ownerNoteHtml(v)}
     <div id="routeAttribution"></div>`;
 
   setSheet(html);
@@ -9681,6 +9837,9 @@ function openVenue(id) {
   if (dirBtn) dirBtn.addEventListener('click', () => { if (dirBtn.dataset.showing !== '1') logTap(v.id, 'directions'); toggleRoute(v); });
   document.querySelector('#sheetInner .vd-phone')?.addEventListener('click', () => logTap(v.id, 'call'));
   document.getElementById('vdMapsLink')?.addEventListener('click', () => logTap(v.id, 'maps'));
+  document.getElementById('vdGmapsBtn')?.addEventListener('click', () => logTap(v.id, 'maps'));
+  document.querySelector('#sheetInner [data-owner-claim]')?.addEventListener('click', e =>
+    withChunk('support', () => openSupportCompose({ topic: 'claim', venue: { id: v.id, name: v.name } }), e.currentTarget));
 
   if (hasStickyRoute) {
     // rebuilding the sheet's HTML wiped dirBtn's dataset and label — put
@@ -10557,6 +10716,7 @@ function setSheet(html) {
     el.addEventListener('click', () =>
       chipBarEl.querySelector(`.chip[data-filter="${el.dataset.cat}"]`)?.click()));
   inner.querySelector('[data-provinces]')?.addEventListener('click', openProvinces);
+  inner.querySelector('[data-list-free]')?.addEventListener('click', e => openListVenue(e.currentTarget));
   initFeatureBanner(inner);
   observeSearchPin();
   watchWeave();

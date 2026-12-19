@@ -21,7 +21,7 @@ export async function onRequest(context) {
     const kind = body && KINDS.has(body.kind) ? body.kind : '';
     if (!venueId || !kind) return Response.json({ ok: false, error: 'bad request' }, { status: 400 });
     const db = context.env.DB;
-    const v = await db.prepare("SELECT 1 FROM venues WHERE id = ? AND pin_status = 'placed'").bind(venueId).first();
+    const v = await db.prepare("SELECT 1 FROM venues WHERE id = ? AND pin_status IN ('placed', 'listed')").bind(venueId).first();
     if (!v) return Response.json({ ok: false, error: 'not found' }, { status: 404 });
     // Vientiane date (UTC+7), so "today" turns over at local midnight
     const day = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);

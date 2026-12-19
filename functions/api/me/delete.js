@@ -61,6 +61,9 @@ export async function onRequest(context) {
       db.prepare('DELETE FROM reviews WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM friendships WHERE a = ? OR b = ?').bind(id, id),
       db.prepare('DELETE FROM venue_owners WHERE user_id = ?').bind(id),
+      // Linshdee Support conversations (migrations/026)
+      db.prepare('DELETE FROM support_messages WHERE thread_id IN (SELECT id FROM support_threads WHERE user_id = ?)').bind(id),
+      db.prepare('DELETE FROM support_threads WHERE user_id = ?').bind(id),
       db.prepare('DELETE FROM users WHERE id = ?').bind(id),
     ]);
 

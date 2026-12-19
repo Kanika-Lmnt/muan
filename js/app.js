@@ -5913,12 +5913,35 @@ function checkinCards() {
     { img: 'tap',     title: tr('Tap Check in'),                     line: tr('First time? Sign in with Google from the You tab. It’s free.') },
   ];
 }
+// Dec 19 2026: each card acts out its own words with a small looping
+// animation laid over the picture (Kar: "show animations so they can see
+// the intention"). Pure CSS (.ci-fx in style.css); positions are % of the
+// square picture, measured off the art in assets/welcome/spot-*.webp, and
+// kept above the caption fade (bottom ~35%). Off for reduced motion.
+function checkinFxHtml(key) {
+  const tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const people = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.5" cy="5" r="2.3" fill="currentColor"/><circle cx="11" cy="5.5" r="2" fill="currentColor"/><path d="M1.5 14c0-2.8 1.8-4.6 4-4.6s4 1.8 4 4.6zM9.6 14c0-1.8-.4-3-1.1-3.9.8-.6 1.6-.9 2.5-.9 2 0 3.5 1.6 3.5 4.8z" fill="currentColor"/></svg>';
+  const el = (cls, x, y, inner = '', d = 0) =>
+    `<span class="${cls}" style="left:${x}%;top:${y}%;--d:${d}s">${inner}</span>`;
+  const fx = {
+    vote: el('fx-glow', 49, 30, '', 1.0) + el('fx-chip fx-rise', 30, 62, '+1', 0) + el('fx-chip fx-rise', 49, 58, '+1', .35) + el('fx-chip fx-rise', 70, 62, '+1', .7),
+    embers: [0, .3, .6, .9, 1.2].map((d, i) => el('fx-ember fx-fall', 46 + (i % 3) * 4, 4, '', d)).join('') + el('fx-glow fx-glow-sm', 50, 58, '', 1.4) + el('fx-chip fx-rise', 50, 30, '+25', 1.6),
+    badges: '<span class="fx-shine" style="left:17%;top:14%"><i></i></span>' + el('fx-spark', 50, 41, '', .6) + el('fx-spark', 77, 29, '', 1.3) + el('fx-chip fx-pop', 81, 17, '+50', 1.0),
+    private: el('fx-chip fx-name', 70, 24, 'Noy', 0) + el('fx-chip fx-count', 70, 24, `${people} 4`, 0) + el('fx-ring fx-ring-sm', 70, 42, '', 1.1),
+    when: el('fx-glow fx-win', 34, 44, '', .2) + el('fx-glow fx-win', 50, 44, '', .5) + el('fx-glow fx-win', 66, 44, '', .8) + el('fx-chip fx-teal fx-pop', 81, 24, esc(tr('Open')), 1.2),
+    often: el('fx-hand', 50, 24) + el('fx-chip fx-tick fx-pop', 19, 31, tick, .3) + el('fx-chip fx-tick fx-pop', 50, 31, tick, .9) + el('fx-chip fx-tick fx-pop', 81, 31, tick, 1.5),
+    where: el('fx-ring', 50, 47, '', 0) + el('fx-ring', 50, 47, '', 1.1) + el('fx-chip fx-tick fx-pop', 63, 48, tick, 1.6),
+    tap: el('fx-ring fx-ring-tap', 50.5, 44, '', 0) + el('fx-ring fx-ring-tap', 50.5, 44, '', .35) + el('fx-chip fx-pop', 50, 11, `${tick} ${esc(tr('Checked in!'))} +25`, .7),
+  };
+  return fx[key] ? `<div class="ci-fx ci-fx-${key}" aria-hidden="true">${fx[key]}</div>` : '';
+}
 function checkinDeckHtml() {
   const cards = checkinCards();
   return `<div class="ci-deck" data-ci-deck>
     <div class="ci-track" data-ci-track>${cards.map((c, i) => `
-      <figure class="ci-pic" data-ci-i="${i}">
+      <figure class="ci-pic${i ? '' : ' on'}" data-ci-i="${i}">
         <img src="assets/welcome/spot-${c.img}.webp" alt="" width="720" height="720" ${i < 2 ? '' : 'loading="lazy"'} draggable="false">
+        ${checkinFxHtml(c.img)}
         <figcaption><b>${esc(c.title)}</b><span>${esc(c.line)}</span></figcaption>
       </figure>`).join('')}
     </div>
@@ -5930,6 +5953,7 @@ function checkinDeckHtml() {
 function bindCheckinDeck(deck, onChange) {
   const track = deck.querySelector('[data-ci-track]');
   const dots = [...deck.querySelectorAll('.ci-dot')];
+  const pics = [...deck.querySelectorAll('.ci-pic')];
   const count = dots.length;
   const index = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
   let raf = null;
@@ -5939,6 +5963,9 @@ function bindCheckinDeck(deck, onChange) {
       raf = null;
       const i = index();
       dots.forEach((d, n) => d.classList.toggle('on', n === i));
+      // only the card in view animates, and it starts from the top each
+      // time it comes back into view
+      pics.forEach((f, n) => f.classList.toggle('on', n === i));
       onChange?.(i, count);
     });
   }, { passive: true });

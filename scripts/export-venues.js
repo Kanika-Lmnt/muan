@@ -60,7 +60,7 @@ const SCHEMA_NOTES =
 // single line, no embedded newlines — execSync below runs this through the
 // platform shell (cmd.exe on Windows) as one quoted --command token, and a
 // multi-line value doesn't survive that quoting intact
-const QUERY = "SELECT id, name, short_name, name_lo, type, lat, lng, area, short, description, photos, hours, hours_note, contact, parking, links, verified, status, source, signature, pin_status, vibe, outdoor, why, rating, review_count, logo, updated_at FROM venues ORDER BY rowid;";
+const QUERY = "SELECT id, name, short_name, name_lo, type, lat, lng, area, short, description, photos, hours, hours_note, contact, parking, links, verified, status, source, signature, pin_status, vibe, outdoor, why, rating, review_count, logo, menu, updated_at FROM venues ORDER BY rowid;";
 
 // mirrors functions/api/venues.js's row -> JSON reassembly exactly; if that
 // shape ever changes, change it there and here together
@@ -88,6 +88,7 @@ function rowToVenue(r) {
   if (r.parking !== null) v.parking = JSON.parse(r.parking);
   if (r.status !== null) v.status = r.status;
   if (r.signature !== null) v.signature = JSON.parse(r.signature);
+  if (r.menu != null) v.menu = JSON.parse(r.menu);
   if (r.vibe !== null) v.vibe = JSON.parse(r.vibe);
   // omitted when NULL, boolean when set — same absence-carries-the-third-
   // state convention functions/api/venues.js uses, which this function has

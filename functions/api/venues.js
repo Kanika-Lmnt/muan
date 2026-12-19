@@ -48,7 +48,7 @@ async function handleGet(context) {
       `SELECT id, name, short_name, name_lo, type, lat, lng, area, short,
               description, photos, hours, hours_note, contact, parking, links,
               verified, status, source, signature, pin_status, vibe, outdoor,
-              why, rating, review_count, logo, updated_at
+              why, rating, review_count, logo, menu, updated_at
        FROM venues WHERE pin_status = 'placed' ORDER BY rowid`
     ).all();
 
@@ -105,6 +105,8 @@ async function handleGet(context) {
       if (r.parking !== null) v.parking = JSON.parse(r.parking);
       if (r.status !== null) v.status = r.status;
       if (r.signature !== null) v.signature = JSON.parse(r.signature);
+      // menu (migrations/022_menu.sql): omitted when NULL, like signature
+      if (r.menu != null) v.menu = JSON.parse(r.menu);
       if (r.vibe !== null) v.vibe = JSON.parse(r.vibe);
       // outdoor is tri-state and the third state is carried by ABSENCE, the
       // same convention contact/parking/status use above: 1 -> true, 0 ->

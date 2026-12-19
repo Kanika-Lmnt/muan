@@ -1,0 +1,14 @@
+-- menu: a short sample of a venue's menu with prices, from a real source.
+-- JSON object, nullable — NULL means the venue page's Menu block is skipped
+-- entirely. Shape:
+--   { "source": "venue" | "foodpanda",   -- whose prices these are
+--     "source_url": "https://…",         -- where they were read (required)
+--     "checked": "YYYY-MM-DD",           -- when they were read
+--     "items": [ { "name": "Latte", "price": 76000, "from": true? } ] }
+-- "from": true marks a price the source shows as "from ₭…" (sizes/options).
+-- Not the same thing as signature (migration 008, up to 3 owner-picked
+-- "Try this" highlights). Kar-only for now, like vibe/outdoor: not in
+-- SIMPLE_FIELDS, so no owner write path touches it. Owner editing is the
+-- planned next step (Kar, Dec 19 2026) once an owner asks for it.
+-- Never invent an item or a price (CLAUDE.md data integrity rules).
+ALTER TABLE venues ADD COLUMN menu TEXT;

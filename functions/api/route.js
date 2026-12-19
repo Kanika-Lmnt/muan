@@ -50,7 +50,11 @@ export async function onRequest(context) {
 
     if (!MODES.includes(mode) ||
         !validCoords(from_lat, from_lng, to_lat, to_lng)) {
-      return Response.json({ ok: false }, { status: 200 });
+      // 'far' lets the app say why instead of a bare failure: a phone whose
+      // first fix is a cell-tower or network guess can land outside the
+      // 60km ring even when its owner is in town
+      const far = [from_lat, from_lng, to_lat, to_lng].every(Number.isFinite) && inBounds(to_lat, to_lng);
+      return Response.json({ ok: false, reason: far ? 'far' : 'bad' }, { status: 200 });
     }
 
     // round to 4dp (~11m) so two requests from roughly the same spot to the
@@ -79,7 +83,7 @@ export async function onRequest(context) {
     // counted; a limited caller gets the same {ok:false} the app already
     // falls back from (the straight-line estimate)
     const limited = await rateLimit(context, 'route', 20, 60);
-    if (limited) return Response.json({ ok: false }, { status: 200 });
+    if (limited) return Response.json({ ok: false, reason: 'busy' }, { status: 200 });
     // api.openrouteservice.org was shut down in Nov 2026 in favour of
     // api.heigit.org/openrouteservice/ (same key, same request). Every
     // route failed silently from then until this fix on 18 Dec 2026.
@@ -94,10 +98,20 @@ export async function onRequest(context) {
       },
       body: JSON.stringify({
         coordinates: [[rFromLng, rFromLat], [rToLng, rToLat]],
+        // Dec 19 2026: how far ORS may look for a road from each point. Its
+        // default is 350m, and a phone's first, rough fix (or someone at the
+        // airport terminal, in a big compound, across a field) is often
+        // further than that from any mapped road — ORS then refused the
+        // whole route and Kar's friends got sent to Google Maps. Venues are
+        // all on or next to a street, so theirs can stay tighter.
+        radiuses: [3000, 1000],
       }),
     });
     const text = await orsRes.text();
-    if (!orsRes.ok) return Response.json({ ok: false }, { status: 200 });
+    if (!orsRes.ok) {
+      console.error('ORS', orsRes.status, text.slice(0, 300));
+      return Response.json({ ok: false, reason: 'service' }, { status: 200 });
+    }
 
     let data;
     try { data = JSON.parse(text); }

@@ -363,7 +363,7 @@ function updateMapPeek() {
     const st = openStatus(v);
     const img = v.photos?.length ? cloudinaryUrl(v.photos[0], 160) : venueTileUri(v.short_name || v.name, v.type, false);
     return `<button type="button" class="peek-card${st.open ? '' : ' closed'}" data-open-venue="${esc(v.id)}">
-      <img src="${esc(img)}" alt="" loading="lazy">
+      <img src="${esc(img)}" alt="" loading="lazy" decoding="async">
       <span class="peek-body"><span class="peek-name">${esc(v.short_name || v.name)}</span>
       <span class="peek-sub${st.open ? ' open' : ''}">${esc(st.label)}</span></span></button>`;
   }).join('');
@@ -1812,7 +1812,7 @@ function playOnceInto(container, svgHtml, ms = 3000) {
    width/height are the pose files' own viewBox (200x240) so the box is
    reserved before the SVG arrives and nothing below it jumps. */
 const mascotHtml = (pose, cls) =>
-  `<img class="${cls}" src="assets/mascot/phai-${pose}.svg" alt="" width="200" height="240" loading="lazy" draggable="false">`;
+  `<img class="${cls}" src="assets/mascot/phai-${pose}.svg" alt="" width="200" height="240" loading="lazy" decoding="async" draggable="false">`;
 
 async function injectEmptyIcons() {
   const targets = [...document.querySelectorAll('[data-empty-svg]')];
@@ -2325,8 +2325,8 @@ function yourCityHtml(me) {
     // regulars list
     const tag = (me.regular_venues || []).includes(v.id) ? tr('regular') : n >= 3 ? tr('a favourite') : '';
     const thumb = v.photos?.length
-      ? `<img src="${esc(cloudinaryUrl(v.photos[0], 120))}" alt="" loading="lazy">`
-      : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy">`;
+      ? `<img src="${esc(cloudinaryUrl(v.photos[0], 120))}" alt="" loading="lazy" decoding="async">`
+      : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy" decoding="async">`;
     return `<button type="button" class="fl-place" data-open-venue="${esc(v.id)}">
         <span class="fl-place-img">${thumb}</span>
         <span class="fl-place-body">
@@ -2374,8 +2374,8 @@ function savedCardHtml() {
       <div class="fl-places">${list.map(v => {
         const st = openStatus(v);
         const thumb = v.photos?.length
-          ? `<img src="${esc(cloudinaryUrl(v.photos[0], 120))}" alt="" loading="lazy">`
-          : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy">`;
+          ? `<img src="${esc(cloudinaryUrl(v.photos[0], 120))}" alt="" loading="lazy" decoding="async">`
+          : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy" decoding="async">`;
         return `<div class="fl-place" role="button" tabindex="0" data-open-venue="${esc(v.id)}">
           <span class="fl-place-img">${thumb}</span>
           <span class="fl-place-body">
@@ -2715,7 +2715,7 @@ function phaiPathHtml(me) {
       ? (me.embers_total - t[i]) / Math.max(1, t[i + 1] - t[i]) : null;
     const size = STAGE_SIZE[st];
     return `<div class="pg-stage ${state}">
-      <span class="pg-stage-art"><img src="assets/mascot/phai-${STAGE_POSE[st]}.svg" alt="" width="${size}" height="${Math.round(size * 1.2)}" loading="lazy" draggable="false"></span>
+      <span class="pg-stage-art"><img src="assets/mascot/phai-${STAGE_POSE[st]}.svg" alt="" width="${size}" height="${Math.round(size * 1.2)}" loading="lazy" decoding="async" draggable="false"></span>
       <span class="pg-stage-body">
         <span class="pg-stage-name">${STAGE_LABELS[st]}</span>
         <span class="pg-stage-sub">${sub}</span>
@@ -3143,7 +3143,7 @@ function regularsListHtml(r, v) {
   }
   const rest = Math.max(0, count - shown.length);
   const face = p => p.avatar_url
-    ? `<img src="${esc(cloudinaryAvatarUrl(p.avatar_url, 64))}" alt="" width="28" height="28" loading="lazy">`
+    ? `<img src="${esc(cloudinaryAvatarUrl(p.avatar_url, 64))}" alt="" width="28" height="28" loading="lazy" decoding="async">`
     : `<span class="regs-init" aria-hidden="true">${esc((p.handle || '?').slice(0, 1).toUpperCase())}</span>`;
   return `<div class="busy-card regs-card">
     <div class="busy-h">${tr('Regulars')}</div>
@@ -4348,8 +4348,8 @@ function opensLate(v) {
 function sectionCard(v, sub, photoOverride, sub2) {
   const photo = photoOverride || ((v.photos && v.photos.length) ? v.photos[0] : null);
   const thumb = photo
-    ? `<img class="thumb" src="${esc(cloudinaryUrl(photo, 200))}" alt="" loading="lazy">`
-    : `<img class="thumb" src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy">`;
+    ? `<img class="thumb" src="${esc(cloudinaryUrl(photo, 200))}" alt="" loading="lazy" decoding="async">`
+    : `<img class="thumb" src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy" decoding="async">`;
   // closed venues stay visible, just dimmed (item 1: never hide, someone
   // looking at 4pm for tonight still wants to see a bar that opens at 8)
   return `<div class="hcard${openStatus(v).open ? '' : ' closed'}" data-open-venue="${v.id}">
@@ -4372,8 +4372,8 @@ function sectionCard(v, sub, photoOverride, sub2) {
 function bigCard(v, sub, photoOverride) {
   const photo = photoOverride || ((v.photos && v.photos.length) ? v.photos[0] : null);
   const media = photo
-    ? `<img class="big-thumb" src="${esc(cloudinaryUrl(photo, 900))}" alt="" loading="lazy">`
-    : `<img class="big-thumb" src="${venueTileUri(v.short_name || v.name, v.type, true)}" alt="" loading="lazy">`;
+    ? `<img class="big-thumb" src="${esc(cloudinaryUrl(photo, 900))}" alt="" loading="lazy" decoding="async">`
+    : `<img class="big-thumb" src="${venueTileUri(v.short_name || v.name, v.type, true)}" alt="" loading="lazy" decoding="async">`;
   // Sleek item 26: the Lao name leads, with "English name · distance"
   // beneath it. Every venue in the list carries a name_lo today, but a
   // submission that arrives without one keeps the card's old single-name
@@ -4419,7 +4419,7 @@ function bigCard(v, sub, photoOverride) {
 // unchanged, when All grew the same list, so the two cannot drift.
 function plainListCardHtml(v) {
   const st = openStatus(v);
-  const thumb = (v.photos && v.photos.length) ? `<img class="thumb" src="${esc(cloudinaryUrl(v.photos[0], 200))}" alt="" loading="lazy">` : `<img class="thumb" src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy">`;
+  const thumb = (v.photos && v.photos.length) ? `<img class="thumb" src="${esc(cloudinaryUrl(v.photos[0], 200))}" alt="" loading="lazy" decoding="async">` : `<img class="thumb" src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy" decoding="async">`;
   return `
     <div class="card${st.open ? '' : ' closed'}" data-open-venue="${v.id}">
       ${photoWrap(thumb, v, false)}
@@ -4435,8 +4435,8 @@ function plainListCardHtml(v) {
 function rowCard(v, extraLine) {
   const st = openStatus(v);
   const thumb = (v.photos && v.photos.length)
-    ? `<img class="thumb" src="${esc(cloudinaryUrl(v.photos[0], 300))}" alt="" loading="lazy">`
-    : `<img class="thumb" src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy">`;
+    ? `<img class="thumb" src="${esc(cloudinaryUrl(v.photos[0], 300))}" alt="" loading="lazy" decoding="async">`
+    : `<img class="thumb" src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy" decoding="async">`;
   // closed venues stay visible, just dimmed (item 1: never hide, someone
   // looking at 4pm for tonight still wants to see a bar that opens at 8)
   // Sleek item 31: the hours get a line of their own, in teal. --teal is
@@ -4617,8 +4617,8 @@ function wheelDialHtml(slices) {
 function wheelResultCardHtml(v) {
   const st = openStatus(v);
   const thumb = (v.photos && v.photos.length)
-    ? `<img src="${esc(cloudinaryUrl(v.photos[0], 200))}" alt="" loading="lazy">`
-    : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy">`;
+    ? `<img src="${esc(cloudinaryUrl(v.photos[0], 200))}" alt="" loading="lazy" decoding="async">`
+    : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy" decoding="async">`;
   return `
     <button type="button" class="wheel-card" data-wheel-open="${esc(v.id)}">
       <span class="wheel-card-thumb">${thumb}</span>
@@ -5438,13 +5438,13 @@ function collagePhotosHtml(v, altName) {
   const ring = `<span class="tile-loading sk"></span>`;
   let html = `<div class="collage-photos">`;
   html += `<div class="collage-tile collage-tile-big${n === 1 ? ' solo' : ''}">
-    <img src="${phBig}" data-src="${esc(cloudinaryUrl(photos[0], 600))}" alt="${esc(altName)}" loading="lazy" draggable="false">${ring}</div>`;
+    <img src="${phBig}" data-src="${esc(cloudinaryUrl(photos[0], 600))}" alt="${esc(altName)}" loading="lazy" decoding="async" draggable="false">${ring}</div>`;
   if (n >= 2) {
     const more = n >= 3 && extra > 0 ? extra : null;
     html += `<div class="collage-row">
-      <div class="collage-tile"><img src="${phSmall}" data-src="${esc(cloudinaryUrl(photos[1], 300))}" alt="" loading="lazy" draggable="false">${ring}</div>
+      <div class="collage-tile"><img src="${phSmall}" data-src="${esc(cloudinaryUrl(photos[1], 300))}" alt="" loading="lazy" decoding="async" draggable="false">${ring}</div>
       ${n >= 3 ? `<div class="collage-tile">
-        <img src="${phSmall}" data-src="${esc(cloudinaryUrl(photos[2], 300))}" alt="" loading="lazy" draggable="false">
+        <img src="${phSmall}" data-src="${esc(cloudinaryUrl(photos[2], 300))}" alt="" loading="lazy" decoding="async" draggable="false">
         ${ring}
         ${more ? `<span class="collage-more">+${more}</span>` : ''}
       </div>` : ''}
@@ -7186,8 +7186,8 @@ function topRowHtml({ v, by }, i) {
   const st = openStatus(v);
   const d = distanceTo(v);
   const thumb = v.photos?.length
-    ? `<img src="${esc(cloudinaryUrl(v.photos[0], 160))}" alt="" loading="lazy">`
-    : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy">`;
+    ? `<img src="${esc(cloudinaryUrl(v.photos[0], 160))}" alt="" loading="lazy" decoding="async">`
+    : `<img src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy" decoding="async">`;
   const why = by === 'visits'
     ? tr('{n} this month', { n: plural(v.people_30d, 'person', 'people') })
     : tr('our pick');
@@ -7273,7 +7273,7 @@ function themeCardHtml(t) {
     ? cloudinaryUrl(v.photos[0], 240) : venueTileUri(v.short_name || v.name, v.type, false));
   const been = state.myCounts ? t.list.filter(v => state.myCounts[v.id]).length : null;
   return `<button type="button" class="theme-card" data-theme-list="${esc(t.id)}">
-    <span class="theme-pics">${pics.map(p => `<img src="${esc(p)}" alt="" loading="lazy">`).join('')}</span>
+    <span class="theme-pics">${pics.map(p => `<img src="${esc(p)}" alt="" loading="lazy" decoding="async">`).join('')}</span>
     <span class="theme-title">${esc(pickLang(t.title, t.title_lo))}</span>
     <span class="theme-sub">${plural(t.list.length, 'place', 'places')}${been ? ` · ${tr('been to {n}', { n: been })}` : ''}</span>
   </button>`;
@@ -7363,7 +7363,10 @@ function featureSlides() {
   slides.push({ kind: 'art', tone: 'gold', act: me ? 'progress' : 'you',
     art: `<span class="feat-badges">${['night-owl', 'bar-hopper', 'sunset'].map(id => `<span>${badgeIcon({ id }, 26)}</span>`).join('')}</span>`,
     title: tr('13 badges to unlock'), sub: `${tr('Night Owl')}, ${tr('Bar Hopper')}, ${tr('Sunset')}…` });
-  slides.push({ kind: 'art', tone: 'ink', act: 'top',
+  // only when the Top lists section it scrolls to is actually on the page
+  // (homeTopListsHtml(): real check-ins from 3+ people, or Kar's top picks).
+  // With neither, the slide scrolled to nothing — a dead tap (Dec 19 2026).
+  if (TOP_TYPES.some(t => topListFor(t).length)) slides.push({ kind: 'art', tone: 'ink', act: 'top',
     art: `<span class="feat-rank"><b>1</b><b>2</b><b>3</b></span>`,
     title: tr('Where Vientiane went this month'), sub: tr('Top bars and cafés, by real check-ins') });
   return slides;
@@ -7583,7 +7586,7 @@ async function loadVenueReviews(v, opts = {}) {
 }
 
 function reviewAvatarHtml(rv) {
-  if (rv.avatar_url) return `<img class="rv-av" src="${esc(cloudinaryAvatarUrl(rv.avatar_url, 64))}" alt="" loading="lazy">`;
+  if (rv.avatar_url) return `<img class="rv-av" src="${esc(cloudinaryAvatarUrl(rv.avatar_url, 64))}" alt="" loading="lazy" decoding="async">`;
   const ch = (rv.handle || '?').trim().charAt(0).toUpperCase();
   return `<span class="rv-av rv-av-initial" aria-hidden="true">${esc(ch)}</span>`;
 }
@@ -7855,8 +7858,8 @@ function saveBtnHtml(v) {
 function railCardHtml(v) {
   const photo = v.photos?.length ? v.photos[0] : null;
   const media = photo
-    ? `<img class="big-thumb" src="${esc(cloudinaryUrl(photo, 600))}" alt="" loading="lazy">`
-    : `<img class="big-thumb" src="${venueTileUri(v.short_name || v.name, v.type, true)}" alt="" loading="lazy">`;
+    ? `<img class="big-thumb" src="${esc(cloudinaryUrl(photo, 600))}" alt="" loading="lazy" decoding="async">`
+    : `<img class="big-thumb" src="${venueTileUri(v.short_name || v.name, v.type, true)}" alt="" loading="lazy" decoding="async">`;
   const d = distanceTo(v);
   const line = [VENUE_TYPE_META[v.type]?.one, d != null ? fmtDist(d) : venueTextL(v, 'area')].filter(Boolean).map(esc).join(' · ');
   return `<div class="card rail-card${openStatus(v).open ? '' : ' closed'}" data-open-venue="${v.id}">
@@ -7877,8 +7880,8 @@ function eventRowHtml(ev) {
   const v = venueById(ev.venue_id);
   const photo = ev.photo || (v?.photos?.length ? v.photos[0] : null);
   const thumb = photo
-    ? `<img class="thumb" src="${esc(cloudinaryUrl(photo, 300))}" alt="" loading="lazy">`
-    : `<img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy">`;
+    ? `<img class="thumb" src="${esc(cloudinaryUrl(photo, 300))}" alt="" loading="lazy" decoding="async">`
+    : `<img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy" decoding="async">`;
   const date = eventDate(ev);
   const when = (date === todayISO() ? tr('Tonight') : fmtDate(date)) + (ev.start_time ? ` · ${fmtTime(toMins(ev.start_time))}` : '');
   const where = v ? esc(v.short_name || v.name) : (ev.short ? esc(pickLang(ev.short, ev.short_lo)) : '');
@@ -8204,8 +8207,8 @@ function renderHomeSheet() {
       const evLine = `${ev.start_time ? fmtTime(toMins(ev.start_time)) + ' · ' : ''}${fmtPrice(ev.price)}`;
       if (!v) {
         const media = ev.photo
-          ? `<img class="big-thumb" src="${esc(cloudinaryUrl(ev.photo, 900))}" alt="" loading="lazy">`
-          : `<img class="big-thumb" src="${venueTileUri(ev.title, 'venue', true)}" alt="" loading="lazy">`;
+          ? `<img class="big-thumb" src="${esc(cloudinaryUrl(ev.photo, 900))}" alt="" loading="lazy" decoding="async">`
+          : `<img class="big-thumb" src="${venueTileUri(ev.title, 'venue', true)}" alt="" loading="lazy" decoding="async">`;
         html += `
           <div class="card card-big">
             ${media}
@@ -8218,8 +8221,8 @@ function renderHomeSheet() {
       }
       const tonightPhoto = ev.photo || ((v.photos && v.photos.length) ? v.photos[0] : null);
       const media = tonightPhoto
-        ? `<img class="big-thumb" src="${esc(cloudinaryUrl(tonightPhoto, 900))}" alt="" loading="lazy">`
-        : `<img class="big-thumb" src="${venueTileUri(v.short_name || v.name, v.type, true)}" alt="" loading="lazy">`;
+        ? `<img class="big-thumb" src="${esc(cloudinaryUrl(tonightPhoto, 900))}" alt="" loading="lazy" decoding="async">`
+        : `<img class="big-thumb" src="${venueTileUri(v.short_name || v.name, v.type, true)}" alt="" loading="lazy" decoding="async">`;
       // status+distance is already folded into this sub-line via venueLine()
       // (falls back to the area name with no location) — every card here
       // already had it before Pass 2, nothing to add. This card previously
@@ -8349,11 +8352,11 @@ function renderHomeSheet() {
           // card left with an inset thumbnail once Sleek item 30 made the
           // rest flush. No .photo-wrap status pill: there is no venue here
           // to have hours, which is the whole reason this branch exists.
-          ? `<div class="card row-card"><div class="photo-wrap"><img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy"></div>
+          ? `<div class="card row-card"><div class="photo-wrap"><img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy" decoding="async"></div>
               <div class="card-body"><span class="t-name">${esc(pickLang(ev.title, ev.title_lo))}</span>
               <div class="t-sub">${fmtDate(eventDate(ev))}${ev.short ? ' · ' + esc(pickLang(ev.short, ev.short_lo)) : ''}</div></div></div>`
           : `<div class="hcard">
-            ${ev.photo ? `<img class="thumb" src="${esc(cloudinaryUrl(ev.photo, 200))}" alt="" loading="lazy">` : `<img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy">`}
+            ${ev.photo ? `<img class="thumb" src="${esc(cloudinaryUrl(ev.photo, 200))}" alt="" loading="lazy" decoding="async">` : `<img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy" decoding="async">`}
             <div>
               <div style="font-size:12.5px;font-weight:700;">${esc(pickLang(ev.title, ev.title_lo))}</div>
               <div class="hc-sub" style="font-size:11px;color:var(--mute);">${fmtDate(eventDate(ev))}${ev.short ? ' · ' + esc(pickLang(ev.short, ev.short_lo)) : ''}</div>
@@ -8847,6 +8850,36 @@ function openVenue(id) {
         </div>`).join('')}
     </div>`));
 
+  /* ---- menu (migrations/022_menu.sql) ----
+     A short sample of the menu with prices, every one read from a real
+     source — the venue's own menu, or its delivery menu — and the source
+     is always named under it with the date it was read, because a price is
+     the detail most likely to go stale. Delivery prices are often higher
+     than in the shop, so those say so. The first 5 show; the rest open on
+     tap. Kar-only for now; owners will be able to edit it later. */
+  if (v.menu?.items?.length) {
+    const m = v.menu;
+    const SHOW = 5;
+    const item = (it, i) => `<div class="v-menu-item${i >= SHOW ? ' v-menu-more' : ''}"${i >= SHOW ? ' hidden' : ''}>
+        <span class="v-menu-name">${esc(it.name)}</span><span class="v-menu-dots" aria-hidden="true"></span>
+        <span class="v-menu-price">${it.from ? tr('from {p}', { p: fmtKip(it.price) }) : fmtKip(it.price)}</span>
+      </div>`;
+    let checked = '';
+    // Lao as 19/12/2026: not every phone's browser has Lao month names, and
+    // a Lao sentence with "Dec" in the middle reads worse than numbers
+    const [yy, mm, dd] = String(m.checked || '').split('-').map(Number);
+    if (yy && mm && dd) checked = LANG === 'lo' ? `${dd}/${mm}/${yy}`
+      : new Date(yy, mm - 1, dd).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    const src = m.source === 'foodpanda'
+      ? tr('From their foodpanda delivery menu, checked {d}. Prices in the shop can be lower.', { d: checked })
+      : tr('From their own menu, checked {d}.', { d: checked });
+    detail.push(vdRow(icoSpoon(20), `
+    <div class="vd-row-label">${tr('Menu')}</div>
+    <div class="v-menu">${m.items.map(item).join('')}</div>
+    ${m.items.length > SHOW ? `<button type="button" class="v-menu-toggle" data-menu-more>${tr('Show all {n}', { n: m.items.length })}</button>` : ''}
+    <div class="v-menu-src">${esc(src)} ${m.source_url ? `<a href="${esc(m.source_url)}" target="_blank" rel="noopener">${tr('See the full menu')}</a>` : ''}</div>`));
+  }
+
   /* ---- venue logo (migrations/018_logo.sql) ----
      The venue's own mark, as a circular badge in this header and NOWHERE
      else: list cards, the carousel and the map markers all stay on
@@ -8962,6 +8995,13 @@ function openVenue(id) {
   }
   document.getElementById('shareBtn')?.addEventListener('click', () => askAFriend(v));
   document.querySelector('[data-ci-help]')?.addEventListener('click', openCheckinHelp);
+  document.querySelector('[data-menu-more]')?.addEventListener('click', e => {
+    const btn = e.currentTarget;
+    const open = btn.dataset.open !== '1';
+    btn.dataset.open = open ? '1' : '';
+    btn.closest('.vd-row')?.querySelectorAll('.v-menu-more').forEach(el => { el.hidden = !open; });
+    btn.textContent = open ? tr('Show less') : tr('Show all {n}', { n: btn.closest('.vd-row').querySelectorAll('.v-menu-item').length });
+  });
   // description: first sentence up front, the rest revealed in place — no
   // modal, and the link removes itself once there's nothing left to reveal
   const dm = document.getElementById('descMore');
@@ -9009,6 +9049,25 @@ function openVenue(id) {
 
 /* on-demand road routing for the venue sheet currently open only — never for
    the whole venue list, that would burn the daily ORS quota immediately */
+// Dec 19 2026: links shared in Messenger, Facebook, Instagram, LINE or
+// TikTok open in that app's own browser, which usually can't share the
+// phone's location at all — so Directions there could only ever end in
+// Google Maps. Knowing it lets the button say what will actually help.
+function isInAppBrowser() {
+  return /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|\bLine\/|TikTok|musical_ly|BytedanceWebview|Zalo/i.test(navigator.userAgent || '');
+}
+// one precise fix, ignoring any cached one — for when the quick first fix
+// put the person somewhere they can't be (see the 'far' retry below)
+function freshPreciseFix() {
+  return new Promise(resolve => {
+    if (!hasGeolocation()) return resolve(null);
+    navigator.geolocation.getCurrentPosition(
+      p => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+  });
+}
+
 async function toggleRoute(v) {
   const dirBtn = document.getElementById('dirBtn');
   const lbl = document.getElementById('dirLbl');
@@ -9047,6 +9106,15 @@ async function toggleRoute(v) {
          animation), so reduced motion needs nothing extra; the scroll goes
          through scrollBehavior() for the same reason. */
       const mapsLink = document.getElementById('vdMapsLink');
+      const travelHint = document.getElementById('travelLine');
+      // say why, under the button: in an app's browser the fix is to open
+      // the page in the phone's own browser; when location is blocked, the
+      // fix is a setting. Both keep the Google Maps way out below.
+      if (travelHint && isInAppBrowser()) {
+        travelHint.textContent = tr('This app’s browser can’t share your location. Open the link in Chrome or Safari for directions here.');
+      } else if (travelHint && state.geoError === 'blocked') {
+        travelHint.textContent = tr('Location is off for this site. Turn it on in your browser or phone settings to get directions here.');
+      }
       if (mapsLink && state.geoError !== 'timeout') {
         lbl.textContent = tr('Use Google Maps ↓');
         mapsLink.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
@@ -9085,7 +9153,19 @@ async function toggleRoute(v) {
       from_lat: state.userPos.lat, from_lng: state.userPos.lng,
       to_lat: v.lat, to_lng: v.lng, mode: 'driving-car',
     });
-    const data = await (await apiFetch('/api/route?' + p)).json();
+    let data = await (await apiFetch('/api/route?' + p)).json();
+    // the quick first fix can be a network guess kilometres off; when the
+    // server says it's out of range, ask the phone once for a real GPS fix
+    // and try again before giving up
+    if (!data.ok && data.reason === 'far') {
+      const fresh = await freshPreciseFix();
+      if (fresh) {
+        state.userPos = fresh;
+        updateUserMarker();
+        p.set('from_lat', fresh.lat); p.set('from_lng', fresh.lng);
+        data = await (await apiFetch('/api/route?' + p)).json();
+      }
+    }
     if (state.selectedId !== v.id) {
       // sheet moved on while we waited. The element is usually detached by
       // now, but release the claim either way so nothing can be left frozen
@@ -9093,7 +9173,7 @@ async function toggleRoute(v) {
       return;
     }
     dirBtn.disabled = false;
-    if (!data.ok || !data.geometry) throw new Error('no route');
+    if (!data.ok || !data.geometry) throw Object.assign(new Error('no route'), { reason: data.reason });
 
     const mins = Math.max(1, Math.round(data.duration_s / 60));
     const label = `${fmtDist(data.distance_m)} · ${tr('{n} min drive', { n: mins })}`;
@@ -9148,6 +9228,9 @@ async function toggleRoute(v) {
       `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`;
     dirBtn.dataset.gmaps = gmaps;
     lbl.textContent = tr('Open in Google Maps');
+    if (travelEl && e.reason === 'far') {
+      travelEl.textContent = tr('Your phone puts you far from Vientiane, so there’s no route here.');
+    }
   }
 }
 
@@ -9609,11 +9692,9 @@ function initSheetDrag() {
     }
     if (axis === 'y') {
       if (!dragging) return;
-      e.preventDefault();                // block the browser's own scroll/zoom
       offset = Math.min(maxOffset(), Math.max(0, startOffset + moveY));
       sheet.style.transform = `translateY(${offset}px)`;
     } else if (axis === 'x') {
-      e.preventDefault();
       dx = moveX;
       if (!prefersReducedMotion()) {
         const inner = document.getElementById('sheetInner');
@@ -9629,7 +9710,16 @@ function initSheetDrag() {
     }
     // axis === 'none': let the touch fall through to native scrolling
     // (.hcards, .fire-rail)
-  }, { passive: false });
+  // Dec 19 2026: passive. This listener sits on #sheet, the list you scroll
+  // on a phone, and a non-passive touchmove there makes the browser wait for
+  // this function on every finger movement before it may scroll — with the
+  // map and image decoding keeping the main thread busy, that wait is the
+  // "sticky" scroll Kar kept feeling on real phones. Nothing here needs
+  // preventDefault any more: #sheet is touch-action: pan-y, so the browser
+  // never pans sideways and the filter swipe doesn't have to stop it, and
+  // the vertical drag branch can't run (canDrag() is false under 768px and
+  // the handler returns early at 768px and up).
+  }, { passive: true });
 
   const onEnd = () => {
     if (axis === 'y' && dragging) {

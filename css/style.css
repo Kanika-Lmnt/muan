@@ -4978,6 +4978,44 @@ img[src*="res.cloudinary.com"]:not(.ld) { animation: none; background-image: non
 .feat-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,18,21,.82), rgba(20,18,21,.45) 60%, rgba(20,18,21,.15)); }
 .feat-photo .feat-text { padding-right: 18px; }
 .feat-photo .feat-cta { color: #FF8A70; }
+/* the weather slide — see weatherSlideHtml() */
+.feat-wx { position: relative; overflow: hidden; color: #2A2419; cursor: default; }
+.feat-wx:active { transform: none; }
+.feat-wx .feat-eyebrow { opacity: .7; }
+.feat-wx .feat-title { font-size: 22px; }
+html[lang="lo"] .feat-wx .feat-title { font-size: 19px; line-height: 1.35; }
+.wxs-sun, .wxs-sun-cloud { background: linear-gradient(135deg, #FFE2A3 0%, #FFB27A 100%); }
+.wxs-moon, .wxs-moon-cloud { background: linear-gradient(160deg, #1B2140 0%, #3A3466 100%); color: #F5F1E8; }
+.wxs-cloud { background: linear-gradient(160deg, #DCE3EA 0%, #AEBBCB 100%); }
+.wxs-cloud-night { background: linear-gradient(160deg, #262A38 0%, #3F4558 100%); color: #F5F1E8; }
+.wxs-rain { background: linear-gradient(160deg, #6A7A92 0%, #3A4862 100%); color: #F5F1E8; }
+.wxs-storm { background: linear-gradient(160deg, #252838 0%, #45324F 100%); color: #F5F1E8; }
+.wx-art { width: 124px; }
+.wx-art svg { overflow: visible; }
+.wx-sun circle { fill: #FFF3C4; }
+.wx-rays rect { fill: #FFF3C4; }
+.wx-rays { transform-origin: 60px 45px; animation: wx-spin 24s linear infinite; }
+.wx-sun { filter: drop-shadow(0 0 10px rgba(255,236,170,.9)); }
+.wx-moon path { fill: #F4EED8; }
+.wx-moon { filter: drop-shadow(0 0 8px rgba(244,238,216,.55)); }
+.feat-wx .wx-cloud path { fill: #FFFFFF; }
+.wxs-cloud-night .wx-cloud path, .wxs-moon-cloud .wx-cloud path { fill: #8C93A8; }
+.wxs-rain .wx-cloud path, .wxs-storm .wx-cloud path { fill: #C9D2DF; }
+.wx-c1 { animation: wx-drift 7s ease-in-out infinite alternate; }
+.wx-c2 { animation: wx-drift 9s ease-in-out infinite alternate-reverse; opacity: .8; }
+.wx-drop { stroke: #CFE3FF; stroke-width: 2.4; stroke-linecap: round; animation: wx-fall 1.1s linear infinite; }
+.wx-bolt { fill: #FFE07A; opacity: 0; animation: wx-flash 4.5s ease-out infinite; }
+.wx-stars { position: absolute; inset: 0; pointer-events: none; }
+.wx-stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #F4EED8; opacity: .3; animation: wx-twinkle 3.2s ease-in-out infinite; }
+@keyframes wx-spin { to { transform: rotate(360deg); } }
+@keyframes wx-drift { from { translate: -5px 0; } to { translate: 6px 0; } }
+@keyframes wx-fall { 0% { transform: translateY(-6px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(16px); opacity: 0; } }
+@keyframes wx-flash { 0%, 82%, 100% { opacity: 0; } 84% { opacity: 1; } 86% { opacity: .2; } 88% { opacity: .95; } 92% { opacity: 0; } }
+@keyframes wx-twinkle { 0%, 100% { opacity: .2; } 50% { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) {
+  .wx-rays, .wx-c1, .wx-c2, .wx-drop, .wx-stars i { animation: none; }
+  .wx-bolt { animation: none; opacity: 1; }
+}
 .feat-dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
 .feat-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--ink4); transition: width .25s, background .25s; }
 .feat-dots i.on { width: 18px; background: var(--flame); }

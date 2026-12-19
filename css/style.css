@@ -5047,6 +5047,42 @@ button.vd-myrx-ask {
 .ci-pic.on .act .fx-count { animation-name: fx-count; }
 .fx-gold { background: #FFC24B; color: #131019; }
 .fx-q { padding: 4px 11px; font-size: 18px; }
+/* the vote card's ranked list (checkinRankHtml). Fixed colours: it sits
+   on the cream art in both themes. Sized in cqw (the card is a size
+   container) so it keeps the same shape, clear of the caption, on any
+   phone. The rows move; the numbers don't. */
+.ci-pic { container-type: inline-size; }
+.ci-rank { position: absolute; padding: 2.8cqw; border-radius: 4.5cqw; background: #FFFDF8;
+  border: 1.5px solid #F0DCC2; box-shadow: 0 8px 22px rgba(120,70,30,.16); }
+.rk-h { display: flex; align-items: center; gap: 1.6cqw; margin: 0 .6cqw 2.4cqw; color: #131019;
+  font: 700 3.7cqw/1.3 'Space Grotesk', 'Noto Sans Lao', sans-serif; }
+.rk-h svg { width: 4.3cqw; height: 4.3cqw; flex: none; color: #FF5A3C; }
+.rk-list { position: relative; height: 42cqw; }
+.rk-num span { position: absolute; left: 0; width: 5cqw; text-align: center; color: #FF5A3C;
+  font: 700 4.4cqw/13cqw 'Space Grotesk', sans-serif; }
+.rk-num span:nth-child(1) { top: 0; } .rk-num span:nth-child(2) { top: 14.5cqw; } .rk-num span:nth-child(3) { top: 29cqw; }
+.rk-row { position: absolute; left: 6.5cqw; right: 0; height: 13cqw; display: flex; align-items: center; gap: 2.2cqw;
+  padding: 0 2.8cqw 0 1.6cqw; border-radius: 3cqw; background: #FFF1E1; }
+.rk-row img { height: 11.5cqw; width: 10cqw; object-fit: contain; flex: none; }
+.rk-row i { display: block; height: 2cqw; border-radius: 1cqw; background: #EBD9C3; }
+.rk-row i:nth-of-type(1) { width: 34%; } .rk-row i:nth-of-type(2) { width: 18%; opacity: .7; }
+.rk-row b { margin-left: auto; color: #FF5A3C; display: flex; }
+.rk-row b svg { width: 4.6cqw; height: 4.6cqw; }
+.rk-row em { position: absolute; right: 9cqw; top: 50%; opacity: 0; font-style: normal; }
+.rk-a { top: 0; } .rk-b { top: 14.5cqw; } .rk-c { top: 29cqw; }
+.ci-pic.on .act .rk-a { animation: rk-a 5s ease-in-out 1s infinite both; }
+.ci-pic.on .act .rk-b { animation: rk-b 5s ease-in-out 1s infinite both; }
+.ci-pic.on .act .rk-c { animation: rk-c 5s ease-in-out 1s infinite both; }
+.ci-pic.on .act .rk-c em { animation: fx-plus1 5s ease-out 1s infinite both; }
+@keyframes rk-a { 0%, 30% { top: 0; } 44%, 90% { top: 14.5cqw; } 96%, 100% { top: 0; } }
+@keyframes rk-b { 0%, 30% { top: 14.5cqw; } 44%, 90% { top: 29cqw; } 96%, 100% { top: 14.5cqw; } }
+@keyframes rk-c { 0%, 24% { top: 29cqw; background: #FFF1E1; box-shadow: none; }
+  27% { background: #FFE0D4; box-shadow: 0 0 0 2px #FF5A3C; }
+  44%, 88% { top: 0; background: #FFE0D4; box-shadow: 0 0 0 2px #FF5A3C, 0 6px 14px rgba(255,90,60,.25); }
+  96%, 100% { top: 29cqw; background: #FFF1E1; box-shadow: none; } }
+@keyframes fx-plus1 { 0% { opacity: 0; transform: translateY(-160%) scale(.5); } 8% { opacity: 1; transform: translateY(-50%) scale(1.15); }
+  14%, 22% { opacity: 1; transform: translateY(-50%) scale(1); } 30%, 100% { opacity: 0; transform: translateY(-50%) scale(.7); } }
+@media (prefers-reduced-motion: reduce) { .ci-pic .rk-row, .ci-pic .rk-row em { animation: none !important; } }
 /* the stamp pressed into each space on the café card */
 .fx-stamp { width: 11.5%; aspect-ratio: 1; border-radius: 50%; background: #FF5A3C; color: #FFF3E6;
   display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(19,16,25,.15); }

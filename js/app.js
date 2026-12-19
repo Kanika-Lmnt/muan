@@ -5928,14 +5928,14 @@ function checkinCards() {
     { img: 'tap',     title: tr('Check in where you go'),            line: tr('At a place? Tap Check in. First time? Sign in with Google from the You tab. It’s free.') },
     { img: 'vote',    title: tr('Your check-in is a vote'),          line: tr('Places climb the list by real check-ins, so everyone sees where people actually go.') },
     { img: 'embers',  title: tr('Your nights add up'),               line: tr('+25 embers for a new place. Level up and keep your flame lit.') },
-    { img: 'regular', title: tr('Go back, become a regular'),        line: tr('Check in 5 times at one place and you’re a regular. Plus badges and a +50 monthly challenge.') },
+    { img: 'regular', title: tr('Go back, become a regular'),        line: tr('5 check-ins at one place makes you a regular. Plus badges and a +50 monthly challenge.') },
     { scenes: [
       { img: 'private-open', title: tr('Go out, check in'),            line: tr('Check in at every stop with your friends.') },
       { img: 'private',      title: tr('Nobody sees where you went'),  line: tr('Places only show how many people came, never names.') },
     ] },
     // the closed-then-open pair moved to the app tour (it's what the app
     // saves you from); this card has its own café scene
-    { img: 'cafe', title: tr('Check in once you’re there'), line: tr('The place has to be open, and you have to be there. Not before you leave home.') },
+    { img: 'cafe', title: tr('Check in once you’re there'), line: tr('The place has to be open, and you have to really be there.') },
     { img: 'often',   title: tr('Once per place every 4 hours'),     line: tr('Up to 6 places a night. Bar-hopping counts.') },
     { img: 'where',   title: tr('Within {m} m of the place', { m: checkinRadiusShown() }), line: tr('Your phone checks that you’re really there.') },
   ];
@@ -6000,15 +6000,16 @@ const CHECKIN_LAYERS = {
 };
 // the vote card: the app's own ranked list in a little panel. The bottom
 // place gets a +1 and climbs to the top (.rk-* in style.css); the rank
-// numbers stay put while the rows move. Thumbnails are the vote art's
+// numbers stay put while the rows move. (cr-*: rk-* is the real
+// rankings page's — don't share class names with it) Thumbnails are the vote art's
 // shophouse pieces; the grey bars stand in for names (never invented).
 function checkinRankHtml(lazy) {
   const flame = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5.5.3 1.8 1.2 2.8 2.3 3.2C11 8 11.5 5 12 2z" fill="currentColor"/></svg>';
-  const row = (n, cls, extra = '') => `<div class="rk-row ${cls}"><img src="assets/welcome/layers/vote-${n}.webp" alt=""${lazy} draggable="false"><i></i><i></i><b>${flame}</b>${extra}</div>`;
+  const row = (n, cls, extra = '') => `<div class="cr-row ${cls}"><img src="assets/welcome/layers/vote-${n}.webp" alt=""${lazy} draggable="false"><i></i><i></i><b>${flame}</b>${extra}</div>`;
   return `<div class="ci-layer lay-up ci-rank" style="left:8%;top:5%;width:84%;--ld:0s">
-    <div class="rk-h">${flame}<span>${esc(tr('Where Vientiane went this month'))}</span></div>
-    <div class="rk-list"><div class="rk-num"><span>1</span><span>2</span><span>3</span></div>
-      ${row(1, 'rk-a')}${row(0, 'rk-b')}${row(2, 'rk-c', '<em class="fx-chip">+1</em>')}</div>
+    <div class="cr-h">${flame}<span>${esc(tr('Where Vientiane went this month'))}</span></div>
+    <div class="cr-list"><div class="cr-num"><span>1</span><span>2</span><span>3</span></div>
+      ${row(1, 'cr-a')}${row(0, 'cr-b')}${row(2, 'cr-c', '<em class="fx-chip">+1</em>')}</div>
   </div>`;
 }
 function checkinPicHtml(key, eager, fresh) {

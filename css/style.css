@@ -5005,8 +5005,14 @@ button.vd-myrx-ask {
 }
 /* fixed light text, not var(--bone): the cream theme turns --bone dark,
    and this always sits on the dark fade over the picture */
-.ci-pic figcaption b { font-size: 21px; line-height: 1.3; font-weight: 700; color: #F5F1E8; }
-.ci-pic figcaption span { font-size: 14.5px; line-height: 1.45; color: rgba(245,241,232,.86); }
+.ci-pic figcaption b { font-size: clamp(16px, 6.2cqw, 21px); line-height: 1.3; font-weight: 700; color: #F5F1E8; text-wrap: balance; }
+.ci-pic figcaption span { font-size: clamp(12.5px, 4.3cqw, 14.5px); line-height: 1.45; color: rgba(245,241,232,.86); text-wrap: pretty; }
+/* Lao stacks vowels and tone marks above and below the line, so it needs
+   more room between lines than Latin at the same size; the sizes follow
+   the card (cqw), so a small card doesn't cram the same words in */
+html[lang="lo"] .ci-pic figcaption { gap: 6px; }
+html[lang="lo"] .ci-pic figcaption b { line-height: 1.45; }
+html[lang="lo"] .ci-pic figcaption span { line-height: 1.7; }
 /* the animations over each card — checkinFxHtml() in js/app.js. Every
    piece loops on one 3.6s cycle, staggered by its own --d, and runs only
    on the card in view (.ci-pic.on) — on the welcome page, only once that
@@ -5062,35 +5068,35 @@ button.vd-myrx-ask {
 .ci-pic { container-type: inline-size; }
 .ci-rank { position: absolute; padding: 2.8cqw; border-radius: 4.5cqw; background: #FFFDF8;
   border: 1.5px solid #F0DCC2; box-shadow: 0 8px 22px rgba(120,70,30,.16); }
-.rk-h { display: flex; align-items: center; gap: 1.6cqw; margin: 0 .6cqw 2.4cqw; color: #131019;
-  font: 700 3.7cqw/1.3 'Space Grotesk', 'Noto Sans Lao', sans-serif; }
-.rk-h svg { width: 4.3cqw; height: 4.3cqw; flex: none; color: #FF5A3C; }
-.rk-list { position: relative; height: 42cqw; }
-.rk-num span { position: absolute; left: 0; width: 5cqw; text-align: center; color: #FF5A3C;
+.cr-h { display: flex; align-items: center; gap: 1.6cqw; margin: 0 .6cqw 2.4cqw; color: #131019;
+  font: 700 4.2cqw/1.4 'Space Grotesk', 'Noto Sans Lao', sans-serif; }
+.cr-h svg { width: 4.3cqw; height: 4.3cqw; flex: none; color: #FF5A3C; }
+.cr-list { position: relative; height: 42cqw; }
+.cr-num span { position: absolute; left: 0; width: 5cqw; text-align: center; color: #FF5A3C;
   font: 700 4.4cqw/13cqw 'Space Grotesk', sans-serif; }
-.rk-num span:nth-child(1) { top: 0; } .rk-num span:nth-child(2) { top: 14.5cqw; } .rk-num span:nth-child(3) { top: 29cqw; }
-.rk-row { position: absolute; left: 6.5cqw; right: 0; height: 13cqw; display: flex; align-items: center; gap: 2.2cqw;
+.cr-num span:nth-child(1) { top: 0; } .cr-num span:nth-child(2) { top: 14.5cqw; } .cr-num span:nth-child(3) { top: 29cqw; }
+.cr-row { position: absolute; left: 6.5cqw; right: 0; height: 13cqw; display: flex; align-items: center; gap: 2.2cqw;
   padding: 0 2.8cqw 0 1.6cqw; border-radius: 3cqw; background: #FFF1E1; }
-.rk-row img { height: 11.5cqw; width: 10cqw; object-fit: contain; flex: none; }
-.rk-row i { display: block; height: 2cqw; border-radius: 1cqw; background: #EBD9C3; }
-.rk-row i:nth-of-type(1) { width: 34%; } .rk-row i:nth-of-type(2) { width: 18%; opacity: .7; }
-.rk-row b { margin-left: auto; color: #FF5A3C; display: flex; }
-.rk-row b svg { width: 4.6cqw; height: 4.6cqw; }
-.rk-row em { position: absolute; right: 9cqw; top: 50%; opacity: 0; font-style: normal; }
-.rk-a { top: 0; } .rk-b { top: 14.5cqw; } .rk-c { top: 29cqw; }
-.ci-pic.on .act .rk-a { animation: rk-a 5s ease-in-out 1s infinite both; }
-.ci-pic.on .act .rk-b { animation: rk-b 5s ease-in-out 1s infinite both; }
-.ci-pic.on .act .rk-c { animation: rk-c 5s ease-in-out 1s infinite both; }
-.ci-pic.on .act .rk-c em { animation: fx-plus1 5s ease-out 1s infinite both; }
-@keyframes rk-a { 0%, 30% { top: 0; } 44%, 90% { top: 14.5cqw; } 96%, 100% { top: 0; } }
-@keyframes rk-b { 0%, 30% { top: 14.5cqw; } 44%, 90% { top: 29cqw; } 96%, 100% { top: 14.5cqw; } }
-@keyframes rk-c { 0%, 24% { top: 29cqw; background: #FFF1E1; box-shadow: none; }
+.cr-row img { height: 11.5cqw; width: 10cqw; object-fit: contain; flex: none; }
+.cr-row i { display: block; height: 2cqw; border-radius: 1cqw; background: #EBD9C3; }
+.cr-row i:nth-of-type(1) { width: 34%; } .cr-row i:nth-of-type(2) { width: 18%; opacity: .7; }
+.cr-row b { margin-left: auto; color: #FF5A3C; display: flex; }
+.cr-row b svg { width: 4.6cqw; height: 4.6cqw; }
+.cr-row em { position: absolute; right: 9cqw; top: 50%; opacity: 0; font-style: normal; }
+.cr-a { top: 0; } .cr-b { top: 14.5cqw; } .cr-c { top: 29cqw; }
+.ci-pic.on .act .cr-a { animation: cr-a 5s ease-in-out 1s infinite both; }
+.ci-pic.on .act .cr-b { animation: cr-b 5s ease-in-out 1s infinite both; }
+.ci-pic.on .act .cr-c { animation: cr-c 5s ease-in-out 1s infinite both; }
+.ci-pic.on .act .cr-c em { animation: fx-plus1 5s ease-out 1s infinite both; }
+@keyframes cr-a { 0%, 30% { top: 0; } 44%, 90% { top: 14.5cqw; } 96%, 100% { top: 0; } }
+@keyframes cr-b { 0%, 30% { top: 14.5cqw; } 44%, 90% { top: 29cqw; } 96%, 100% { top: 14.5cqw; } }
+@keyframes cr-c { 0%, 24% { top: 29cqw; background: #FFF1E1; box-shadow: none; }
   27% { background: #FFE0D4; box-shadow: 0 0 0 2px #FF5A3C; }
   44%, 88% { top: 0; background: #FFE0D4; box-shadow: 0 0 0 2px #FF5A3C, 0 6px 14px rgba(255,90,60,.25); }
   96%, 100% { top: 29cqw; background: #FFF1E1; box-shadow: none; } }
 @keyframes fx-plus1 { 0% { opacity: 0; transform: translateY(-160%) scale(.5); } 8% { opacity: 1; transform: translateY(-50%) scale(1.15); }
   14%, 22% { opacity: 1; transform: translateY(-50%) scale(1); } 30%, 100% { opacity: 0; transform: translateY(-50%) scale(.7); } }
-@media (prefers-reduced-motion: reduce) { .ci-pic .rk-row, .ci-pic .rk-row em { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ci-pic .cr-row, .ci-pic .cr-row em { animation: none !important; } }
 /* the stamp pressed into each space on the café card */
 .fx-stamp { width: 11.5%; aspect-ratio: 1; border-radius: 50%; background: #FF5A3C; color: #FFF3E6;
   display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(19,16,25,.15); }

@@ -5128,6 +5128,14 @@ button.vd-myrx-ask {
 .mi-deck-copy { padding: 68px 8px 14px; }
 .mi-slide-deck .ci-deck { margin: 0 auto auto; }
 .mi-slide-deck .mi-title { font-size: 28px; }
+/* a picture-card page (s.pic): what goes under the card */
+.mi-slide-pic .ci-deck { margin: 0 auto; }
+.mi-pic-extra { width: 100%; max-width: 420px; margin: 14px auto 0; padding: 0 4px; }
+.mi-pic-extra .mi-points { margin-top: 0; }
+.mi-pic-extra .mi-agree, .mi-pic-extra .mi-loc { margin-top: 10px; }
+/* the privacy page has three points and the terms under its card: a
+   smaller card so they're in view without scrolling on most phones */
+.mi-slide-privacy .ci-deck { max-width: min(420px, 36vh); }
 .ci-why-link { display: block; margin: 8px auto 0; background: none; border: none; padding: 4px 8px;
   font: inherit; font-size: 13px; font-weight: 600; color: var(--flame-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ci-card { text-align: left; max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; }

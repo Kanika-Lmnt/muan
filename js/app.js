@@ -5902,19 +5902,23 @@ function checkinRadiusShown() {
 // Pictures: assets/welcome/spot-*.webp (generated Dec 19 2026, retro-poster
 // style, no lettering in them; the words are always ours, in both languages).
 function checkinCards() {
+  // Dec 19 2026 (Kar): the tap card opens the deck, the vote card is a
+  // ranked list, and every scene of a two-scene card has its own words
   return [
-    { img: 'vote',    title: tr('Your check-in is a vote'),          line: tr('“Where Vientiane went this month” is ranked only by real check-ins.') },
+    { img: 'tap',     title: tr('Check in where you go'),            line: tr('At a place? Tap Check in. First time? Sign in with Google from the You tab. It’s free.') },
+    { img: 'vote',    title: tr('Your check-in is a vote'),          line: tr('Places climb the list by real check-ins, so everyone sees where people actually go.') },
     { img: 'embers',  title: tr('Your nights add up'),               line: tr('+25 embers for a new place. Level up and keep your flame lit.') },
-    // Dec 19 2026: a café stamp card replaced the pile of medals, which
-    // confused Kar ("almost understand but still confusing")
     { img: 'regular', title: tr('Go back, become a regular'),        line: tr('Check in 5 times at one place and you’re a regular. Plus badges and a +50 monthly challenge.') },
-    // two scenes each, played in turn (see bindCheckinDeck): out with
-    // friends, then the lock; shut and confusing, then open with the app
-    { img: 'private', scenes: ['private-open', 'private'], title: tr('Nobody sees where you went'), line: tr('Places only show how many people came, never names.') },
-    { img: 'when',    scenes: ['when-closed', 'when-open'], title: tr('When: once you’ve arrived'), line: tr('The place has to be open. Not before you leave home.') },
+    { scenes: [
+      { img: 'private-open', title: tr('Go out, check in'),            line: tr('Check in at every stop with your friends.') },
+      { img: 'private',      title: tr('Nobody sees where you went'),  line: tr('Places only show how many people came, never names.') },
+    ] },
+    { scenes: [
+      { img: 'when-closed',  title: tr('Closed? No check-in'),         line: tr('The place has to be open, and you have to be there.') },
+      { img: 'when-open',    title: tr('Open? Check in'), line: tr('Check in once you arrive, not before you leave home.') },
+    ] },
     { img: 'often',   title: tr('Once per place every 4 hours'),     line: tr('Up to 6 places a night. Bar-hopping counts.') },
     { img: 'where',   title: tr('Within {m} m of the place', { m: checkinRadiusShown() }), line: tr('Your phone checks that you’re really there.') },
-    { img: 'tap',     title: tr('Tap Check in'),                     line: tr('First time? Sign in with Google from the You tab. It’s free.') },
   ];
 }
 // Dec 19 2026: each card acts out its own words with a small looping
@@ -5932,7 +5936,6 @@ function checkinFxHtml(key) {
   // the five stamp spaces on the card, measured off spot-regular
   const stamps = [[24.1, 43.9], [38.6, 43.2], [53.0, 42.6], [67.4, 41.8], [81.8, 41.2]];
   const fx = {
-    vote: el('fx-glow', 49, 30, '', 1.0) + el('fx-chip fx-rise', 30, 62, '+1', 0) + el('fx-chip fx-rise', 49, 58, '+1', .35) + el('fx-chip fx-rise', 70, 62, '+1', .7),
     embers: [0, .3, .6, .9, 1.2].map((d, i) => el('fx-ember fx-fall', 46 + (i % 3) * 4, 4, '', d)).join('') + el('fx-glow fx-glow-sm', 50, 58, '', 1.4) + el('fx-chip fx-rise', 50, 30, '+25', 1.6),
     regular: stamps.map(([x, y], i) => el('fx-stamp', x, y, flame, i * .35, 6)).join('') + el('fx-chip fx-gold fx-badge', 72, 13, `${star} ${esc(tr('Regular'))}`, 2.0, 6),
     'private-open': el('fx-spark', 15, 25, '', .1) + el('fx-spark', 27, 20, '', .5) + el('fx-spark', 94, 34, '', 1.0),
@@ -5963,8 +5966,22 @@ const CHECKIN_LAYERS = {
   where: [["0", 5.28, 19.44, 89.17, "unfold", 0]],
   tap: [["0", 18.19, 16.39, 53.61, "hand", 0]],
 };
+// the vote card: the app's own ranked list in a little panel. The bottom
+// place gets a +1 and climbs to the top (.rk-* in style.css); the rank
+// numbers stay put while the rows move. Thumbnails are the vote art's
+// shophouse pieces; the grey bars stand in for names (never invented).
+function checkinRankHtml(lazy) {
+  const flame = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5.5.3 1.8 1.2 2.8 2.3 3.2C11 8 11.5 5 12 2z" fill="currentColor"/></svg>';
+  const row = (n, cls, extra = '') => `<div class="rk-row ${cls}"><img src="assets/welcome/layers/vote-${n}.webp" alt=""${lazy} draggable="false"><i></i><i></i><b>${flame}</b>${extra}</div>`;
+  return `<div class="ci-layer lay-up ci-rank" style="left:8%;top:5%;width:84%;--ld:0s">
+    <div class="rk-h">${flame}<span>${esc(tr('Where Vientiane went this month'))}</span></div>
+    <div class="rk-list"><div class="rk-num"><span>1</span><span>2</span><span>3</span></div>
+      ${row(1, 'rk-a')}${row(0, 'rk-b')}${row(2, 'rk-c', '<em class="fx-chip">+1</em>')}</div>
+  </div>`;
+}
 function checkinPicHtml(key, eager) {
   const lazy = eager ? '' : ' loading="lazy"';
+  if (key === 'vote') return `<img src="assets/welcome/layers/vote-plate.webp" alt="" width="720" height="720"${lazy} draggable="false">${checkinRankHtml(lazy)}`;
   const L = CHECKIN_LAYERS[key];
   if (!L) return `<img src="assets/welcome/spot-${key}.webp" alt="" width="720" height="720"${lazy} draggable="false">`;
   return `<img src="assets/welcome/layers/${key}-plate.webp" alt="" width="720" height="720"${lazy} draggable="false">` +
@@ -5974,9 +5991,9 @@ function checkinDeckHtml() {
   const cards = checkinCards();
   return `<div class="ci-deck" data-ci-deck>
     <div class="ci-track" data-ci-track>${cards.map((c, i) => `
-      <figure class="ci-pic${i ? '' : ' on'}" data-ci-i="${i}">${(c.scenes || [c.img]).map((k, n) => `
-        <div class="ci-scene${n ? '' : ' act'}">${checkinPicHtml(k, i < 2)}${checkinFxHtml(k)}</div>`).join('')}
-        <figcaption><b>${esc(c.title)}</b><span>${esc(c.line)}</span></figcaption>
+      <figure class="ci-pic${i ? '' : ' on'}" data-ci-i="${i}">${(c.scenes || [c]).map((sc, n) => `
+        <div class="ci-scene${n ? '' : ' act'}">${checkinPicHtml(sc.img, i < 2)}${checkinFxHtml(sc.img)}
+          <figcaption><b>${esc(sc.title)}</b><span>${esc(sc.line)}</span></figcaption></div>`).join('')}
       </figure>`).join('')}
     </div>
     <div class="ci-dots" aria-hidden="true">${cards.map((_, i) => `<span class="ci-dot${i ? '' : ' on'}"></span>`).join('')}</div>

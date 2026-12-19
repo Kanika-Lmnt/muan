@@ -1248,6 +1248,45 @@
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
+      "menu": {
+        "source": "foodpanda",
+        "source_url": "https://www.foodpanda.la/en/restaurant/byly/khop-chai-deu-restaurant",
+        "checked": "2026-12-19",
+        "items": [
+          {
+            "name": "Khop Chai Deu Sausage",
+            "price": 145000
+          },
+          {
+            "name": "Fried Pork Spring Roll",
+            "price": 115000
+          },
+          {
+            "name": "Fried Vegetable Spring Roll",
+            "price": 85000
+          },
+          {
+            "name": "Khop Chai Deu Stir-fried Noodles",
+            "price": 105000
+          },
+          {
+            "name": "Lao Salad",
+            "price": 140000
+          },
+          {
+            "name": "Fried Fish with Kaffir Lime Leaves",
+            "price": 175000
+          },
+          {
+            "name": "Malay Satay Chicken",
+            "price": 125000
+          },
+          {
+            "name": "Spaghetti Carbonara",
+            "price": 115000
+          }
+        ]
+      },
       "pin_status": "placed",
       "updated": "2026-11-06"
     },
@@ -1512,6 +1551,45 @@
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06; hours: Google Maps \"Beer Garden\" listing, 2026-12-18 (replaces every day 19:00-24:00 from the hotel listing, 2026-11-06)",
+      "menu": {
+        "source": "venue",
+        "source_url": "https://vientiane.crowneplaza.com/uploads/2026/Restaurant_Menu/Beer%20Garden%20Menu_2026.pdf",
+        "checked": "2026-12-19",
+        "items": [
+          {
+            "name": "Mixed Grill Platter",
+            "price": 250000
+          },
+          {
+            "name": "BBQ Beef Skewers",
+            "price": 80000
+          },
+          {
+            "name": "Herb Pork Neck",
+            "price": 80000
+          },
+          {
+            "name": "Papaya Salad",
+            "price": 80000
+          },
+          {
+            "name": "Salmon Larb",
+            "price": 220000
+          },
+          {
+            "name": "Seafood Salad",
+            "price": 135000
+          },
+          {
+            "name": "Local Spiced Potato Wedges",
+            "price": 80000
+          },
+          {
+            "name": "Edamame",
+            "price": 70000
+          }
+        ]
+      },
       "pin_status": "placed",
       "updated": "2026-11-06"
     },
@@ -1684,6 +1762,55 @@
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06",
+      "menu": {
+        "source": "foodpanda",
+        "source_url": "https://www.foodpanda.la/en/restaurant/m6nb/bluekoff-vientiane",
+        "checked": "2026-12-19",
+        "items": [
+          {
+            "name": "Latte Blue",
+            "price": 76000,
+            "from": true
+          },
+          {
+            "name": "Americano Blue",
+            "price": 68000,
+            "from": true
+          },
+          {
+            "name": "Cappuccino Blue",
+            "price": 76000,
+            "from": true
+          },
+          {
+            "name": "Hot Flat White Blue",
+            "price": 68000,
+            "from": true
+          },
+          {
+            "name": "Coconut Matcha Foam",
+            "price": 89000
+          },
+          {
+            "name": "Pure Matcha",
+            "price": 79000
+          },
+          {
+            "name": "Iced Thai Milk Tea",
+            "price": 59000
+          },
+          {
+            "name": "Cinnamon Twists",
+            "price": 76000,
+            "from": true
+          },
+          {
+            "name": "Chicken Wrapped",
+            "price": 119000,
+            "from": true
+          }
+        ]
+      },
       "pin_status": "placed",
       "updated": "2026-11-06"
     },
@@ -1853,6 +1980,49 @@
       },
       "verified": false,
       "source": "Google Maps listing, 2026-11-06; hours: Google Maps listing, 2026-12-18",
+      "menu": {
+        "source": "foodpanda",
+        "source_url": "https://www.foodpanda.la/en/restaurant/jyaj/noys-fruit-heaven",
+        "checked": "2026-12-19",
+        "items": [
+          {
+            "name": "Mango Shake",
+            "price": 45000
+          },
+          {
+            "name": "Avocado Shake",
+            "price": 55000
+          },
+          {
+            "name": "Watermelon with Lemon Shake",
+            "price": 55000
+          },
+          {
+            "name": "Coconut, Banana and Pineapple Shake",
+            "price": 50000
+          },
+          {
+            "name": "Dee Tor Jai (berries, banana, yogurt, chia)",
+            "price": 60000,
+            "from": true
+          },
+          {
+            "name": "Orange Juice",
+            "price": 60000,
+            "from": true
+          },
+          {
+            "name": "Chicken and Avocado Burrito",
+            "price": 95000,
+            "from": true
+          },
+          {
+            "name": "Chicken Salad",
+            "price": 95000,
+            "from": true
+          }
+        ]
+      },
       "pin_status": "placed",
       "updated": "2026-11-06"
     },

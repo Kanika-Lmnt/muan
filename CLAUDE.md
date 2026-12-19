@@ -95,6 +95,13 @@ intentionally remain as they are — do not rename them.
   record but publicVenues() in js/app.js drops it everywhere. Set it only
   from a real source (e.g. Google Maps marking it permanently closed) and
   note that source in the venue's source field.
+- Optional "menu" object on a venue (migrations/022_menu.sql): a short
+  sample of the menu with prices — { "source": "venue" | "foodpanda",
+  "source_url", "checked": "YYYY-MM-DD", "items": [{ "name", "price",
+  "from"? }] }. Every item and price read from the named source, never
+  invented; the venue page always shows the source and date, and says
+  delivery prices can be higher than in the shop. Kar-only for now (not in
+  SIMPLE_FIELDS); owner editing is planned for when an owner asks.
 - pin_status: "placed" (real, Kar-confirmed lat/lng) or "pending" (owner
   submission awaiting Kar setting real coordinates by hand — see
   functions/api/pending.js). A pending venue has lat/lng NULL — never a

@@ -5046,6 +5046,14 @@ button.vd-myrx-ask {
 .ci-pic.on .act .fx-name { animation-name: fx-name; }
 .ci-pic.on .act .fx-count { animation-name: fx-count; }
 .fx-gold { background: #FFC24B; color: #131019; }
+.fx-violet { background: #7C5CE0; }
+.fx-note { color: #7C5CE0; font: 700 26px/1 'Space Grotesk', sans-serif; text-shadow: 0 1px 0 #FFF7E8; }
+/* the empty fifth star on the reviews phone filling in gold */
+.fx-star { width: 5.4%; aspect-ratio: 1; color: #FFC24B; }
+.fx-star svg { width: 100%; height: 100%; display: block; }
+.ci-pic.on .act .fx-star { animation-name: fx-star; }
+@keyframes fx-star { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(-40deg); } 10% { opacity: 1; transform: translate(-50%, -50%) scale(1.35) rotate(8deg); }
+  16%, 78% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); } 88%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1); } }
 .fx-q { padding: 4px 11px; font-size: 18px; }
 /* the vote card's ranked list (checkinRankHtml). Fixed colours: it sits
    on the cream art in both themes. Sized in cqw (the card is a size
@@ -5114,12 +5122,12 @@ button.vd-myrx-ask {
 .ci-dot.on { width: 18px; background: var(--flame); }
 /* welcome page: title on top, deck under it; scrolls on its own on a short
    phone so the caption never ends up under the bottom bar */
-.mi-slide-checkin { padding: 0 20px 120px; }
+.mi-slide-deck { padding: 0 20px 120px; }
 /* top padding clears the flag and Skip buttons, which the other pages'
    art sits under */
 .mi-deck-copy { padding: 68px 8px 14px; }
-.mi-slide-checkin .ci-deck { margin: 0 auto auto; }
-.mi-slide-checkin .mi-title { font-size: 28px; }
+.mi-slide-deck .ci-deck { margin: 0 auto auto; }
+.mi-slide-deck .mi-title { font-size: 28px; }
 .ci-why-link { display: block; margin: 8px auto 0; background: none; border: none; padding: 4px 8px;
   font: inherit; font-size: 13px; font-weight: 600; color: var(--flame-text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ci-card { text-align: left; max-height: calc(100dvh - 48px); overflow-y: auto; overscroll-behavior: contain; }

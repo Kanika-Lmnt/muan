@@ -9450,11 +9450,11 @@ function askAFriend(v) {
    other 24 the header is byte-identical either way, so flipping this is safe
    at any time and changes nothing for most of the app. */
 // Bottom of every venue page (Dec 19 2026): the business behind a listing
-// can ask to manage it or to have it (or its photos) taken down. A plain
-// email to hello@linshdee.com with the venue named, since a claim has to be
-// checked by a person anyway (terms §9: owners may be asked for proof).
-// Dec 19 2026: goes to Linshdee Support (claim topic, this venue attached)
-// instead of a mailto; signed-out visitors get the Message us form there.
+// can ask to manage it or to have it (or its photos) taken down. It opens
+// Linshdee Support (claim topic, this venue attached) — it was a mailto
+// until Dec 19 2026; signed-out visitors get the Message us form there. A
+// claim is still checked by a person (terms §9: owners may be asked for
+// proof). The public contact address is support@linshdee.com.
 function ownerNoteHtml(v) {
   return `<div class="vd-owner-note">${tr('Own or run this place?')} ` +
     `<button type="button" class="vd-owner-link" data-owner-claim>${tr('Ask to manage it, or to take it down')}</button></div>`;

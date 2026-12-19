@@ -875,7 +875,11 @@ async function boot() {
     // just gets signed_out:true back and the button stays on the chibi/
     // emoji fallback it already shows.
     const mePromise = apiFetch(meUrl()).then(r => r.json()).catch(() => ({ ok: false }));
+    stashFriendCode();
     mePromise.then(me => {
+      const signedIn = !!(me?.ok && !me.signed_out);
+      setTimeout(() => usePendingFriendCode(signedIn), 1500);
+      if (signedIn) setTimeout(fillFriendsOut, 0);
       if (me?.ok && !me.signed_out) {
         applyAvatarUrl(me.avatar_url || null);
         // where this person has been, for the Top lists' "been" marks
@@ -2376,6 +2380,173 @@ function regularToggleHtml(me) {
 }
 
 // the hearts, with a way to take one off
+/* ---------- friends (Dec 19 2026) ----------
+   functions/api/friends.js, migrations/024. Friends see each other's latest
+   check-in from the last 6 hours ("At Status · 20 min ago") while sharing
+   is on — on by default, switchable here. Never a live position. Added by
+   @username (they accept) or by an invite link (?friend=CODE — the link's
+   owner shared it, so it adds straight away). */
+const FRIEND_CODE_KEY = 'psd-friend-code';
+function friendAgo(iso) {
+  const m = Math.max(1, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  return m < 60 ? tr('{n} min ago', { n: m }) : tr('{n} h ago', { n: Math.round(m / 60) });
+}
+function friendAvatarHtml(f, size = 36) {
+  return f.avatar_url
+    ? `<img class="fr-av" src="${esc(cloudinaryAvatarUrl(f.avatar_url, size * 2))}" alt="" width="${size}" height="${size}" loading="lazy">`
+    : `<span class="fr-av fr-av-letter" style="width:${size}px;height:${size}px">${esc((f.handle || '?').slice(0, 1).toUpperCase())}</span>`;
+}
+async function friendsApi(body) {
+  try {
+    const r = await apiFetch('/api/friends', body
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const d = await r.json().catch(() => ({}));
+    if (d && d.ok) { state.friends = d; state.friendsAt = Date.now(); }
+    return d || {};
+  } catch (e) { return {}; }
+}
+function friendsCardHtml(d) {
+  if (!d || !d.ok) return `<div class="fl-card-h">${tr('Friends')}</div><div class="fl-city-empty">${tr("Couldn't load your friends.")}</div>`;
+  const row = f => {
+    const line = !f.sharing ? tr('not sharing check-ins')
+      : f.last ? tr('at {place} · {ago}', { place: esc(f.last.venue), ago: friendAgo(f.last.at) })
+      : tr('not checked in recently');
+    return `<div class="fr-row">
+      ${friendAvatarHtml(f)}
+      <${f.last ? `button type="button" data-open-venue="${esc(f.last.venue_id)}"` : 'span'} class="fr-body">
+        <span class="fr-name">@${esc(f.handle)}</span>
+        <span class="fr-line${f.last ? ' fr-here' : ''}">${line}</span>
+      </${f.last ? 'button' : 'span'}>
+      <button type="button" class="fr-x" data-fr="remove" data-h="${esc(f.handle)}" aria-label="${tr('Remove @{h}', { h: esc(f.handle) })}">✕</button>
+    </div>`;
+  };
+  const incoming = (d.incoming || []).map(f => `<div class="fr-row">
+      ${friendAvatarHtml(f)}
+      <span class="fr-body"><span class="fr-name">@${esc(f.handle)}</span><span class="fr-line">${tr('wants to be friends')}</span></span>
+      <button type="button" class="fr-btn fr-yes" data-fr="accept" data-h="${esc(f.handle)}">${tr('Accept')}</button>
+      <button type="button" class="fr-btn" data-fr="decline" data-h="${esc(f.handle)}">${tr('Decline')}</button>
+    </div>`).join('');
+  const outgoing = (d.outgoing || []).map(f => `<div class="fr-row">
+      ${friendAvatarHtml(f)}
+      <span class="fr-body"><span class="fr-name">@${esc(f.handle)}</span><span class="fr-line">${tr('request sent')}</span></span>
+      <button type="button" class="fr-btn" data-fr="cancel" data-h="${esc(f.handle)}">${tr('Cancel')}</button>
+    </div>`).join('');
+  return `<div class="fl-card-h">${tr('Friends')}</div>
+    ${incoming}
+    ${d.friends.length ? d.friends.map(row).join('') : `<div class="fl-city-empty">${tr("Add friends to see where they're out.")}</div>`}
+    ${outgoing}
+    <form class="fr-add" data-fr-add>
+      <input class="fr-input" name="h" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="${tr('@username')}" aria-label="${tr('Add a friend by username')}">
+      <button type="submit" class="fr-btn fr-yes">${tr('Add')}</button>
+    </form>
+    <button type="button" class="fr-invite" data-fr-invite>${tr('Share my invite link')}</button>
+    <div class="fr-mine">${tr('Your username is @{h}', { h: esc(d.me.handle || '') })}</div>
+    <label class="fl-reg-toggle">
+      <input type="checkbox" data-fr-share ${d.me.share ? 'checked' : ''}>
+      <span>${tr('Show my friends where I check in (the place and time, for 6 hours — never my location)')}</span>
+    </label>`;
+}
+async function loadFriendsCard(root) {
+  const card = root.querySelector('[data-friends-card]');
+  if (!card) return;
+  const d = await friendsApi();
+  if (!card.isConnected) return;
+  card.innerHTML = friendsCardHtml(d);
+  if (card.dataset.bound) return;
+  card.dataset.bound = '1';
+  const redraw = (d2, msg) => { if (d2 && d2.ok) card.innerHTML = friendsCardHtml(d2); if (msg) showToast(msg); };
+  card.addEventListener('click', async e => {
+    const ov = e.target.closest('[data-open-venue]');
+    if (ov) return openVenue(ov.dataset.openVenue);
+    const b = e.target.closest('[data-fr]');
+    if (b) {
+      const action = b.dataset.fr, handle = b.dataset.h;
+      if (action === 'remove' && b.dataset.sure !== '1') {
+        b.dataset.sure = '1'; b.textContent = tr('Remove?'); b.classList.add('fr-sure');
+        setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = '✕'; b.classList.remove('fr-sure'); } }, 3500);
+        return;
+      }
+      b.disabled = true;
+      const d2 = await friendsApi({ action, handle });
+      redraw(d2, d2.added ? tr('You and @{h} are friends now', { h: d2.added }) : d2.ok ? '' : tr("Couldn't do that just now."));
+      return;
+    }
+    if (e.target.closest('[data-fr-invite]')) {
+      const code = state.friends?.me?.code;
+      if (!code) return showToast(tr("Couldn't make your link just now."));
+      const url = `${location.origin}/?friend=${encodeURIComponent(code)}`;
+      const text = tr('Add me on Linshdee so we can see where each other is out:');
+      try {
+        if (navigator.share) await navigator.share({ title: 'Linshdee', text, url });
+        else { await navigator.clipboard.writeText(`${text} ${url}`); showToast(tr('Link copied')); }
+      } catch (err) { /* share sheet closed */ }
+    }
+  });
+  card.addEventListener('submit', async e => {
+    if (!e.target.matches('[data-fr-add]')) return;
+    e.preventDefault();
+    const input = e.target.querySelector('input');
+    const handle = input.value.trim().replace(/^@/, '');
+    if (!handle) return;
+    const d2 = await friendsApi({ action: 'request', handle });
+    if (d2.error === 'not_found') return showToast(tr('No one with that username'));
+    if (d2.error === 'self') return showToast(tr("That's you"));
+    redraw(d2, d2.added ? tr('You and @{h} are friends now', { h: d2.added })
+      : d2.requested ? tr('Request sent to @{h}', { h: d2.requested })
+      : d2.already ? tr('Already friends') : d2.ok ? '' : tr("Couldn't do that just now."));
+  });
+  card.addEventListener('change', async e => {
+    if (!e.target.matches('[data-fr-share]')) return;
+    const box = e.target;
+    const d2 = await friendsApi({ action: 'share', on: box.checked });
+    if (!d2.ok) box.checked = !box.checked;
+  });
+}
+// ?friend=CODE from an invite link: kept until the person is signed in
+function stashFriendCode() {
+  try {
+    const u = new URL(location.href);
+    const code = u.searchParams.get('friend');
+    if (!code) return;
+    localStorage.setItem(FRIEND_CODE_KEY, code.slice(0, 16));
+    u.searchParams.delete('friend');
+    history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash);
+  } catch (e) {}
+}
+async function usePendingFriendCode(signedIn) {
+  let code = null;
+  try { code = localStorage.getItem(FRIEND_CODE_KEY); } catch (e) {}
+  if (!code) return;
+  if (!signedIn) return showToast(tr('Sign in on You to add your friend'), 4000);
+  try { localStorage.removeItem(FRIEND_CODE_KEY); } catch (e) {}
+  const d = await friendsApi({ action: 'request', code });
+  if (d.added) showToast(tr('You and @{h} are friends now', { h: d.added }), 3500);
+  else if (d.already) showToast(tr('Already friends'));
+  else if (d.error === 'self') { /* opened their own link */ }
+  else if (!d.ok) showToast(tr("That invite link didn't work"));
+  if (state.sheetView?.type === 'home') fillFriendsOut();
+}
+// Home: friends who checked in recently, above Saved
+function friendsOutHtml() {
+  const out = (state.friends?.friends || []).filter(f => f.last);
+  if (!out.length) return '';
+  const head = `<div class="sec-h"><span class="sec-h-lo${LANG === 'lo' ? ' lao' : ''}"><span class="dot"></span>${LANG === 'lo' ? 'ໝູ່ທີ່ອອກມາຫຼິ້ນ' : 'Friends out now'}</span></div>`;
+  return head +
+    `<div class="fr-out-list">${out.map(f => `<button type="button" class="fr-out" data-open-venue="${esc(f.last.venue_id)}">
+      ${friendAvatarHtml(f, 34)}
+      <span class="fr-body"><span class="fr-name">@${esc(f.handle)}</span>
+      <span class="fr-line fr-out-line">${tr('at {place} · {ago}', { place: esc(f.last.venue), ago: friendAgo(f.last.at) })}</span></span>
+    </button>`).join('')}</div>`;
+}
+async function fillFriendsOut() {
+  if (!state.me || state.me.signed_out) return;
+  if (!state.friends || Date.now() - (state.friendsAt || 0) > 120000) await friendsApi();
+  const slot = document.getElementById('friendsOutSlot');
+  if (!slot) return;
+  slot.innerHTML = friendsOutHtml();
+  slot.querySelectorAll('[data-open-venue]').forEach(el => el.addEventListener('click', () => openVenue(el.dataset.openVenue)));
+}
+
 function savedCardHtml() {
   const list = savedVenues();
   if (!list.length) return '';
@@ -3274,6 +3445,7 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
       ${challengeCardHtml(me)}
       ${recapCardHtml(me)}
       ${yourCityHtml(me)}
+      <div class="fl-card fl-card-friends" data-friends-card><div class="fl-card-h">${tr('Friends')}</div><div class="fl-city-empty">…</div></div>
       ${savedCardHtml()}
 
       <div class="fl-links">
@@ -3317,6 +3489,8 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
   document.querySelector('[data-go-map]')?.addEventListener('click', goToMap);
   document.querySelector('[data-sign-out]')?.addEventListener('click', signOut);
   document.querySelector('[data-delete-account]')?.addEventListener('click', () => openDeleteAccount(me));
+  loadFriendsCard(document.getElementById('sheetInner'));
+  usePendingFriendCode(true);
   document.querySelector('[data-show-regular]')?.addEventListener('change', async e => {
     const box = e.currentTarget;
     try { localStorage.setItem(REG_ASKED_KEY, '1'); } catch (err) {}
@@ -8558,6 +8732,11 @@ function renderHomeSheet() {
   // Saved — the person's own hearts, first on All because they are the
   // places they already said they want. Not shown when empty: no
   // "save something!" nag box. TODO(lao): 'ບັນທຶກໄວ້'.
+  // friends out now (fillFriendsOut() fills it once /api/friends answers)
+  if (f === 'all' && !state.homeQuery && state.me && !state.me.signed_out) {
+    html += `<div id="friendsOutSlot">${friendsOutHtml()}</div>`;
+    setTimeout(fillFriendsOut, 0);
+  }
   const saved = f === 'all' && !state.homeQuery ? savedVenues() : [];
   if (showVenueSections && saved.length) {
     rendered = true;

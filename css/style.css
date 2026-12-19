@@ -5232,6 +5232,56 @@ html[lang="lo"] .ci-pic figcaption span { line-height: 1.7; }
 @keyframes fx-plus1 { 0% { opacity: 0; transform: translateY(-160%) scale(.5); } 8% { opacity: 1; transform: translateY(-50%) scale(1.15); }
   14%, 22% { opacity: 1; transform: translateY(-50%) scale(1); } 30%, 100% { opacity: 0; transform: translateY(-50%) scale(.7); } }
 @media (prefers-reduced-motion: reduce) { .ci-pic .cr-row, .ci-pic .cr-row em { animation: none !important; } }
+/* the app tour's newer cards (tourRecoHtml() and friends in app.js): the
+   app's own panels over a plain plate, same sizing as the vote card. Fixed
+   colours (cream art in both themes): day coral #F27A57, #A8401F for coral
+   text, teal only for "Open", gold only for the board's crown. */
+.tp { position: absolute; padding: 2.8cqw; border-radius: 4.5cqw; background: #FFFDF8;
+  border: 1.5px solid #F0DCC2; box-shadow: 0 8px 22px rgba(120,70,30,.16); }
+.tp-h { display: flex; align-items: center; gap: 1.6cqw; margin: 0 .6cqw 2.4cqw; color: #131019;
+  font: 700 4.1cqw/1.35 'Space Grotesk', 'Noto Sans Lao', sans-serif; }
+.tp-h em { margin-left: auto; padding: .5cqw 2cqw; border-radius: 99px; background: #FFE9DF; color: #A8401F;
+  font: 600 3.1cqw/1.5 'Space Grotesk', 'Noto Sans Lao', sans-serif; font-style: normal; white-space: nowrap; }
+.tp-ico { display: flex; flex: none; color: #F27A57; }
+.tp-ico svg { width: 4.6cqw; height: 4.6cqw; }
+.tp-sun { color: #E9A23B; } .tp-moon { color: #2E2740; }
+.tp-board .tp-ico { color: #FFC24B; }
+.tp-list { display: flex; flex-direction: column; gap: 1.6cqw; }
+.tp-row { height: 12.5cqw; display: flex; align-items: center; gap: 2.2cqw; padding: 0 2.6cqw 0 1.6cqw;
+  border-radius: 3cqw; background: #FFF1E1; }
+.tp-row > img { height: 11cqw; width: 12cqw; object-fit: contain; flex: none; }
+.tp-row > i { display: block; height: 2cqw; border-radius: 1cqw; background: #EBD9C3; width: 30%; }
+.tp-row > i + i { width: 16%; opacity: .7; }
+.tp-open { margin-left: auto; padding: .4cqw 2cqw; border-radius: 99px; background: #1FBF9C; color: #0B2A22;
+  font: 700 3cqw/1.5 'Space Grotesk', 'Noto Sans Lao', sans-serif; }
+.tp-ava { width: 9cqw; height: 9cqw; flex: none; border-radius: 50%; display: grid; place-items: center; color: #FFF7EC; overflow: hidden; }
+.tp-ava svg { width: 70%; height: 70%; margin-top: 25%; }
+.tp-ava-0, .tp-ava-3 { background: #F27A57; } .tp-ava-1, .tp-ava-4 { background: #2E2740; } .tp-ava-2, .tp-ava-5 { background: #B98A5E; }
+.tp-ago { margin-left: auto; color: #8A6F55; font: 600 3cqw/1 'Space Grotesk', 'Noto Sans Lao', sans-serif; white-space: nowrap; }
+.tp-friends .tp-row > img { width: 10cqw; }
+.tp-rank { width: 4cqw; text-align: center; color: #A8401F; font: 700 4.2cqw/1 'Space Grotesk', sans-serif; }
+.tp-fl { margin-left: auto; display: flex; color: #F27A57; }
+.tp-fl svg { width: 4.2cqw; height: 4.2cqw; }
+.tp-board .tp-row:first-child { background: #FFF3D6; box-shadow: 0 0 0 1.5px #FFC24B; }
+/* rows drop in one after another once the panel has landed */
+.ci-pic.on .act .tp-row { animation: tp-row .5s cubic-bezier(.22, 1.15, .36, 1) var(--rd, .3s) both; }
+@keyframes tp-row { from { opacity: 0; transform: translateY(40%); } to { opacity: 1; transform: none; } }
+/* the wheel card: the real dial, spinning up, landing on its first slice
+   (330deg + 3 turns puts that slice's middle under the pointer), holding,
+   and going again; the "Let's go" chip shows while it rests */
+.tp-wheel { position: absolute; left: 50%; top: 4%; width: 60%; margin-left: -30%; }
+.tp-wheel .wheel-dial { width: 100%; }
+.ci-pic.on .act .tp-wheel .wheel-spinner { animation: tp-spin 5.2s cubic-bezier(.12, .7, .2, 1) .9s infinite both; }
+@keyframes tp-spin { 0% { transform: rotate(0); } 55%, 100% { transform: rotate(1410deg); } }
+.ci-pic img.tp-phai { left: 76%; top: 6%; width: 19%; height: auto; }
+.tp-win { position: absolute; left: 50%; top: 58%; opacity: 0; white-space: nowrap; transform: translate(-50%, -50%); }
+.ci-pic.on .act .tp-win { animation: tp-win 5.2s ease-out .9s infinite both; }
+@keyframes tp-win { 0%, 54% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 60% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  64%, 92% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 98%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
+@media (prefers-reduced-motion: reduce) {
+  .ci-pic .tp-row, .ci-pic .tp-wheel .wheel-spinner { animation: none !important; }
+  .ci-pic .tp-win { animation: none !important; opacity: 1; }
+}
 /* the stamp pressed into each space on the café card */
 .fx-stamp { width: 11.5%; aspect-ratio: 1; border-radius: 50%; background: #FF5A3C; color: #FFF3E6;
   display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 rgba(19,16,25,.15); }

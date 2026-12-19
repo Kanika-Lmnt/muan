@@ -1403,6 +1403,10 @@ body {
 .ms-type-card .vibe-card-body { padding: 2px 14px 12px; }
 .ms-type-card .vibe-card-label { font-size: 15px; }
 .ms-type-card .vibe-card-label .lao { font-weight: 400; opacity: .75; }
+/* a card with a picture (cardIllus()): the picture fills the top of the
+   card edge to edge, so no padding round it; cream art in both themes */
+.vibe-card-illus.vc-has-pic, .ms-type-card .vibe-card-illus.vc-has-pic { padding: 0; background: #FBEBDA; }
+.vc-pic { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* quiet route back to the mood chooser once the one-time greeting above has
    been dismissed for good (see moodRelinkHtml() in js/app.js) — plain text

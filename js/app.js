@@ -5635,6 +5635,18 @@ function restartAnim(el, cls) {
   el.classList.add(cls);
 }
 
+// Dec 19 2026 (Kar: "those are placeholder images, swap them out"): the
+// type, mood and list cards show a picture in the welcome's picture-card
+// style (assets/welcome/cards/<key>.webp, cropped to each card's shape)
+// instead of the flat SVG icons. The SVGs stay as the fallback for any key
+// without a picture, so a new mood or list still gets an icon.
+const CARD_PICS = new Set(['cafe', 'bar', 'under-trees', 'tucked-away', 'for-coffee', 'settle-in', 'our-picks', 'newly-opened']);
+function cardIllus(key, svg) {
+  return CARD_PICS.has(key)
+    ? `<span class="vibe-card-illus vc-has-pic"><img class="vc-pic" src="assets/welcome/cards/${key}.webp" alt="" draggable="false"></span>`
+    : `<span class="vibe-card-illus">${svg || ''}</span>`;
+}
+
 // one card in the type grid — the same .vibe-card shell as vibeCardHtml()
 // below, so border, press feedback, disabled state and the entry stagger
 // all come from rules that grid already has; only the size and the bigger
@@ -5643,7 +5655,7 @@ function restartAnim(el, cls) {
 function typeCardHtml(t) {
   const count = state.venues.filter(v => v.type === t.key).length;
   return `<button type="button" class="vibe-card ms-type-card" data-mood-type="${t.key}" ${count === 0 ? 'disabled' : ''}>
-    <span class="vibe-card-illus">${MOOD_TYPE_ILLUS[t.key] || ''}</span>
+    ${cardIllus(t.key, MOOD_TYPE_ILLUS[t.key])}
     <span class="vibe-card-body">
       <span class="vibe-card-label">${esc(labelL(t))}</span>
       <span class="vibe-card-count">${plural(count, 'place', 'places')}</span>
@@ -5662,7 +5674,7 @@ function typeCardHtml(t) {
 function vibeCardHtml(t, venues) {
   const count = venues.filter(v => (v.vibe || []).includes(t.key)).length;
   return `<button type="button" class="vibe-card" data-vibe-tag="${t.key}" ${count === 0 ? 'disabled' : ''}>
-    <span class="vibe-card-illus">${MOOD_ILLUS[t.key]}</span>
+    ${cardIllus(t.key, MOOD_ILLUS[t.key])}
     <span class="vibe-card-body">
       <span class="vibe-card-label">${esc(labelL(t))}</span>
       <span class="vibe-card-count">${plural(count, 'place', 'places')}</span>
@@ -5789,7 +5801,7 @@ const TYPE_LIST_ILLUS = {
 // count of the venues in the list, not a popularity figure (CLAUDE.md).
 function listCardHtml(def, venues) {
   return `<button type="button" class="vibe-card ms-type-card" data-list-key="${def.key}">
-    <span class="vibe-card-illus">${TYPE_LIST_ILLUS[def.key] || ''}</span>
+    ${cardIllus(def.key, TYPE_LIST_ILLUS[def.key])}
     <span class="vibe-card-body">
       <span class="vibe-card-label">${esc(labelL(def))}</span>
       <span class="vibe-card-count">${plural(venues.length, 'place', 'places')}</span>

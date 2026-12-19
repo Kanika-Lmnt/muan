@@ -2238,8 +2238,10 @@ function identityCardHtml(me, avatarIndex, items) {
        (people speed up as a goal gets close)
      - say plainly what pays most — a new place earns more than a repeat —
        so the game pushes discovery, which is the whole point of the app
-     - no public leaderboard: competing with strangers is what made
-       Foursquare's data go bad
+     - no public leaderboard by default: competing with strangers is what
+       made Foursquare's data go bad. The monthly board (Dec 19 2026, see
+       boardCardHtml) is opt-in and ranks nights out, not check-ins, so
+       spamming check-ins at one place doesn't climb it
    Every number on these cards comes from /api/me or the venue list. */
 
 function shortDate(iso) {
@@ -2545,6 +2547,71 @@ async function fillFriendsOut() {
   if (!slot) return;
   slot.innerHTML = friendsOutHtml();
   slot.querySelectorAll('[data-open-venue]').forEach(el => el.addEventListener('click', () => openVenue(el.dataset.openVenue)));
+}
+
+/* ---------- the board (Dec 19 2026) ----------
+   /api/board: who went out most this month, opt-in (migrations/025). Each
+   row shows the title the app gave them — flame stage and level. On You
+   it's a card with the join switch; on Home, the top 5 once at least 3
+   people are on it (a board of one is a spotlight, not a board). */
+async function boardApi(body) {
+  try {
+    const r = await apiFetch('/api/board', body
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const d = await r.json().catch(() => ({}));
+    if (d && d.ok) { state.board = d; state.boardAt = Date.now(); }
+    return d || {};
+  } catch (e) { return {}; }
+}
+function boardRowHtml(r) {
+  const medal = r.rank <= 3 ? ` bd-top bd-r${r.rank}` : '';
+  const title = `${STAGE_LABELS[r.stage] || ''} · ${tr('Level')} ${levelOfEmbers(r.embers || 0)}`;
+  return `<div class="bd-row${r.me ? ' bd-me' : ''}">
+    <span class="bd-rank${medal}">${r.rank}</span>
+    ${friendAvatarHtml(r, 34)}
+    <span class="fr-body"><span class="fr-name">@${esc(r.handle)}</span><span class="fr-line bd-title">${esc(title)}</span></span>
+    <span class="bd-num"><b>${r.nights}</b><small>${LANG === 'lo' ? tr('nights') : r.nights === 1 ? 'night' : 'nights'}</small></span>
+  </div>`;
+}
+function boardCardHtml(d) {
+  const head = `<div class="fl-card-h">${tr('Out most this month')}</div>`;
+  if (!d || !d.ok) return head + `<div class="fl-city-empty">${tr("Couldn't load the board.")}</div>`;
+  const rows = d.board.slice(0, 10).map(boardRowHtml).join('');
+  return head + (rows || `<div class="fl-city-empty">${tr('No one on the board yet this month. Be the first.')}</div>`) +
+    `<div class="bd-note">${tr('Ranked by nights out this month, then different places.')}</div>` +
+    (d.me ? `<label class="fl-reg-toggle"><input type="checkbox" data-board-on ${d.me.on ? 'checked' : ''}>
+      <span>${tr('Show me on the board (your username, photo, title and nights out this month)')}</span></label>` : '');
+}
+async function loadBoardCard(root) {
+  const card = root.querySelector('[data-board-card]');
+  if (!card) return;
+  const d = await boardApi();
+  if (!card.isConnected) return;
+  card.innerHTML = boardCardHtml(d);
+  card.addEventListener('change', async e => {
+    if (!e.target.matches('[data-board-on]')) return;
+    const box = e.target;
+    const d2 = await boardApi({ on: box.checked });
+    if (d2.ok) { card.innerHTML = boardCardHtml(d2); showToast(box.checked ? tr("You're on the board") : tr('Taken off the board')); }
+    else box.checked = !box.checked;
+  });
+}
+function boardHomeHtml() {
+  const list = state.board?.board || [];
+  if (list.length < 3) return '';
+  const head = `<div class="sec-h"><span class="sec-h-lo${LANG === 'lo' ? ' lao' : ''}"><span class="dot"></span>${LANG === 'lo' ? 'ໄປຫຼິ້ນຫຼາຍສຸດເດືອນນີ້' : 'Out most this month'}</span>` +
+    `<span class="sec-note"><button type="button" class="sec-see-all" data-board-all>${tr('See all')}</button></span></div>`;
+  return head + `<div class="bd-list">${list.slice(0, 5).map(boardRowHtml).join('')}</div>`;
+}
+async function fillBoardHome() {
+  if (!state.board || Date.now() - (state.boardAt || 0) > 300000) await boardApi();
+  const slot = document.getElementById('boardSlot');
+  if (!slot) return;
+  slot.innerHTML = boardHomeHtml();
+  slot.querySelector('[data-board-all]')?.addEventListener('click', async () => {
+    await openFlameSheet();
+    setTimeout(() => document.querySelector('[data-board-card]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 600);
+  });
 }
 
 function savedCardHtml() {
@@ -3446,6 +3513,7 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
       ${recapCardHtml(me)}
       ${yourCityHtml(me)}
       <div class="fl-card fl-card-friends" data-friends-card><div class="fl-card-h">${tr('Friends')}</div><div class="fl-city-empty">…</div></div>
+      <div class="fl-card fl-card-board" data-board-card><div class="fl-card-h">${tr('Out most this month')}</div><div class="fl-city-empty">…</div></div>
       ${savedCardHtml()}
 
       <div class="fl-links">
@@ -3490,6 +3558,7 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
   document.querySelector('[data-sign-out]')?.addEventListener('click', signOut);
   document.querySelector('[data-delete-account]')?.addEventListener('click', () => openDeleteAccount(me));
   loadFriendsCard(document.getElementById('sheetInner'));
+  loadBoardCard(document.getElementById('sheetInner'));
   usePendingFriendCode(true);
   document.querySelector('[data-show-regular]')?.addEventListener('change', async e => {
     const box = e.currentTarget;
@@ -8783,6 +8852,9 @@ function renderHomeSheet() {
     const dayFirst = ['morning', 'afternoon'].includes(dayPart());
     const both = dayFirst ? cafes + bars : bars + cafes;
     if (both) { rendered = true; html += both; }
+    // the monthly board (fillBoardHome() fills it once /api/board answers)
+    html += `<div id="boardSlot">${boardHomeHtml()}</div>`;
+    setTimeout(fillBoardHome, 0);
   }
 
   if (f === 'all' && !state.homeQuery) {

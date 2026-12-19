@@ -6497,7 +6497,9 @@ const WELCOME_SLIDES = [
     title: tr('Your data stays yours'),
     points: [
       tr('Browsing needs no account.'),
-      tr('Your check-ins, ratings and rankings are only visible to you. Places show counts, never names.'),
+      // Dec 19 2026: friends, reviews and the board show your username
+      // (legal/privacy.html, "Your check-ins..." paragraph); keep in step
+      tr('Check-ins are private. Friends see your latest one for 6 hours, unless you turn it off.'),
       tr('Signing in keeps your Google ID and a username. No email, no contacts.'),
     ],
   },
@@ -6531,8 +6533,22 @@ function appCards() {
       { img: 'when-closed', title: tr('Ever walked up to a shut door?'), line: tr('Some places close early, or don’t open every day.') },
       { img: 'when-open',   title: tr('Check the app first'),            line: tr('Real opening hours, so you know before you go. Green means open right now.') },
     ] },
+    // Dec 19 2026 (Kar: keep the onboarding up with the new features):
+    // Recommended, the wheel, friends and the board — see tourRecoHtml()
+    // and friends. Each line is a rule the app keeps: recommendedVenues()
+    // (open now, by time of day, where people head), openWheel() and its
+    // shared link, functions/api/friends.js (6 hours) and board.js (opt-in)
+    { scenes: [
+      { img: 'reco-am', title: tr('Picks that follow the clock'), line: tr('Cafés in the morning, bars at night. Only places that are open now.') },
+      { img: 'reco-pm', title: tr('Where people are heading'),    line: tr('Ranked by where people really go, plus places we’ve picked.') },
+    ] },
     { img: 'events',  title: tr('See what’s on'),          line: tr('Live music, markets and events in Vientiane, by date.') },
+    { img: 'wheel',   title: tr("Can't decide? Let Phai pick"), line: tr('Spin the wheel, or send it to friends so the group picks together.') },
     { img: 'reviews', title: tr('See what people think'),  line: tr('Read reviews, add your own, and share a place with friends.') },
+    { scenes: [
+      { img: 'friends', title: tr('Go out with friends'),          line: tr('Add friends by @username or a link, and see where they checked in tonight.') },
+      { img: 'board',   title: tr('Who went out most this month'), line: tr('A monthly board with titles to earn. You’re only on it if you join.') },
+    ] },
   ];
 }
 function checkinCards() {
@@ -6545,7 +6561,9 @@ function checkinCards() {
     { img: 'regular', title: tr('Go back, become a regular'),        line: tr('5 check-ins at one place makes you a regular. Plus badges and a +50 monthly challenge.') },
     { scenes: [
       { img: 'private-open', title: tr('Go out, check in'),            line: tr('Check in at every stop with your friends.') },
-      { img: 'private',      title: tr('Nobody sees where you went'),  line: tr('Places only show how many people came, never names.') },
+      // Dec 19 2026: friends see your latest stop (on by default, switch
+      // off on You), so "nobody sees" stopped being true — see friends.js
+      { img: 'private',      title: tr('Only friends see where you went'), line: tr('Places only show how many people came, never names. Friends see your latest stop, unless you switch it off.') },
     ] },
     // the closed-then-open pair moved to the app tour (it's what the app
     // saves you from); this card has its own café scene
@@ -6626,9 +6644,63 @@ function checkinRankHtml(lazy) {
       ${row(1, 'cr-a')}${row(0, 'cr-b')}${row(2, 'cr-c', '<em class="fx-chip">+1</em>')}</div>
   </div>`;
 }
+// Dec 19 2026: the app tour's newer cards (Recommended, the wheel,
+// friends and the board) are little panels of the app's own screens over
+// a plain plate, like the vote card. Names are grey bars, never invented;
+// the pictures are the type cards' art (assets/welcome/cards); the wheel
+// is the real one (wheelFrameHtml) with real places on it. Fixed colours:
+// they sit on the cream art in both themes. CSS: .tp-* in style.css.
+const TOUR_SVG = {
+  sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>',
+  people: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.5" cy="5" r="2.3" fill="currentColor"/><circle cx="11" cy="5.5" r="2" fill="currentColor"/><path d="M1.5 14c0-2.8 1.8-4.6 4-4.6s4 1.8 4 4.6zM9.6 14c0-1.8-.4-3-1.1-3.9.8-.6 1.6-.9 2.5-.9 2 0 3.5 1.6 3.5 4.8z" fill="currentColor"/></svg>',
+  person: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.6" r="3" fill="currentColor"/><path d="M2.6 15c0-3.3 2.4-5.4 5.4-5.4s5.4 2.1 5.4 5.4z" fill="currentColor"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5.5.3 1.8 1.2 2.8 2.3 3.2C11 8 11.5 5 12 2z" fill="currentColor"/></svg>',
+  crown: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z" fill="currentColor"/></svg>',
+};
+function tourPanel(cls, head, rows, lazy, x = 8, y = 6, w = 84) {
+  return `<div class="ci-layer lay-up tp ${cls}" style="left:${x}%;top:${y}%;width:${w}%;--ld:0s">
+    <div class="tp-h">${head}</div>
+    <div class="tp-list">${rows.join('')}</div>
+  </div>`;
+}
+const tourAva = (n) => `<span class="tp-ava tp-ava-${n}">${TOUR_SVG.person}</span>`;
+const tourThumb = (art, lazy) => `<img src="assets/welcome/cards/${art}.webp" alt=""${lazy} draggable="false">`;
+function tourRecoHtml(pm, lazy) {
+  const arts = pm ? ['bar', 'our-picks', 'tucked-away'] : ['cafe', 'for-coffee', 'under-trees'];
+  const rows = arts.map((a, i) => `<div class="tp-row" style="--rd:${.35 + i * .18}s">${tourThumb(a, lazy)}<i></i><i></i><b class="tp-open">${esc(tr('Open'))}</b></div>`);
+  const head = `<span class="tp-ico ${pm ? 'tp-moon' : 'tp-sun'}">${pm ? TOUR_SVG.moon : TOUR_SVG.sun}</span><span>${esc(tr('Recommended'))}</span><em>${esc(tr(pm ? 'for this evening' : 'open this morning'))}</em>`;
+  return tourPanel('tp-reco', head, rows, lazy);
+}
+function tourFriendsHtml(lazy) {
+  const rows = [['cafe', 1], ['bar', 2], ['under-trees', 3]].map(([a, h], i) =>
+    `<div class="tp-row" style="--rd:${.35 + i * .18}s">${tourAva(i)}<i></i><span class="tp-ago">${esc(tr('{n} h ago', { n: h }))}</span>${tourThumb(a, lazy)}</div>`);
+  return tourPanel('tp-friends', `<span class="tp-ico">${TOUR_SVG.people}</span><span>${esc(tr('Friends'))}</span>`, rows, lazy);
+}
+function tourBoardHtml(lazy) {
+  const rows = [0, 1, 2].map(i =>
+    `<div class="tp-row" style="--rd:${.35 + i * .18}s"><span class="tp-rank">${i + 1}</span>${tourAva(i + 3)}<i></i><b class="tp-fl">${TOUR_SVG.flame.repeat(3 - i)}</b></div>`);
+  return tourPanel('tp-board', `<span class="tp-ico">${TOUR_SVG.crown}</span><span>${esc(tr('Monthly board'))}</span><em>${esc(tr('this month'))}</em>`, rows, lazy);
+}
+// the real wheel with six real places (photos first, so it's places people
+// will recognise), spinning in a loop and landing on the first one. Empty
+// when there aren't six places yet — the card then shows Phai alone.
+function tourWheelHtml() {
+  const live = state.venues.filter(v => !noPin(v) && v.status !== 'closed' && (v.type === 'cafe' || v.type === 'bar'));
+  const pics = live.filter(v => v.photos?.length);
+  const slices = (pics.length >= 6 ? pics : live).slice(0, 6);
+  const phai = `<img class="ci-layer lay-drop tp-phai" src="assets/mascot/phai-delighted.svg" alt="" draggable="false" style="--ld:.35s">`;
+  if (slices.length < 6) return phai;
+  const win = slices[0];
+  return `<div class="ci-layer lay-pop tp-wheel" style="--ld:0s"><svg class="wheel-dial wheel-idle" viewBox="0 0 200 200" aria-hidden="true">${wheelFrameHtml(wheelDialHtml(slices))}</svg></div>${phai}
+    <span class="fx-chip tp-win">${esc(tr('Let’s go'))} · ${esc(win.short_name || win.name)}</span>`;
+}
 function checkinPicHtml(key, eager, fresh) {
   const lazy = eager ? '' : ' loading="lazy"';
   if (key === 'vote') return `<img src="assets/welcome/layers/vote-plate.webp" alt="" width="720" height="720"${lazy} draggable="false">${checkinRankHtml(lazy)}`;
+  const tour = { 'reco-am': ['when-open', () => tourRecoHtml(false, lazy)], 'reco-pm': ['events', () => tourRecoHtml(true, lazy)],
+    wheel: ['cafe', () => tourWheelHtml()], friends: ['private-open', () => tourFriendsHtml(lazy)], board: ['regular', () => tourBoardHtml(lazy)] }[key];
+  if (tour) return `<img src="assets/welcome/layers/${tour[0]}-plate.webp" alt="" width="720" height="720"${lazy} draggable="false">${tour[1]()}`;
   const L = CHECKIN_LAYERS[key];
   if (!L) return `<img src="assets/welcome/spot-${key}.webp" alt="" width="720" height="720"${lazy} draggable="false">`;
   return `<img src="assets/welcome/layers/${key}-plate.webp" alt="" width="720" height="720"${lazy} draggable="false">` +

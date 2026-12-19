@@ -106,6 +106,8 @@ window.LO_STRINGS = {
   "Choose your avatar": "ເລືອກໂຕແທນຂອງເຈົ້າ",
   "Close": "ປິດ",
   "Clear search": "ລຶບຄຳຄົ້ນຫາ",
+  "Own or run this place?": "ເປັນເຈົ້າຂອງ ຫຼື ດູແລບ່ອນນີ້ບໍ?",
+  "Ask to manage it, or to take it down": "ຂໍຈັດການຂໍ້ມູນເອງ ຫຼື ຂໍໃຫ້ເອົາອອກ",
   "Close to you": "ໃກ້ຂ້ອຍ",
   "Closed": "ປິດ",
   "closed": "ປິດ",

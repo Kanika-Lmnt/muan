@@ -8768,6 +8768,24 @@ function askAFriend(v) {
    Only ever consulted for a venue that HAS a logo (see openVenue()). For the
    other 24 the header is byte-identical either way, so flipping this is safe
    at any time and changes nothing for most of the app. */
+// Bottom of every venue page (Dec 19 2026): the business behind a listing
+// can ask to manage it or to have it (or its photos) taken down. A plain
+// email to hello@linshdee.com with the venue named, since a claim has to be
+// checked by a person anyway (terms §9: owners may be asked for proof).
+function ownerNoteHtml(v) {
+  const subject = `Linshdee listing: ${v.name} (${v.id})`;
+  const body = LANG === 'lo'
+    ? 'ຂ້ອຍເປັນເຈົ້າຂອງ ຫຼື ດູແລບ່ອນນີ້ ແລະ ຢາກ:\n' +
+      '[ ] ຈັດການຂໍ້ມູນເອງ\n[ ] ປ່ຽນຂໍ້ມູນ ຫຼື ຮູບບາງຢ່າງ\n[ ] ເອົາບ່ອນນີ້ອອກຈາກແອັບ\n\n' +
+      'ຊື່ ແລະ ໜ້າທີ່:\nຊ່ອງທາງຕິດຕໍ່:\n'
+    : 'I own or run this place and would like to:\n' +
+      '[ ] manage the listing myself\n[ ] change some details or photos\n[ ] take the listing down\n\n' +
+      'My name and role:\nHow to reach me:\n';
+  const href = `mailto:hello@linshdee.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `<div class="vd-owner-note">${tr('Own or run this place?')} ` +
+    `<a href="${esc(href)}">${tr('Ask to manage it, or to take it down')}</a></div>`;
+}
+
 const VENUE_LOGO_LAYOUT = 'overlap';   // 'overlap' | 'above'
 
 function openVenue(id) {
@@ -9058,6 +9076,7 @@ function openVenue(id) {
     <div id="vdBusy"></div>
     ${isPending ? '' : '<div id="vdReviews" class="vd-reviews"></div>'}
     ${v.verified ? '' : `<div class="hint">${tr('details unconfirmed — hours may differ')}</div>`}
+    ${isPending ? '' : ownerNoteHtml(v)}
     <div id="routeAttribution"></div>`;
 
   setSheet(html);

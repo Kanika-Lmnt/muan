@@ -1029,7 +1029,15 @@ async function boot() {
           openFlameSheet();
         } else {
           stopTracking(); if (state.map) clearRoute();
+          // Home tapped while already on Home: back to the start, like every
+          // other app's home tab — out of a Bars/Cafés/Events list, search
+          // cleared, scrolled to the top. From another tab it just returns.
+          if (state.screen === 'home' && (state.filter !== 'all' || state.homeQuery)) {
+            state.filter = 'all'; state.homeQuery = '';
+          }
+          const wasHome = state.screen === 'home';
           renderHomeSheet();
+          if (wasHome) document.getElementById('sheet')?.scrollTo({ top: 0, behavior: 'smooth' });
         }
       });
     });

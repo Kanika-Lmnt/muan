@@ -5835,16 +5835,15 @@ const WELCOME_SLIDES = [
     title: tr('Where should we hang out?'),
     body: tr('Cafés, bars and what’s on in Vientiane, every place added by hand, not scraped off the internet.'),
   },
+  // Dec 19 2026 (Kar): the welcome should explain what the app does and
+  // how it helps, not only check-ins — so a deck of picture cards about
+  // the app comes first (appCards()), and the check-in deck comes later.
+  // Replaced the single 'Know what's open' photo page.
   {
-    key: 'open',
-    photoDark: 'v1788009913/ChatGPT_Image_Aug_29_2026_06_37_27_PM_kvbxej',
-    // PLACEHOLDER, until this one is regenerated: the signage in it is not
-    // real Lao, and the scene shows water that is not there.
-    photoLight: 'v1788348889/ilustait2_u0sfrv',
-    phai: 'phai-delighted',
-    titleLo: 'ເປີດຢູ່ບໍ່?',
-    title: tr('Know what’s open'),
-    body: tr('Real opening hours for every place, so you never walk up to a shut door.'),
+    key: 'app',
+    titleLo: 'ຫຼິ້ນໃສດີ ຊ່ວຍຫຍັງແດ່?',
+    title: tr('How Linshdee helps'),
+    deck: 'app',
   },
   {
     key: 'near',
@@ -5863,7 +5862,7 @@ const WELCOME_SLIDES = [
     key: 'checkin',
     titleLo: 'ເຊັກອິນໄປເພື່ອຫຍັງ?',
     title: tr('Why check in?'),
-    deck: true,
+    deck: 'checkin',
   },
   // Nov 2026: what a person should know before they hand over location and
   // a Google account, and the one place the terms and privacy policy are
@@ -5901,6 +5900,20 @@ function checkinRadiusShown() {
 // (5 visits) and the top-places list (people_30d) — so change them together.
 // Pictures: assets/welcome/spot-*.webp (generated Dec 19 2026, retro-poster
 // style, no lettering in them; the words are always ours, in both languages).
+// Dec 19 2026: the app tour at the start of the welcome — what Linshdee
+// does and how it helps, in the same picture-card style as the check-in
+// deck. Every claim is something the app really does: opening hours with
+// the teal open-now status, the events list, reviews and the share button.
+function appCards() {
+  return [
+    { scenes: [
+      { img: 'when-closed', title: tr('Ever walked up to a shut door?'), line: tr('Some places close early, or don’t open every day.') },
+      { img: 'when-open',   title: tr('Check the app first'),            line: tr('Real opening hours, so you know before you go. Green means open right now.') },
+    ] },
+    { img: 'events',  title: tr('See what’s on'),          line: tr('Live music, markets and events in Vientiane, by date.') },
+    { img: 'reviews', title: tr('See what people think'),  line: tr('Read reviews, add your own, and share a place with friends.') },
+  ];
+}
 function checkinCards() {
   // Dec 19 2026 (Kar): the tap card opens the deck, the vote card is a
   // ranked list, and every scene of a two-scene card has its own words
@@ -5913,10 +5926,9 @@ function checkinCards() {
       { img: 'private-open', title: tr('Go out, check in'),            line: tr('Check in at every stop with your friends.') },
       { img: 'private',      title: tr('Nobody sees where you went'),  line: tr('Places only show how many people came, never names.') },
     ] },
-    { scenes: [
-      { img: 'when-closed',  title: tr('Closed? No check-in'),         line: tr('The place has to be open, and you have to be there.') },
-      { img: 'when-open',    title: tr('Open? Check in'), line: tr('Check in once you arrive, not before you leave home.') },
-    ] },
+    // the closed-then-open pair moved to the app tour (it's what the app
+    // saves you from); here the open scene alone, its pieces coming in
+    { img: 'when-open', fresh: true, title: tr('Check in once you’re there'), line: tr('The place has to be open, and you have to be there. Not before you leave home.') },
     { img: 'often',   title: tr('Once per place every 4 hours'),     line: tr('Up to 6 places a night. Bar-hopping counts.') },
     { img: 'where',   title: tr('Within {m} m of the place', { m: checkinRadiusShown() }), line: tr('Your phone checks that you’re really there.') },
   ];
@@ -5931,6 +5943,7 @@ function checkinFxHtml(key) {
   const people = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.5" cy="5" r="2.3" fill="currentColor"/><circle cx="11" cy="5.5" r="2" fill="currentColor"/><path d="M1.5 14c0-2.8 1.8-4.6 4-4.6s4 1.8 4 4.6zM9.6 14c0-1.8-.4-3-1.1-3.9.8-.6 1.6-.9 2.5-.9 2 0 3.5 1.6 3.5 4.8z" fill="currentColor"/></svg>';
   const flame = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5.5.3 1.8 1.2 2.8 2.3 3.2C11 8 11.5 5 12 2z" fill="currentColor"/></svg>';
   const star = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 4 4.4.5-3.3 3 .9 4.3L8 11.1l-3.9 2.2.9-4.3-3.3-3 4.4-.5z" fill="currentColor"/></svg>';
+  const share = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.5M5 5.2 8 2.2l3 3M3 9v4h10V9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const el = (cls, x, y, inner = '', d = 0, dur = 0) =>
     `<span class="${cls}" style="left:${x}%;top:${y}%;--d:${d}s${dur ? `;--dur:${dur}s` : ''}">${inner}</span>`;
   // the five stamp spaces on the card, measured off spot-regular
@@ -5940,6 +5953,8 @@ function checkinFxHtml(key) {
     regular: stamps.map(([x, y], i) => el('fx-stamp', x, y, flame, i * .35, 6)).join('') + el('fx-chip fx-gold fx-badge', 72, 13, `${star} ${esc(tr('Regular'))}`, 2.0, 6),
     'private-open': el('fx-spark', 15, 25, '', .1) + el('fx-spark', 27, 20, '', .5) + el('fx-spark', 94, 34, '', 1.0),
     private: el('fx-chip fx-name', 70, 24, 'Noy', 0) + el('fx-chip fx-count', 70, 24, `${people} 4`, 0) + el('fx-ring fx-ring-sm', 70, 42, '', 1.1),
+    events: el('fx-chip fx-violet fx-pop', 52, 15, esc(tr('Tonight')), .2) + el('fx-note fx-rise', 64, 42, '♪', .5) + el('fx-note fx-rise', 47, 38, '♫', 1.1) + el('fx-note fx-rise', 60, 36, '♪', 1.7),
+    reviews: el('fx-star', 57.9, 60, star, .5) + el('fx-chip fx-pop', 82, 19, `${share} ${esc(tr('Share'))}`, 1.1),
     'when-closed': el('fx-chip fx-pop fx-q', 81, 41, '?', .3) + el('fx-ring fx-ring-sm', 42, 65, '', .6),
     'when-open': el('fx-glow fx-win', 29.3, 38.8, '', 0) + el('fx-glow fx-win', 42, 38.8, '', .2) + el('fx-glow fx-win', 54.5, 38.8, '', .4) + el('fx-chip fx-teal fx-pop', 42, 52, esc(tr('Open')), .5) + el('fx-chip fx-tick fx-pop', 87, 44, tick, 1.0),
     often: el('fx-hand', 50, 24) + el('fx-chip fx-tick fx-pop', 19, 31, tick, .3) + el('fx-chip fx-tick fx-pop', 50, 31, tick, .9) + el('fx-chip fx-tick fx-pop', 81, 31, tick, 1.5),
@@ -5955,6 +5970,8 @@ function checkinFxHtml(key) {
 // are [piece, left %, top %, width %, entrance, delay s]. The fx above
 // start once the pieces have landed (.ci-fx delay in style.css).
 const CHECKIN_LAYERS = {
+  events: [["0", 3.06, 5.97, 94.17, "up", 0]],
+  reviews: [["0", 26.53, 5.42, 39.03, "up", 0], ["1", 3.89, 16.25, 22.64, "pop", 0.4], ["2", 61.53, 27.08, 35.56, "right", 0.25]],
   vote: [["0", 17.5, 27.78, 22.08, "up", 0], ["1", 39.58, 20.42, 20.97, "up", 0.12], ["2", 60.56, 27.78, 21.94, "up", 0.24]],
   embers: [["0", 32.22, 16.81, 35.69, "drop", 0]],
   regular: [["0", 3.19, 18.61, 90.56, "drop", 0]],
@@ -5979,20 +5996,19 @@ function checkinRankHtml(lazy) {
       ${row(1, 'rk-a')}${row(0, 'rk-b')}${row(2, 'rk-c', '<em class="fx-chip">+1</em>')}</div>
   </div>`;
 }
-function checkinPicHtml(key, eager) {
+function checkinPicHtml(key, eager, fresh) {
   const lazy = eager ? '' : ' loading="lazy"';
   if (key === 'vote') return `<img src="assets/welcome/layers/vote-plate.webp" alt="" width="720" height="720"${lazy} draggable="false">${checkinRankHtml(lazy)}`;
   const L = CHECKIN_LAYERS[key];
   if (!L) return `<img src="assets/welcome/spot-${key}.webp" alt="" width="720" height="720"${lazy} draggable="false">`;
   return `<img src="assets/welcome/layers/${key}-plate.webp" alt="" width="720" height="720"${lazy} draggable="false">` +
-    L.map(([n, x, y, w, how, d]) => `<img class="ci-layer lay-${how}" src="assets/welcome/layers/${key}-${n}.webp" alt=""${lazy} draggable="false" style="left:${x}%;top:${y}%;width:${w}%;--ld:${d}s">`).join('');
+    L.map(([n, x, y, w, how, d], i) => `<img class="ci-layer lay-${how === 'none' && fresh ? (i ? 'up' : 'drop') : how}" src="assets/welcome/layers/${key}-${n}.webp" alt=""${lazy} draggable="false" style="left:${x}%;top:${y}%;width:${w}%;--ld:${d}s">`).join('');
 }
-function checkinDeckHtml() {
-  const cards = checkinCards();
+function checkinDeckHtml(cards = checkinCards()) {
   return `<div class="ci-deck" data-ci-deck>
     <div class="ci-track" data-ci-track>${cards.map((c, i) => `
       <figure class="ci-pic${i ? '' : ' on'}" data-ci-i="${i}">${(c.scenes || [c]).map((sc, n) => `
-        <div class="ci-scene${n ? '' : ' act'}">${checkinPicHtml(sc.img, i < 2)}${checkinFxHtml(sc.img)}
+        <div class="ci-scene${n ? '' : ' act'}">${checkinPicHtml(sc.img, i < 2, sc.fresh)}${checkinFxHtml(sc.img)}
           <figcaption><b>${esc(sc.title)}</b><span>${esc(sc.line)}</span></figcaption></div>`).join('')}
       </figure>`).join('')}
     </div>
@@ -6048,6 +6064,10 @@ function bindCheckinDeck(deck, onChange) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   return {
     count, index,
+    // start the card in view over from its first scene — the welcome calls
+    // this when a deck's page comes into view, so a two-scene card hasn't
+    // already moved on while the page before it was showing
+    restart() { const f = pics[index()]; if (f) { setOn(f, false); setOn(f, true); } },
     atEnd: () => index() >= count - 1,
     next() {
       const i = index();
@@ -6113,9 +6133,9 @@ function legalLinks() {
 }
 
 function welcomeSlideHtml(s, i) {
-  if (s.deck) return `<div class="mi-slide mi-slide-${s.key}" data-mi-index="${i}">
+  if (s.deck) return `<div class="mi-slide mi-slide-deck mi-slide-${s.key}" data-mi-index="${i}">
     <div class="mi-deck-copy"><div class="mi-title${LANG === 'lo' ? ' lao' : ''}">${esc(LANG === 'lo' ? s.titleLo : s.title)}</div></div>
-    ${checkinDeckHtml()}
+    ${checkinDeckHtml(s.deck === 'app' ? appCards() : checkinCards())}
   </div>`;
   const photo = welcomePhoto(s);
   const art = photo
@@ -6307,9 +6327,13 @@ function showMoodIntro({ startAtMood = false } = {}) {
   const actions = ov.querySelector('.mi-actions');
   const locBox = ov.querySelector('[data-mi-loc]');
   // the check-in page's card deck: Next walks its cards before moving on
-  const deckIndex = WELCOME_SLIDES.findIndex(s => s.deck);
-  const deckEl = ov.querySelector('.mi-slide [data-ci-deck]');
-  const deck = deckEl ? bindCheckinDeck(deckEl) : null;
+  // every deck page (the app tour, the check-in cards): Next walks its
+  // cards before moving on
+  const decks = {};
+  WELCOME_SLIDES.forEach((s, i) => {
+    const el = s.deck && ov.querySelector(`.mi-slide[data-mi-index="${i}"] [data-ci-deck]`);
+    if (el) decks[i] = bindCheckinDeck(el);
+  });
 
   const currentIndex = () => Math.round(viewport.scrollLeft / viewport.clientWidth);
   const goTo = (i) => viewport.scrollTo({ left: i * viewport.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
@@ -6402,8 +6426,11 @@ function showMoodIntro({ startAtMood = false } = {}) {
   if (wasOnMood) typeCardsEl.classList.add('mc-enter');
   if (startIndex > 0) viewport.scrollLeft = startIndex * viewport.clientWidth;
   // the page each slide's own entrance animation keys off (.mi-slide.in)
-  const markIn = (idx) => ov.querySelectorAll('.mi-slide').forEach(s =>
-    s.classList.toggle('in', Number(s.dataset.miIndex) === idx));
+  let lastIn = -1;
+  const markIn = (idx) => {
+    ov.querySelectorAll('.mi-slide').forEach(s => s.classList.toggle('in', Number(s.dataset.miIndex) === idx));
+    if (idx !== lastIn) { lastIn = idx; decks[idx]?.restart(); }
+  };
   markIn(startIndex);
   syncControls(startIndex);
 
@@ -6461,7 +6488,7 @@ function showMoodIntro({ startAtMood = false } = {}) {
     const idx = currentIndex();
     if (idx === nearIndex && locState === 'idle') { askLocation(); return; }
     if (idx >= lastIndex) { logMoodPick('dismissed'); finish(); return; }
-    if (idx === deckIndex && deck?.next()) return;
+    if (decks[idx]?.next()) return;
     goTo(idx + 1);
   });
   laterBtn.addEventListener('click', () => goTo(nearIndex + 1));

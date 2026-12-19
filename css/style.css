@@ -161,8 +161,14 @@
      weave into visible banding rather than texture. */
   /* off in both themes (Nov 2026): the 45° thread read as stripes rather
      than texture, especially on night. Kept as a token so a real Lao
-     textile motif can drop straight back into every consumer. */
-  --weave: none;
+     textile motif can drop straight back into every consumer.
+     Dec 19 2026: that motif. A 48px lozenge lattice — a diamond inside a
+     diamond with a dot at the centre and the corners, the pattern woven
+     along a ສິ້ນ's hem — at 7% alpha of bone on night. Big open shapes on a
+     wide pitch, so it reads as a motif, not the stripes the 7px thread did.
+     #sheet scrolls it with the content (background-attachment: local) and
+     alignWeave() in app.js lines the sticky bars' copies up with it. */
+  --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%23F5F1E8' stroke-opacity='.07' stroke-width='1'%3E%3Cpath d='M24 6 L42 24 L24 42 L6 24Z'/%3E%3Cpath d='M24 15 L33 24 L24 33 L15 24Z'/%3E%3C/g%3E%3Cg fill='%23F5F1E8' fill-opacity='.07'%3E%3Ccircle cx='24' cy='24' r='1.6'/%3E%3Ccircle cx='0' cy='0' r='1.6'/%3E%3Ccircle cx='48' cy='0' r='1.6'/%3E%3Ccircle cx='0' cy='48' r='1.6'/%3E%3Ccircle cx='48' cy='48' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
   /* the mobile card surface — see .card inside the max-width:767px block,
      its only consumer. Night keeps the --ink3 step up from the sheet
      behind it. Day overrides this (and --card-shadow below) in the light
@@ -325,9 +331,8 @@
   --card-edge: inset 0 0 0 1px rgba(90,75,45,.11);
   --card-lift: 0 0 0 0 transparent;
   --ground: var(--ink);
-  /* see --weave in :root. This is the value the texture was drawn for — a
-     warm grey thread on cream. */
-  --weave: none;
+  /* see --weave in :root. Day: the same lattice in a warm brown at 10%. */
+  --weave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cg fill='none' stroke='%238A6A3A' stroke-opacity='.10' stroke-width='1'%3E%3Cpath d='M24 6 L42 24 L24 42 L6 24Z'/%3E%3Cpath d='M24 15 L33 24 L24 33 L15 24Z'/%3E%3C/g%3E%3Cg fill='%238A6A3A' fill-opacity='.10'%3E%3Ccircle cx='24' cy='24' r='1.6'/%3E%3Ccircle cx='0' cy='0' r='1.6'/%3E%3Ccircle cx='48' cy='0' r='1.6'/%3E%3Ccircle cx='0' cy='48' r='1.6'/%3E%3Ccircle cx='48' cy='48' r='1.6'/%3E%3C/g%3E%3C/svg%3E");
   /* mobile card, day: lighter than the sheet behind it (#FBF6E9) rather
      than the darker --ink3 tan this used to be, separated by one soft
      shadow instead of the edge+lift stack. See --surface / --card-shadow
@@ -1542,6 +1547,9 @@ body {
 #sheet {
   --sheet-pad-x: 14px;
   background: var(--ground); background-image: var(--weave);
+  /* the pattern moves with what's on the sheet, not pinned behind it; see
+     alignWeave() for the sticky bars that paint their own copy */
+  background-attachment: local;
   border-radius: 24px 24px 0 0;
   padding: 9px var(--sheet-pad-x) calc(env(safe-area-inset-bottom, 0px) + 16px);
   max-height: 44vh; overflow-y: auto; z-index: 6;
@@ -5632,3 +5640,22 @@ button.fr-body { cursor: pointer; }
 .bd-num b { font-size: 18px; color: var(--bone); }
 .bd-num small { font-size: 11px; color: var(--secondary); }
 .bd-note { margin-top: 8px; font-size: 11.5px; color: var(--secondary); }
+
+/* ---------- framed photos + diamond bullets (Dec 19 2026, Kar's pick C) ----------
+   Card photos sit inset in the card, 6px from its edge, with their own
+   10px corners (the card's 16px less the 6px inset), so the card surface
+   reads as a frame around the photo instead of the photo running to the
+   card's edge. Goes with the woven --weave ground above. Every property the
+   rules being replaced set is restated (CLAUDE.md: CSS cascades per
+   property). */
+.card.rail-card:not(.card-big) .photo-wrap { margin: 6px 6px 0; width: auto; border-radius: 10px; }
+.card.card-big .photo-wrap { margin: 6px 6px 0; width: auto; border-radius: 10px; }
+.theme-pics { margin: 6px 6px 4px; border-radius: 10px; }
+@media (max-width: 767px) {
+  .card.row-card .photo-wrap { margin: 6px 0 6px 6px; width: 112px; height: 112px; border-radius: 10px; }
+  .card.row-card.event-row:not(.card-big) .photo-wrap { width: 78px; height: 78px; }
+}
+/* section bullet: the lattice's lozenge in flame, instead of a grey dot.
+   Restates width/height/opacity because the phone block shrinks the old
+   dot to 5px at .55 opacity. */
+.sec-h .dot { width: 7px; height: 7px; border-radius: 1.5px; transform: rotate(45deg); background: var(--flame); opacity: 1; }

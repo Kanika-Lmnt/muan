@@ -957,6 +957,7 @@ async function boot() {
       .then(w => {
         state.weather = w;
         if (!w || state.sheetView.type !== 'home') return;
+        refreshFeatureBanner();
         const inner = document.getElementById('sheetInner');
         const subRow = inner && inner.querySelector('.s-subrow');
         if (subRow && !inner.querySelector('.weather-bar')) {
@@ -3861,8 +3862,18 @@ function outdoorNoteHtml(v) {
 // there's no single shared element to reuse across the two screens. Tied to
 // the same state.weather check as the widget itself: crediting a source for
 // data that isn't currently on screen would be worse than not crediting it.
+// Names what /api/weather actually used this time (its `source` field):
+// Wattay airport's reading for "now", and Open-Meteo or, if that was down,
+// MET Norway for the forecast (MET Norway's licence asks for its name).
+function weatherCreditText() {
+  const src = state.weather?.source || 'open-meteo';
+  const fc = src.includes('met.no') ? 'MET Norway' : src.includes('open-meteo') ? 'Open-Meteo' : '';
+  const now = src.includes('metar') ? tr('Wattay airport') : '';
+  return [now && tr('now: {s}', { s: now }), fc && tr('forecast: {s}', { s: fc })].filter(Boolean).join(' · ') +
+    ' · ' + tr('local showers can differ');
+}
 const weatherAttributionHtml = () =>
-  state.weather ? `<div class="hint">${tr('forecast · Open-Meteo · local showers can differ')}</div>` : '';
+  state.weather ? `<div class="hint">${esc(weatherCreditText())}</div>` : '';
 
 /* mobile bottom nav — same stroke-icon style as icoLocate/icoSun/icoMoon
    above (24x24 viewBox, stroke-width 2, currentColor) rather than emoji,
@@ -7530,6 +7541,9 @@ function featureSlides() {
   const { photo } = heroVariant(HOME_HERO);
   slides.push({ kind: 'photo', act: 'map', photo: photo ? cloudinaryUrl(photo, 900) : '',
     eyebrow: tr('Vientiane'), title: tr('{n} places on one map', { n: live }), cta: tr('Open the map') });
+  // the weather, right after That Luang (Dec 19 2026) — only once
+  // /api/weather has answered; refreshFeatureBanner() re-draws when it does
+  if (state.weather) slides.push({ kind: 'weather' });
   slides.push({ kind: 'art', tone: 'flame', act: 'you', art: `<img src="assets/mascot/phai-delighted.svg" alt="" width="92" height="110" draggable="false">`,
     title: tr('Your flame grows every time you go out'),
     cta: me ? tr('See your flame') : tr('Start your flame') });
@@ -7559,6 +7573,7 @@ function featureBannerHtml() {
   const slides = featureSlides();
   if (!slides.length) return '';
   const slide = (x, i) => {
+    if (x.kind === 'weather') return weatherSlideHtml();
     const text = `<span class="feat-text">
         ${x.eyebrow ? `<span class="feat-eyebrow">${esc(x.eyebrow)}</span>` : ''}
         ${x.lo ? `<span class="feat-lo lao">${esc(x.lo)}</span>` : ''}
@@ -7577,6 +7592,88 @@ function featureBannerHtml() {
     <div class="feat-rail">${slides.map(slide).join('')}</div>
     <div class="feat-dots" aria-hidden="true">${slides.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
   </div>`;
+}
+
+/* ---------- the weather slide (Dec 19 2026) ----------
+   A small animated sky behind the reading: sun with turning rays, a moon
+   with twinkling stars, drifting clouds, falling rain, or rain with a
+   lightning flash, picked from the same weatherCategory()/rainState() the
+   header widget uses so the two never disagree. CSS-only animation (see
+   .feat-wx in style.css), still under prefers-reduced-motion. */
+function weatherScene() {
+  const w = state.weather;
+  const cat = weatherCategory(w.code);
+  if (cat === 'thunder') return 'storm';
+  if (cat === 'rain') return 'rain';
+  if (cat === 'cloudy') return w.is_day ? 'cloud' : 'cloud-night';
+  if (cat === 'partly-cloudy') return w.is_day ? 'sun-cloud' : 'moon-cloud';
+  return w.is_day ? 'sun' : 'moon';
+}
+const WX_CLOUD = '<path d="M30 70h58a16 16 0 0 0 0-32 22 22 0 0 0-42-6 15 15 0 0 0-16 38z"/>';
+function weatherArtSvg(scene) {
+  const sun = `<g class="wx-sun"><g class="wx-rays">${[0, 45, 90, 135, 180, 225, 270, 315].map(a =>
+    `<rect x="58" y="8" width="4" height="12" rx="2" transform="rotate(${a} 60 45)"/>`).join('')}</g><circle cx="60" cy="45" r="17"/></g>`;
+  const moon = '<g class="wx-moon"><path d="M70 24a24 24 0 1 0 14 40 20 20 0 0 1-14-40z"/></g>';
+  const cloud = (cls, tx = 0, ty = 0, sc = 1) => `<g class="wx-cloud ${cls}" transform="translate(${tx} ${ty}) scale(${sc})">${WX_CLOUD}</g>`;
+  const drops = [22, 38, 54, 70, 86, 46, 78].map((x, i) =>
+    `<line class="wx-drop" x1="${x}" y1="76" x2="${x - 4}" y2="88" style="animation-delay:${(i * 0.17).toFixed(2)}s"/>`).join('');
+  const bolt = '<path class="wx-bolt" d="M62 70l-10 16h9l-5 14 16-20h-9l6-10z"/>';
+  const art = {
+    sun, moon,
+    'sun-cloud': sun + cloud('wx-c1', 6, 14, .85),
+    'moon-cloud': moon + cloud('wx-c1', 2, 18, .8),
+    cloud: cloud('wx-c2', -16, -6, .8) + cloud('wx-c1', 4, 8),
+    'cloud-night': cloud('wx-c2', -16, -6, .8) + cloud('wx-c1', 4, 8),
+    rain: cloud('wx-c1', 0, -10) + drops,
+    storm: cloud('wx-c1', 0, -10) + drops + bolt,
+  }[scene];
+  return `<svg viewBox="0 0 120 100" width="112" height="94" aria-hidden="true">${art}</svg>`;
+}
+function weatherSlideHtml() {
+  const w = state.weather;
+  if (!w) return '';
+  const scene = weatherScene();
+  const cat = weatherCategory(w.code);
+  const rain = rainState();
+  const cond = cat === 'thunder' ? tr('storms around') : cat === 'rain' ? tr('rain around')
+    : (LANG === 'lo' ? WEATHER_LABELS_LO[cat] : WEATHER_LABELS_EN[cat]) || '';
+  let sub;
+  if (rain === 'likely') {
+    const from = rainFromHour();
+    sub = from == null ? tr('rain around later') : from === new Date().getHours() ? tr('rain around soon')
+      : tr('rain around {when}', { when: rainPartOfDay(from) });
+  } else if (rain === 'now') sub = tr('bring an umbrella, or pick somewhere indoors');
+  else sub = weatherReadHtml(cat, w.temp_c, w.is_day);
+  const title = `${Math.round(w.temp_c)}° · ${cond}`;
+  const stars = (scene.startsWith('moon') || scene === 'cloud-night')
+    ? `<span class="wx-stars">${[[12, 18], [30, 62], [52, 30], [70, 74], [84, 22], [64, 12], [40, 84]].map(([x, y], i) =>
+        `<i style="left:${x}%;top:${y}%;animation-delay:${(i * 0.45).toFixed(2)}s"></i>`).join('')}</span>` : '';
+  return `<div class="feat-slide feat-wx wxs-${scene}" role="group" aria-label="${esc(`${tr('Weather in Vientiane')}: ${title}. ${sub}`)}">
+      ${stars}
+      <span class="feat-text">
+        <span class="feat-eyebrow">${tr('Weather in Vientiane')}</span>
+        <span class="feat-title">${esc(title)}</span>
+        <span class="feat-sub">${esc(sub)}</span>
+      </span>
+      <span class="feat-art wx-art">${weatherArtSvg(scene)}</span>
+    </div>`;
+}
+// called when /api/weather answers after Home has already drawn: put the
+// weather slide in without resetting anything else on the page
+function refreshFeatureBanner() {
+  const inner = document.getElementById('sheetInner');
+  const feat = inner?.querySelector('.feat');
+  if (!feat || feat.querySelector('.feat-wx')) return;
+  const rail = feat.querySelector('.feat-rail');
+  const left = rail ? rail.scrollLeft : 0;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = featureBannerHtml();
+  const fresh = tmp.firstElementChild;
+  if (!fresh) return;
+  feat.replaceWith(fresh);
+  const newRail = fresh.querySelector('.feat-rail');
+  if (newRail) newRail.scrollLeft = left;
+  initFeatureBanner(inner);
 }
 
 let featTimer = null;

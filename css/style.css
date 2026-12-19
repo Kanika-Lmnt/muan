@@ -4981,6 +4981,60 @@ button.vd-myrx-ask {
    and this always sits on the dark fade over the picture */
 .ci-pic figcaption b { font-size: 21px; line-height: 1.3; font-weight: 700; color: #F5F1E8; }
 .ci-pic figcaption span { font-size: 14.5px; line-height: 1.45; color: rgba(245,241,232,.86); }
+/* the animations over each card — checkinFxHtml() in js/app.js. Every
+   piece loops on one 3.6s cycle, staggered by its own --d, and runs only
+   on the card in view (.ci-pic.on) — on the welcome page, only once that
+   page itself is showing (.mi-slide.in). */
+.ci-fx { position: absolute; inset: 0; pointer-events: none; }
+.ci-fx > span { position: absolute; transform: translate(-50%, -50%); opacity: 0; }
+.ci-pic.on .ci-fx > span, .ci-pic.on .fx-shine i { animation-duration: 3.6s; animation-iteration-count: infinite; animation-delay: var(--d, 0s); animation-timing-function: ease-out; }
+.mi-slide:not(.in) .ci-fx > span, .mi-slide:not(.in) .fx-shine i { animation: none !important; }
+.fx-chip { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  padding: 4px 10px; border-radius: 999px; background: #FF5A3C; color: #fff;
+  font: 700 14px/1.2 'Space Grotesk', 'Noto Sans Lao', sans-serif; box-shadow: 0 4px 14px rgba(19,16,25,.28); }
+.fx-chip svg { width: 14px; height: 14px; flex: none; }
+.fx-teal { background: #1FBF9C; }
+.fx-tick { padding: 5px; }
+.fx-tick svg { width: 16px; height: 16px; }
+.fx-glow { width: 30%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255,194,75,.85) 0%, rgba(255,194,75,0) 68%); }
+.fx-glow-sm { width: 26%; }
+.fx-win { width: 19%; background: radial-gradient(circle, rgba(255,236,160,1) 0%, rgba(255,200,80,.75) 35%, rgba(255,194,75,0) 70%); mix-blend-mode: screen; }
+.fx-ember { width: 3.4%; aspect-ratio: 1; border-radius: 50%; background: #FF7A3C; box-shadow: 0 0 6px #FFC24B; }
+.fx-ring { width: 40%; aspect-ratio: 1; border-radius: 50%; border: 4px solid #FF5A3C; box-shadow: 0 0 0 2px rgba(255,90,60,.25); }
+.fx-ring-sm { width: 18%; border-color: #FFC24B; }
+.fx-ring-tap { width: 34%; border-color: #FFC24B; border-width: 4px; }
+.fx-hand { width: 3px; height: 6.5%; border-radius: 2px; background: #FF5A3C; transform-origin: 50% 100%; }
+.fx-spark { width: 7%; aspect-ratio: 1; background: #FFF7E0;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+.fx-shine { position: absolute; width: 66%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+.fx-shine i { position: absolute; inset: 0; transform: translateX(-110%);
+  background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.6) 50%, transparent 62%); }
+.ci-pic.on .fx-rise { animation-name: fx-rise; }
+.ci-pic.on .fx-pop { animation-name: fx-pop; }
+.ci-pic.on .fx-glow { animation-name: fx-pulse; }
+.ci-pic.on .fx-fall { animation-name: fx-fall; animation-timing-function: ease-in; }
+.ci-pic.on .fx-ring { animation-name: fx-ripple; }
+.ci-pic.on .fx-spark { animation-name: fx-twinkle; }
+.ci-pic.on .fx-shine i { animation-name: fx-sweep; animation-timing-function: ease-in-out; }
+.ci-pic.on .fx-hand { animation-name: fx-spin; animation-timing-function: linear; opacity: 1; }
+.ci-pic.on .fx-name { animation-name: fx-name; }
+.ci-pic.on .fx-count { animation-name: fx-count; }
+@keyframes fx-rise { 0% { opacity: 0; transform: translate(-50%, -10%) scale(.6); } 12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  50% { opacity: 1; transform: translate(-50%, -190%); } 64%, 100% { opacity: 0; transform: translate(-50%, -240%); } }
+@keyframes fx-pop { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 10% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  16%, 70% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 82%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.9); } }
+@keyframes fx-pulse { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  60% { opacity: .7; transform: translate(-50%, -50%) scale(1); } 85%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.2); } }
+@keyframes fx-fall { 0% { opacity: 0; top: 4%; } 8% { opacity: 1; } 34% { opacity: 1; top: 50%; } 42%, 100% { opacity: 0; top: 56%; } }
+@keyframes fx-ripple { 0% { opacity: .95; transform: translate(-50%, -50%) scale(.15); } 55% { opacity: 0; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; } }
+@keyframes fx-twinkle { 0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(0); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(45deg); } 30% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(90deg); } }
+@keyframes fx-sweep { 0%, 15% { transform: translateX(-110%); } 45%, 100% { transform: translateX(110%); } }
+@keyframes fx-spin { from { transform: translate(-50%, -100%) rotate(0deg); } to { transform: translate(-50%, -100%) rotate(360deg); } }
+@keyframes fx-name { 0% { opacity: 0; filter: blur(0); transform: translate(-50%, -50%) scale(.6); } 10%, 32% { opacity: 1; filter: blur(0); transform: translate(-50%, -50%) scale(1); }
+  44%, 100% { opacity: 0; filter: blur(6px); transform: translate(-50%, -50%) scale(1.1); } }
+@keyframes fx-count { 0%, 36% { opacity: 0; transform: translate(-50%, -50%) scale(.5); } 46% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  52%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 90%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ci-fx { display: none; } }
 .ci-dots { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
 .ci-dot { width: 6px; height: 6px; border-radius: 3px; background: rgba(138,132,148,.45); transition: width .2s, background .2s; }
 .ci-dot.on { width: 18px; background: var(--flame); }

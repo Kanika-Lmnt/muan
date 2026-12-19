@@ -206,7 +206,14 @@
   </noscript>
 
   <link rel="stylesheet" href="css/style.css">
-  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <!-- Icons for browsers and Google Search (Dec 19 2026). Google shows a
+       site's favicon in results only if it is square, a multiple of 48px
+       and crawlable; it also asks for /favicon.ico, which used to fall
+       through to this page (Pages serves index.html for unknown paths).
+       All three are the same mark as assets/logo.svg, rendered from it. -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <!-- add-to-home-screen (README's "Before public launch" list). No service
        worker is registered and none is planned yet, so this is an installable
        shortcut, not an offline app: launched from the home screen it still
@@ -215,6 +222,13 @@
        manifest's icons array when picking the home-screen glyph. -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <!-- the name and logo Google can show for the site in results -->
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@graph":[
+    {"@type":"WebSite","@id":"https://linshdee.com/#website","url":"https://linshdee.com/","name":"Linshdee","alternateName":["ຫຼິ້ນໃສດີ","linshdee.com"],"inLanguage":["lo","en"]},
+    {"@type":"Organization","@id":"https://linshdee.com/#org","name":"Linshdee","url":"https://linshdee.com/","logo":"https://linshdee.com/assets/icon-512.png","email":"support@linshdee.com"}
+  ]}
+  </script>
 </head>
 <body>
 <div id="splash">

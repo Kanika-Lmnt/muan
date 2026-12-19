@@ -5905,9 +5905,13 @@ function checkinCards() {
   return [
     { img: 'vote',    title: tr('Your check-in is a vote'),          line: tr('“Where Vientiane went this month” is ranked only by real check-ins.') },
     { img: 'embers',  title: tr('Your nights add up'),               line: tr('+25 embers for a new place. Level up and keep your flame lit.') },
-    { img: 'badges',  title: tr('Badges and regulars'),              line: tr('+50 for the monthly challenge. 5 visits makes you a regular.') },
-    { img: 'private', title: tr('Nobody sees where you went'),       line: tr('Places only show how many people came, never names.') },
-    { img: 'when',    title: tr('When: once you’ve arrived'),        line: tr('The place has to be open. Not before you leave home.') },
+    // Dec 19 2026: a café stamp card replaced the pile of medals, which
+    // confused Kar ("almost understand but still confusing")
+    { img: 'regular', title: tr('Go back, become a regular'),        line: tr('Check in 5 times at one place and you’re a regular. Plus badges and a +50 monthly challenge.') },
+    // two scenes each, played in turn (see bindCheckinDeck): out with
+    // friends, then the lock; shut and confusing, then open with the app
+    { img: 'private', scenes: ['private-open', 'private'], title: tr('Nobody sees where you went'), line: tr('Places only show how many people came, never names.') },
+    { img: 'when',    scenes: ['when-closed', 'when-open'], title: tr('When: once you’ve arrived'), line: tr('The place has to be open. Not before you leave home.') },
     { img: 'often',   title: tr('Once per place every 4 hours'),     line: tr('Up to 6 places a night. Bar-hopping counts.') },
     { img: 'where',   title: tr('Within {m} m of the place', { m: checkinRadiusShown() }), line: tr('Your phone checks that you’re really there.') },
     { img: 'tap',     title: tr('Tap Check in'),                     line: tr('First time? Sign in with Google from the You tab. It’s free.') },
@@ -5921,14 +5925,20 @@ function checkinCards() {
 function checkinFxHtml(key) {
   const tick = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const people = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.5" cy="5" r="2.3" fill="currentColor"/><circle cx="11" cy="5.5" r="2" fill="currentColor"/><path d="M1.5 14c0-2.8 1.8-4.6 4-4.6s4 1.8 4 4.6zM9.6 14c0-1.8-.4-3-1.1-3.9.8-.6 1.6-.9 2.5-.9 2 0 3.5 1.6 3.5 4.8z" fill="currentColor"/></svg>';
-  const el = (cls, x, y, inner = '', d = 0) =>
-    `<span class="${cls}" style="left:${x}%;top:${y}%;--d:${d}s">${inner}</span>`;
+  const flame = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 3.5 5 6 5 11a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5.5.3 1.8 1.2 2.8 2.3 3.2C11 8 11.5 5 12 2z" fill="currentColor"/></svg>';
+  const star = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 4 4.4.5-3.3 3 .9 4.3L8 11.1l-3.9 2.2.9-4.3-3.3-3 4.4-.5z" fill="currentColor"/></svg>';
+  const el = (cls, x, y, inner = '', d = 0, dur = 0) =>
+    `<span class="${cls}" style="left:${x}%;top:${y}%;--d:${d}s${dur ? `;--dur:${dur}s` : ''}">${inner}</span>`;
+  // the five stamp spaces on the card, measured off spot-regular
+  const stamps = [[24.1, 43.9], [38.6, 43.2], [53.0, 42.6], [67.4, 41.8], [81.8, 41.2]];
   const fx = {
     vote: el('fx-glow', 49, 30, '', 1.0) + el('fx-chip fx-rise', 30, 62, '+1', 0) + el('fx-chip fx-rise', 49, 58, '+1', .35) + el('fx-chip fx-rise', 70, 62, '+1', .7),
     embers: [0, .3, .6, .9, 1.2].map((d, i) => el('fx-ember fx-fall', 46 + (i % 3) * 4, 4, '', d)).join('') + el('fx-glow fx-glow-sm', 50, 58, '', 1.4) + el('fx-chip fx-rise', 50, 30, '+25', 1.6),
-    badges: '<span class="fx-shine" style="left:17%;top:14%"><i></i></span>' + el('fx-spark', 50, 41, '', .6) + el('fx-spark', 77, 29, '', 1.3) + el('fx-chip fx-pop', 81, 17, '+50', 1.0),
+    regular: stamps.map(([x, y], i) => el('fx-stamp', x, y, flame, i * .35, 6)).join('') + el('fx-chip fx-gold fx-badge', 72, 13, `${star} ${esc(tr('Regular'))}`, 2.0, 6),
+    'private-open': el('fx-spark', 15, 25, '', .1) + el('fx-spark', 27, 20, '', .5) + el('fx-spark', 94, 34, '', 1.0),
     private: el('fx-chip fx-name', 70, 24, 'Noy', 0) + el('fx-chip fx-count', 70, 24, `${people} 4`, 0) + el('fx-ring fx-ring-sm', 70, 42, '', 1.1),
-    when: el('fx-glow fx-win', 34, 44, '', .2) + el('fx-glow fx-win', 50, 44, '', .5) + el('fx-glow fx-win', 66, 44, '', .8) + el('fx-chip fx-teal fx-pop', 81, 24, esc(tr('Open')), 1.2),
+    'when-closed': el('fx-chip fx-pop fx-q', 81, 41, '?', .3) + el('fx-ring fx-ring-sm', 42, 65, '', .6),
+    'when-open': el('fx-glow fx-win', 29.3, 38.8, '', 0) + el('fx-glow fx-win', 42, 38.8, '', .2) + el('fx-glow fx-win', 54.5, 38.8, '', .4) + el('fx-chip fx-teal fx-pop', 42, 52, esc(tr('Open')), .5) + el('fx-chip fx-tick fx-pop', 87, 44, tick, 1.0),
     often: el('fx-hand', 50, 24) + el('fx-chip fx-tick fx-pop', 19, 31, tick, .3) + el('fx-chip fx-tick fx-pop', 50, 31, tick, .9) + el('fx-chip fx-tick fx-pop', 81, 31, tick, 1.5),
     where: el('fx-ring', 50, 47, '', 0) + el('fx-ring', 50, 47, '', 1.1) + el('fx-chip fx-tick fx-pop', 63, 48, tick, 1.6),
     tap: el('fx-ring fx-ring-tap', 50.5, 44, '', 0) + el('fx-ring fx-ring-tap', 50.5, 44, '', .35) + el('fx-chip fx-pop', 50, 11, `${tick} ${esc(tr('Checked in!'))} +25`, .7),
@@ -5944,9 +5954,11 @@ function checkinFxHtml(key) {
 const CHECKIN_LAYERS = {
   vote: [["0", 17.5, 27.78, 22.08, "up", 0], ["1", 39.58, 20.42, 20.97, "up", 0.12], ["2", 60.56, 27.78, 21.94, "up", 0.24]],
   embers: [["0", 32.22, 16.81, 35.69, "drop", 0]],
-  badges: [["0", 15.97, 12.36, 66.53, "pop", 0]],
+  regular: [["0", 3.19, 18.61, 90.56, "drop", 0]],
+  "private-open": [["0", 7.08, 24.17, 23.33, "pop", 0.1], ["1", 35.0, 30.69, 58.61, "left", 0.3]],
   private: [["0", 12.5, 20.0, 49.44, "up", 0], ["1", 63.89, 33.06, 13.06, "drop", 0.45], ["2", 55.83, 53.19, 28.89, "right", 0.2]],
-  when: [["0", 45.28, 8.06, 10.0, "drop", 0.35], ["1", 19.44, 18.89, 61.25, "up", 0]],
+  "when-closed": [["0", 38.19, 7.64, 9.31, "drop", 0.3], ["1", 18.33, 16.94, 47.22, "up", 0], ["2", 66.81, 47.5, 14.31, "right", 0.45]],
+  "when-open": [["0", 38.19, 7.64, 9.31, "none", 0], ["1", 18.33, 16.94, 47.22, "none", 0], ["2", 66.53, 47.64, 14.58, "pop", 0.15]],
   often: [["0", 40.56, 14.58, 18.89, "drop", 0.5], ["1", 4.44, 30.97, 31.11, "left", 0], ["2", 35.56, 35.42, 29.03, "left", 0.12], ["3", 64.58, 32.36, 30.83, "left", 0.24]],
   where: [["0", 5.28, 19.44, 89.17, "unfold", 0]],
   tap: [["0", 18.19, 16.39, 53.61, "hand", 0]],
@@ -5962,9 +5974,8 @@ function checkinDeckHtml() {
   const cards = checkinCards();
   return `<div class="ci-deck" data-ci-deck>
     <div class="ci-track" data-ci-track>${cards.map((c, i) => `
-      <figure class="ci-pic${i ? '' : ' on'}" data-ci-i="${i}">
-        ${checkinPicHtml(c.img, i < 2)}
-        ${checkinFxHtml(c.img)}
+      <figure class="ci-pic${i ? '' : ' on'}" data-ci-i="${i}">${(c.scenes || [c.img]).map((k, n) => `
+        <div class="ci-scene${n ? '' : ' act'}">${checkinPicHtml(k, i < 2)}${checkinFxHtml(k)}</div>`).join('')}
         <figcaption><b>${esc(c.title)}</b><span>${esc(c.line)}</span></figcaption>
       </figure>`).join('')}
     </div>
@@ -5979,6 +5990,31 @@ function bindCheckinDeck(deck, onChange) {
   const pics = [...deck.querySelectorAll('.ci-pic')];
   const count = dots.length;
   const index = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+  // a card with two scenes plays them in turn while it's the one in view
+  // (first scene 3.4s, second 4.6s, looping) and goes back to the first
+  // when it leaves; the CSS restarts each scene's pieces and effects as it
+  // becomes .act
+  const SCENE_MS = [3400, 4600];
+  const setOn = (f, on) => {
+    const scenes = [...f.querySelectorAll(':scope > .ci-scene')];
+    // the scroll handler calls this every frame: only act on a change
+    if (on && f.classList.contains('on') && (scenes.length < 2 || f._sceneTimer)) return;
+    if (!on && !f.classList.contains('on')) return;
+    f.classList.toggle('on', on);
+    clearTimeout(f._sceneTimer); f._sceneTimer = null;
+    scenes.forEach((sc, n) => sc.classList.toggle('act', n === 0));
+    if (!on || scenes.length < 2) return;
+    let cur = 0;
+    const step = () => {
+      f._sceneTimer = setTimeout(() => {
+        cur = (cur + 1) % scenes.length;
+        scenes.forEach((sc, n) => sc.classList.toggle('act', n === cur));
+        step();
+      }, SCENE_MS[cur] || 4000);
+    };
+    step();
+  };
+  setOn(pics[0], true);
   let raf = null;
   track.addEventListener('scroll', () => {
     if (raf) return;
@@ -5988,7 +6024,7 @@ function bindCheckinDeck(deck, onChange) {
       dots.forEach((d, n) => d.classList.toggle('on', n === i));
       // only the card in view animates, and it starts from the top each
       // time it comes back into view
-      pics.forEach((f, n) => f.classList.toggle('on', n === i));
+      pics.forEach((f, n) => setOn(f, n === i));
       onChange?.(i, count);
     });
   }, { passive: true });

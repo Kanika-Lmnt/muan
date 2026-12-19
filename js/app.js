@@ -4991,6 +4991,8 @@ const CLOUDINARY_STORED_RE = /^v\d+\/.+$/;
 function cloudinaryUrl(stored, width) {
   if (typeof stored !== 'string') return stored;
   if (/^https?:\/\//i.test(stored)) return stored;
+  // shipped with the site (assets/welcome/*.webp, Dec 2026): already sized
+  if (stored.startsWith('assets/')) return stored;
   if (!CLOUDINARY_STORED_RE.test(stored)) {
     console.warn('cloudinaryUrl: stored value is neither a full URL nor "v<digits>/<publicId>":', stored);
   }
@@ -5859,6 +5861,10 @@ const WELCOME_SLIDES = [
   // source, checkinHelp(), so the two can never disagree.
   {
     key: 'flame',
+    // the scenes for the two check-in pages are self-hosted (assets/welcome),
+    // generated Dec 19 2026 in the same retro-poster style as the others
+    photoDark: 'assets/welcome/why-night.webp',
+    photoLight: 'assets/welcome/why-day.webp',
     phai: 'phai-idle',
     titleLo: 'ເຊັກອິນໄປເພື່ອຫຍັງ?',
     title: tr('Why check in?'),
@@ -5866,8 +5872,9 @@ const WELCOME_SLIDES = [
   },
   {
     key: 'checkin-how',
+    photoDark: 'assets/welcome/where-night.webp',
+    photoLight: 'assets/welcome/where-day.webp',
     phai: 'phai-looking-over',
-    chip: tr('At the place · within {m} m', { m: checkinRadiusShown() }),
     titleLo: 'ເຊັກອິນຕອນໃດ, ຢູ່ໃສ?',
     title: tr('When and where'),
     points: () => [...checkinHelp().when, ...checkinHelp().where],
@@ -5904,26 +5911,30 @@ function checkinRadiusShown() {
 }
 function checkinHelp() {
   return {
+    // img: a small picture beside each point (assets/welcome/spot-*.webp)
     why: [
-      tr('Your check-in is a vote. “Where Vientiane went this month” is ranked only by real check-ins, so you help everyone find the good places.'),
-      tr('Your nights out add up: a new place earns 25 embers, embers raise your level, and going out once a month keeps your flame lit.'),
-      tr('Unlock badges, finish the monthly challenge for +50 embers, and after 5 visits to one place you’re a regular there.'),
-      tr('Nobody sees where you went. Places only show how many people came, never names.'),
+      { img: 'vote', text: tr('Your check-in is a vote. “Where Vientiane went this month” is ranked only by real check-ins, so you help everyone find the good places.') },
+      { img: 'embers', text: tr('Your nights out add up: a new place earns 25 embers, embers raise your level, and going out once a month keeps your flame lit.') },
+      { img: 'badges', text: tr('Unlock badges, finish the monthly challenge for +50 embers, and after 5 visits to one place you’re a regular there.') },
+      { img: 'private', text: tr('Nobody sees where you went. Places only show how many people came, never names.') },
     ],
     when: [
-      { label: tr('When'), text: tr('Once you’ve arrived and the place is open, not before you leave home.') },
-      { label: tr('How often'), text: tr('Once per place every 4 hours, up to 6 places a night. Moving on to the next bar counts too.') },
+      { img: 'when', label: tr('When'), text: tr('Once you’ve arrived and the place is open, not before you leave home.') },
+      { img: 'often', label: tr('How often'), text: tr('Once per place every 4 hours, up to 6 places a night. Moving on to the next bar counts too.') },
     ],
     where: [
-      { label: tr('Where'), text: tr('At the place itself, within {m} m. Your phone’s location checks that you’re really there.', { m: checkinRadiusShown() }) },
-      { label: tr('How'), text: tr('Open the place in the app and tap Check in. First time? Sign in with Google from the You tab. It’s free.') },
+      { img: 'where', label: tr('Where'), text: tr('At the place itself, within {m} m. Your phone’s location checks that you’re really there.', { m: checkinRadiusShown() }) },
+      { img: 'tap', label: tr('How'), text: tr('Open the place in the app and tap Check in. First time? Sign in with Google from the You tab. It’s free.') },
     ],
   };
 }
 function checkinPointsHtml(points, cls) {
-  return `<ul class="${cls}">${points.map(p => typeof p === 'string'
-    ? `<li>${esc(p)}</li>`
-    : `<li><b class="ci-label">${esc(p.label)}</b> ${esc(p.text)}</li>`).join('')}</ul>`;
+  return `<ul class="${cls}">${points.map(p => {
+    if (typeof p === 'string') return `<li>${esc(p)}</li>`;
+    const label = p.label ? `<b class="ci-label">${esc(p.label)}</b> ` : '';
+    if (!p.img) return `<li>${label}${esc(p.text)}</li>`;
+    return `<li class="ci-has-img"><img class="ci-spot" src="assets/welcome/spot-${p.img}.webp" alt="" width="96" height="96" loading="lazy"><span>${label}${esc(p.text)}</span></li>`;
+  }).join('')}</ul>`;
 }
 // the same explainer as a card, from the "Why check in?" link under a venue's
 // Check in button: the welcome pages are shown once, and people who skipped
@@ -5937,7 +5948,7 @@ function openCheckinHelp() {
   ov.setAttribute('aria-label', tr('Why check in?'));
   ov.innerHTML = `
     <div class="cel-card ci-card">
-      <img class="ci-phai" src="assets/mascot/phai-idle.svg" alt="" width="200" height="240" draggable="false">
+      <img class="ci-scene" src="assets/welcome/${state.theme === 'light' ? 'why-day' : 'why-night'}.webp" alt="" width="1200" height="800">
       <div class="ci-h">${tr('Why check in?')}</div>
       ${checkinPointsHtml(h.why, 'mi-points ci-points')}
       <div class="ci-h">${tr('When and where')}</div>

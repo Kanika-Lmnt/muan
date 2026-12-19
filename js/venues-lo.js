@@ -28,8 +28,8 @@ window.VENUE_LO = {
       "lo": "ບາຣ໌ເບຍແບນຊິກແຄມຂອງ, ມີເບຍຂວດຫຼາຍຊະນິດ"
     },
     "description": {
-      "en": "Belgian beer institution on the riverfront with one of the biggest bottle lists in Laos, regular 2-for-1 deals and pub food. Casual, popular with both locals and expats.",
-      "lo": "ບາຣ໌ເບຍແບນຊິກທີ່ຢູ່ຄູ່ແຄມຂອງມາດົນ ມີລາຍການເບຍຂວດຫຼາຍທີ່ສຸດແຫ່ງໜຶ່ງໃນລາວ, ມີໂປຣຊື້ 1 ແຖມ 1 ເປັນປະຈຳ ແລະ ອາຫານແບບຜັບ. ບັນຍາກາດສະບາຍໆ, ທັງຄົນລາວ ແລະ ຄົນຕ່າງຊາດມັກມາ."
+      "en": "Belgian beer bar that has been on the riverfront for years, with a long bottle list, regular 2-for-1 deals and pub food. Casual, popular with both locals and expats.",
+      "lo": "ບາຣ໌ເບຍແບນຊິກທີ່ຢູ່ແຄມຂອງມາຫຼາຍປີ ມີລາຍການເບຍຂວດຍາວ, ມີໂປຣຊື້ 1 ແຖມ 1 ເປັນປະຈຳ ແລະ ອາຫານແບບຜັບ. ບັນຍາກາດສະບາຍໆ, ທັງຄົນລາວ ແລະ ຄົນຕ່າງຊາດມັກມາ."
     },
     "area": {
       "en": "Quai Fa Ngum, riverside",
@@ -252,8 +252,8 @@ window.VENUE_LO = {
       "lo": "ໂຮງຕົ້ມເບຍຄຣາຟ — ຄືນພົບປະວັນພະຫັດ"
     },
     "description": {
-      "en": "Vientiane's craft brewery — kölsch, IPAs and stouts brewed on site, cozy low-lit taproom. Hosts the big Make Friends + language exchange meetup every Thursday evening. The town's best answer to one-more-Beerlao fatigue.",
-      "lo": "ໂຮງຕົ້ມເບຍຄຣາຟຂອງວຽງຈັນ — ເຄິລຊ໌, IPA ແລະ ສະເຕົາ ຕົ້ມຢູ່ຮ້ານ, ຫ້ອງດື່ມແສງສະຫຼົວອົບອຸ່ນ. ຈັດງານ Make Friends + ແລກປ່ຽນພາສາ ທຸກແລງວັນພະຫັດ. ທາງເລືອກທີ່ດີທີ່ສຸດຂອງເມືອງ ເມື່ອເບື່ອເບຍລາວ."
+      "en": "Craft brewery in Vientiane — kölsch, IPAs and stouts brewed on site, cozy low-lit taproom. Hosts the big Make Friends + language exchange meetup every Thursday evening. A good change from Beerlao.",
+      "lo": "ໂຮງຕົ້ມເບຍຄຣາຟໃນວຽງຈັນ — ເຄິລຊ໌, IPA ແລະ ສະເຕົາ ຕົ້ມຢູ່ຮ້ານ, ຫ້ອງດື່ມແສງສະຫຼົວອົບອຸ່ນ. ຈັດງານ Make Friends + ແລກປ່ຽນພາສາ ທຸກແລງວັນພະຫັດ. ເໝາະເວລາຢາກປ່ຽນຈາກເບຍລາວ."
     },
     "area": {
       "en": "Rue Thadeua, south riverside",
@@ -298,8 +298,8 @@ window.VENUE_LO = {
       "lo": "ບາຣ໌ຄັອກເທວແບບສະປີກອີຊີ"
     },
     "description": {
-      "en": "Hidden cocktail bar on the 8th floor of the Lao Poet Hotel — through a curtain and a padded door into a 1930s speakeasy. House-infused spirits, local ingredients, small plates. One of the highest-rated bars in the city.",
-      "lo": "ບາຣ໌ຄັອກເທວລັບຢູ່ຊັ້ນ 8 ຂອງໂຮງແຮມ Lao Poet — ຜ່ານຜ້າມ່ານ ແລະ ປະຕູບຸນວມ ເຂົ້າໄປສູ່ສະປີກອີຊີຍຸກ 1930. ເຫຼົ້າແຊ່ສູດຂອງຮ້ານ, ວັດຖຸດິບທ້ອງຖິ່ນ, ອາຫານຈານນ້ອຍ. ເປັນໜຶ່ງໃນບາຣ໌ທີ່ໄດ້ຄະແນນສູງສຸດໃນເມືອງ."
+      "en": "Hidden cocktail bar on the 8th floor of the Lao Poet Hotel — through a curtain and a padded door into a 1930s speakeasy. House-infused spirits, local ingredients, small plates.",
+      "lo": "ບາຣ໌ຄັອກເທວລັບຢູ່ຊັ້ນ 8 ຂອງໂຮງແຮມ Lao Poet — ຜ່ານຜ້າມ່ານ ແລະ ປະຕູບຸນວມ ເຂົ້າໄປສູ່ສະປີກອີຊີຍຸກ 1930. ເຫຼົ້າແຊ່ສູດຂອງຮ້ານ, ວັດຖຸດິບທ້ອງຖິ່ນ, ອາຫານຈານນ້ອຍ."
     },
     "area": {
       "en": "Lao Poet Hotel, 8th floor, Hengboun",
@@ -322,12 +322,12 @@ window.VENUE_LO = {
   },
   "stellar-bar": {
     "short": {
-      "en": "Highest rooftop in town, Mekong views",
-      "lo": "ຣູບທັອບສູງທີ່ສຸດໃນເມືອງ, ວິວແມ່ນ້ຳຂອງ"
+      "en": "15th-floor rooftop with Mekong views",
+      "lo": "ຣູບທັອບຊັ້ນ 15, ວິວແມ່ນ້ຳຂອງ"
     },
     "description": {
-      "en": "Rooftop bar on the 15th floor of the Amari — the widest sunset view in Vientiane, out over the Mekong to the fields on the Thai side, with the night market below. Cocktail-led.",
-      "lo": "ບາຣ໌ເທິງດາດຟ້າຊັ້ນ 15 ຂອງ Amari — ວິວຕາເວັນຕົກກວ້າງທີ່ສຸດໃນວຽງຈັນ, ເຫັນໄປຂ້າມແມ່ນ້ຳຂອງຮອດທົ່ງນາຝັ່ງໄທ, ມີຕະຫຼາດກາງຄືນຢູ່ລຸ່ມ. ເນັ້ນຄັອກເທວ."
+      "en": "Rooftop bar on the 15th floor of the Amari — a wide sunset view out over the Mekong to the fields on the Thai side, with the night market below. Cocktail-led.",
+      "lo": "ບາຣ໌ເທິງດາດຟ້າຊັ້ນ 15 ຂອງ Amari — ວິວຕາເວັນຕົກກວ້າງ, ເຫັນໄປຂ້າມແມ່ນ້ຳຂອງຮອດທົ່ງນາຝັ່ງໄທ, ມີຕະຫຼາດກາງຄືນຢູ່ລຸ່ມ. ເນັ້ນຄັອກເທວ."
     },
     "area": {
       "en": "Amari Hotel, 15th floor",
@@ -410,8 +410,8 @@ window.VENUE_LO = {
       "lo": "ໂກໂກ້ເຮັດເອງ — ນາມະ, ແຟຣັບເປ້, ບາຣ໌ໝາກໄມ້ອົບແຫ້ງ"
     },
     "description": {
-      "en": "Vientiane's first chocolate specialty café, opened June 2026 — their own line is \"endless taste of cacao creation\". Nama chocolate in two bitterness levels, a 100% dark chocolate frappé with no added sugar, and freeze-dried strawberry bars. Small room with a few seats, so it's a stop rather than a sit-down, and prices are higher than a normal café.",
-      "lo": "ຄາເຟຊັອກໂກແລັດສະເປຊັລຕີ້ແຫ່ງທຳອິດຂອງວຽງຈັນ, ເປີດມິຖຸນາ 2026 — ຄຳຂວັນຂອງຮ້ານຄື \"endless taste of cacao creation\". ນາມະຊັອກໂກແລັດສອງລະດັບຄວາມຂົມ, ແຟຣັບເປ້ດາກຊັອກໂກແລັດ 100% ບໍ່ເພີ່ມນ້ຳຕານ ແລະ ບາຣ໌ສະຕໍເບີຣີອົບແຫ້ງ. ຫ້ອງນ້ອຍ ມີບ່ອນນັ່ງບໍ່ຫຼາຍ, ເໝາະແວ່ຊື້ຫຼາຍກວ່ານັ່ງດົນ, ແລະ ລາຄາສູງກວ່າຄາເຟທົ່ວໄປ."
+      "en": "A chocolate specialty café that calls itself Vientiane's first, opened June 2026 — their own line is \"endless taste of cacao creation\". Nama chocolate in two bitterness levels, a 100% dark chocolate frappé with no added sugar, and freeze-dried strawberry bars. Small room with a few seats, so it's a stop rather than a sit-down, and prices are higher than a normal café.",
+      "lo": "ຄາເຟຊັອກໂກແລັດສະເປຊັລຕີ້ ທີ່ຮ້ານບອກວ່າເປັນແຫ່ງທຳອິດຂອງວຽງຈັນ, ເປີດມິຖຸນາ 2026 — ຄຳຂວັນຂອງຮ້ານຄື \"endless taste of cacao creation\". ນາມະຊັອກໂກແລັດສອງລະດັບຄວາມຂົມ, ແຟຣັບເປ້ດາກຊັອກໂກແລັດ 100% ບໍ່ເພີ່ມນ້ຳຕານ ແລະ ບາຣ໌ສະຕໍເບີຣີອົບແຫ້ງ. ຫ້ອງນ້ອຍ ມີບ່ອນນັ່ງບໍ່ຫຼາຍ, ເໝາະແວ່ຊື້ຫຼາຍກວ່ານັ່ງດົນ, ແລະ ລາຄາສູງກວ່າຄາເຟທົ່ວໄປ."
     },
     "area": {
       "en": "Beung Kha-nyong, Sisattanak",

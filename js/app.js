@@ -3583,6 +3583,7 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
 
         ${me.is_admin ? `<button class="fl-avatar-link fl-support-link" data-support-inbox>${tr('Support inbox')}<span class="fl-support-n" data-support-inbox-n hidden></span></button>` : ''}
         ${me.is_admin ? `<div class="fl-clicks" data-clicks hidden></div>` : ''}
+        ${me.is_admin ? `<button class="fl-avatar-link" data-venues-refresh>${tr('Refresh venue list now')}</button>` : ''}
         ${me.is_admin ? (pendingVenuesResult.ok
           ? `<button class="fl-avatar-link" data-admin-pending>${tr('Venue submissions ({n})', { n: pendingVenuesResult.venues.length })}</button>`
           : `<button class="fl-avatar-link" data-retry-flame>${tr("Pending venues — couldn't load, tap to retry")}</button>`
@@ -3658,6 +3659,26 @@ function renderFlameSheetBody(me, flameHtml, myVenuesResult = { ok: true, venues
   const inboxBtn = document.querySelector('[data-support-inbox]');
   inboxBtn?.addEventListener('click', () => withChunk('support', () => openSupportInbox(), inboxBtn));
   refreshSupportBadge();
+  // admin: drop the hour-long edge copy of /api/venues after an edit made
+  // straight in the D1 console (functions/api/venues-refresh.js), then load
+  // the fresh list here too so Kar can check it at once
+  const refreshBtn = document.querySelector('[data-venues-refresh]');
+  refreshBtn?.addEventListener('click', async () => {
+    refreshBtn.disabled = true;
+    try {
+      const r = await apiFetch('/api/venues-refresh', { method: 'POST' });
+      const d = await r.json().catch(() => null);
+      if (!d?.ok) throw new Error(d?.error || r.status);
+      const live = await apiFetch('/api/venues').then(x => x.json());
+      refreshVenuesFromLive(live);
+      showToast(tr('Venue list refreshed'));
+    } catch (e) {
+      console.warn('venues-refresh failed', e);
+      showToast(tr("Couldn't refresh — try again"));
+    } finally {
+      if (refreshBtn.isConnected) refreshBtn.disabled = false;
+    }
+  });
   // admin: clicks on the ad/bio short links (linshdee.com/tt etc.)
   const clicksEl = document.querySelector('[data-clicks]');
   if (clicksEl) apiFetch('/api/clicks').then(r => r.json()).then(d => {
@@ -3837,9 +3858,24 @@ const DOT_ZOOM_THRESHOLD = 14;
    full name is on the venue sheet one tap away. 22 is the longest
    short_name in data/venues.json ("KOKKOK Mega Mall", 16) plus room. */
 const MARKER_LABEL_MAX = 22;
+// the name a venue goes by on small labels (map pins, wheel slices, event
+// cards): its Lao name in Lao mode when it has one, else the short English.
+function shownName(v) {
+  return (LANG === 'lo' && (v.name_lo || '').trim()) || v.short_name || v.name || '';
+}
+// cut s to at most n characters plus "…", never leaving a Lao vowel or
+// tone mark (they sit on the consonant before them) cut off from its base,
+// nor a leading vowel (ເ ແ ໂ ໃ ໄ, written before the consonant it goes
+// with) stranded at the end
+function clipName(s, n) {
+  if (s.length <= n) return s;
+  let i = n - 1;
+  while (i > 1 && /[\u0EB1\u0EB4-\u0EBC\u0EC8-\u0ECD]/.test(s[i])) i--;
+  return s.slice(0, i).replace(/[\s\u0EC0-\u0EC4]+$/, '') + '…';
+}
+
 function markerLabel(v) {
-  const s = v.short_name || v.name || '';
-  return s.length > MARKER_LABEL_MAX ? s.slice(0, MARKER_LABEL_MAX - 1).trimEnd() + '…' : s;
+  return clipName(shownName(v), MARKER_LABEL_MAX);
 }
 
 function pinSVG(color, scale, variant) {
@@ -5034,8 +5070,8 @@ function wheelDialHtml(slices) {
        that were already fine and left the two left-hand ones upside down —
        visible on an 8-slice wheel as Status/Rustic inverted.) */
     const rot = mid > 180 ? mid + 180 : mid;
-    const name = v.short_name || v.name;
-    const label = name.length > 15 ? name.slice(0, 14) + '…' : name;
+    // Lao script runs wider than Latin at the same size: 12, not 15
+    const label = clipName(shownName(v), LANG === 'lo' && v.name_lo ? 12 : 15);
     const size = slices.length > 6 ? 8.2 : 9.5;
     return `<g data-slice="${esc(v.id)}">
       <path d="M${CX} ${CY} L${x1} ${y1} A${R} ${R} 0 ${large} 1 ${x2} ${y2} Z"
@@ -5349,7 +5385,7 @@ function spinWheel() {
             if (now - lastTick > 140) { try { navigator.vibrate?.(6); } catch (e) {} }
           }
           last = under; lastTick = now;
-          if (readout) readout.textContent = slices[under].short_name || slices[under].name;
+          if (readout) readout.textContent = shownName(slices[under]);
         }
       }
       requestAnimationFrame(follow);
@@ -5364,7 +5400,7 @@ function spinWheel() {
     if (!wheelPop || wheelPop.ov !== ov) return;   // closed mid-spin
     dial?.classList.remove('wheel-spinning');
     if (readout) {
-      readout.textContent = winner.short_name || winner.name;
+      readout.textContent = shownName(winner);
       readout.parentElement.classList.add(winnerClosed ? 'wheel-readout-closed' : 'wheel-readout-won');
     }
     if (!winnerClosed) dial?.classList.add('wheel-landed');
@@ -5523,6 +5559,13 @@ const CLOUDINARY_CLOUD_NAME = 'dzxg1vyi8';
 const CLOUDINARY_STORED_RE = /^v\d+\/.+$/;
 function cloudinaryUrl(stored, width) {
   if (typeof stored !== 'string') return stored;
+  // venue photos the site hosts itself (assets/venues/<id>/<n>.jpg) have
+  // smaller copies next to them, made Dec 26 2026: <n>-480.jpg and
+  // <n>-900.jpg. A 124px list thumbnail used to download the full
+  // 1200-1400px original (up to ~200KB each, ~1.7MB on a first visit).
+  // scripts/check-data.js fails if a photo in the data lacks its copies.
+  const own = /^(https:\/\/linshdee\.com)?(\/?assets\/venues\/[^?#]+)\.jpg$/i.exec(stored);
+  if (own && width && width <= 600) return `${own[1] || ''}${own[2]}-${width <= 240 ? 480 : 900}.jpg`;
   if (/^https?:\/\//i.test(stored)) return stored;
   // shipped with the site (assets/welcome/*.webp, Dec 2026): already sized
   if (stored.startsWith('assets/')) return stored;
@@ -8700,7 +8743,7 @@ function railCardHtml(v) {
   return `<div class="card rail-card${openStatus(v).open ? '' : ' closed'}" data-open-venue="${v.id}">
     ${photoWrap(media, v, true)}
     <div class="rail-card-body">
-      <div class="rail-card-name">${esc(v.short_name || v.name)}</div>
+      <div class="rail-card-name">${esc(shownName(v))}</div>
       ${line ? `<div class="rail-card-sub">${line}</div>` : ''}
       ${ratingLineHtml(v)}
     </div>
@@ -8719,7 +8762,7 @@ function eventRowHtml(ev) {
     : `<img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy" decoding="async">`;
   const date = eventDate(ev);
   const when = (date === todayISO() ? tr('Tonight') : fmtDate(date)) + (ev.start_time ? ` · ${fmtTime(toMins(ev.start_time))}` : '');
-  const where = v ? esc(v.short_name || v.name) : (ev.short ? esc(pickLang(ev.short, ev.short_lo)) : '');
+  const where = v ? esc(shownName(v)) : (ev.short ? esc(pickLang(ev.short, ev.short_lo)) : '');
   return `<div class="card row-card event-row${v ? '' : ' event-row-static'}"${v ? ` data-open-venue="${v.id}"` : ''}>
     <div class="photo-wrap">${thumb}</div>
     <div class="card-body">
@@ -9093,7 +9136,7 @@ function renderHomeSheet() {
         <div class="card card-big${openStatus(v).open ? '' : ' closed'}" data-open-venue="${v.id}">
           ${photoWrap(media, v, true)}
           <div class="card-body">
-            <div class="cb-name">${esc(pickLang(ev.title, ev.title_lo))} — ${esc(v.short_name || v.name)}</div>
+            <div class="cb-name">${esc(pickLang(ev.title, ev.title_lo))} — ${esc(shownName(v))}</div>
             <div class="t-sub">${evLine} · ${venueLine(v, esc(venueTextL(v, 'area')))}${ev.verified ? '' : ` · ${tr('unconfirmed')}`}</div>
           </div>
         </div>`;

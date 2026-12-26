@@ -125,6 +125,13 @@ for (const v of venues) {
 
   for (const p of v.photos || []) {
     if (!photoRefOk(p)) fail('V4', where, `photo "${p}" is neither a "v<digits>/<publicId>" reference nor a file under linshdee.com/assets/`);
+    // V11: a photo the site hosts in assets/venues needs its -480/-900 copies
+    // next to it — cloudinaryUrl() in js/app.js asks for those for anything
+    // drawn at 600px or less, so a missing copy is a broken thumbnail
+    const own = /^(?:https:\/\/linshdee\.com\/)?(assets\/venues\/[^?#]+)\.jpg$/i.exec(p);
+    if (own) for (const w of [480, 900]) {
+      if (!fs.existsSync(path.join(ROOT, `${own[1]}-${w}.jpg`))) fail('V11', where, `photo "${p}" has no ${own[1]}-${w}.jpg (make it the way the others were, see git log)`);
+    }
   }
 
   const hasCoords = v.lat !== null && v.lat !== undefined && v.lng !== null && v.lng !== undefined;

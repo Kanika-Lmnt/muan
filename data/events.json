@@ -610,6 +610,86 @@
       "short_lo": "ປະກວດຮ້ອງເພງ ທີ່ Toyota Square ພາກສັນ",
       "source_url": "https://vientiane.events/event/toyota-singing-contest-20270117-toyota-singing-contest",
       "verified": false
+    },
+    {
+      "id": "kokkok-megajoy",
+      "venue_id": "kokkok-mega-mall",
+      "title": "Mega Joy Fest",
+      "title_lo": "Mega Joy Fest ທີ່ KOKKOK Mega",
+      "date": "2026-12-24",
+      "repeat": { "weekly": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], "until": "2027-01-03" },
+      "start_time": null,
+      "price": null,
+      "short": "Food market, outdoor beer garden and photo spots, 24 Dec – 3 Jan. Open till 1am on New Year's Eve",
+      "short_lo": "ຕະຫຼາດອາຫານ, ສວນເບຍກາງແຈ້ງ ແລະ ມຸມຖ່າຍຮູບ, 24 ທັນວາ – 3 ມັງກອນ. ຄືນສົ່ງທ້າຍປີເປີດຮອດ 1 ໂມງເຊົ້າ",
+      "source_url": "https://vientianeon.com/events/kokkok-mega-joy-fest-20261224",
+      "verified": false
+    },
+    {
+      "id": "itecc-finfoodfun",
+      "venue_id": "itecc-hall",
+      "title": "FIN FOOD FUN: Christmas & New Year",
+      "title_lo": "FIN FOOD FUN: ຄຣິສມາສ ແລະ ປີໃໝ່",
+      "date": "2026-12-25",
+      "repeat": { "weekly": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"], "until": "2027-01-03" },
+      "start_time": "10:00",
+      "price": null,
+      "short": "Thai–Lao street-food festival with live music, VIP car park of the new ITECC building, 10:00–21:00",
+      "short_lo": "ງານອາຫານຂ້າງທາງໄທ–ລາວ ພ້ອມດົນຕີສົດ, ລານຈອດລົດ VIP ຕຶກໃໝ່ ໄອເຕັກ, 10:00–21:00",
+      "source_url": "https://vientianeon.com/events/fin-food-fun-christmas-new-year-20261225",
+      "verified": false
+    },
+    {
+      "id": "dplus-countdown-1231",
+      "venue_id": null,
+      "title": "The Final Countdown 2027 at DPLUS",
+      "title_lo": "The Final Countdown 2027 ທີ່ DPLUS",
+      "date": "2026-12-31",
+      "start_time": null,
+      "price": null,
+      "short": "Nightclub countdown at DPLUS, Parkson 5th floor. Times not announced yet",
+      "short_lo": "ນັບຖອຍຫຼັງໃນຄລັບ DPLUS, ພາກຊັນ ຊັ້ນ 5. ຍັງບໍ່ປະກາດເວລາ",
+      "source_url": "https://vientianeon.com/guides/christmas-new-year",
+      "verified": false
+    },
+    {
+      "id": "3merchants-nye-1231",
+      "venue_id": null,
+      "title": "New Year's Eve Set Menu at 3 Merchants",
+      "title_lo": "ເຊັດເມນູຄືນສົ່ງທ້າຍປີ ທີ່ 3 Merchants",
+      "date": "2026-12-31",
+      "start_time": "18:00",
+      "price": 1550000,
+      "short": "Crowne Plaza Vientiane, 18:00–23:30. 1,550,000 kip, or 2,450,000 with drinks",
+      "short_lo": "ໂຮງແຮມ Crowne Plaza, 18:00–23:30. 1.550.000 ກີບ, ຫຼື 2.450.000 ກີບ ລວມເຄື່ອງດື່ມ",
+      "source_url": "https://events.laosway.com/en/events/new-year-s-eve-set-menu-at-3-merchants-5bf6a",
+      "verified": false
+    },
+    {
+      "id": "mosaic-nye-1231",
+      "venue_id": null,
+      "title": "New Year's Eve Seafood Buffet at Mosaic",
+      "title_lo": "ບຸບເຟ້ອາຫານທະເລຄືນສົ່ງທ້າຍປີ ທີ່ Mosaic",
+      "date": "2026-12-31",
+      "start_time": "18:30",
+      "price": 1350000,
+      "short": "Crowne Plaza Vientiane, 18:30–22:30. 1,350,000 kip, or 2,000,000 with drinks",
+      "short_lo": "ໂຮງແຮມ Crowne Plaza, 18:30–22:30. 1.350.000 ກີບ, ຫຼື 2.000.000 ກີບ ລວມເຄື່ອງດື່ມ",
+      "source_url": "https://events.laosway.com/en/events/new-year-s-eve-seafood-buffet-at-mosaic-qlchf",
+      "verified": false
+    },
+    {
+      "id": "rosella-nye-1231",
+      "venue_id": null,
+      "title": "New Year's Eve Buffet at Rosella",
+      "title_lo": "ບຸບເຟ້ຄືນສົ່ງທ້າຍປີ ທີ່ Rosella",
+      "date": "2026-12-31",
+      "start_time": "18:30",
+      "price": 1150000,
+      "short": "Holiday Inn & Suites Vientiane, 18:30–22:30. 1,150,000 kip, or 1,800,000 with drinks",
+      "short_lo": "ໂຮງແຮມ Holiday Inn & Suites, 18:30–22:30. 1.150.000 ກີບ, ຫຼື 1.800.000 ກີບ ລວມເຄື່ອງດື່ມ",
+      "source_url": "https://events.laosway.com/en/events/new-year-s-eve-buffet-at-rosella-ry52b",
+      "verified": false
     }
   ]
 }

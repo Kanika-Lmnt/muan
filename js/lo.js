@@ -522,6 +522,7 @@ window.LO_STRINGS = {
   "photo": "ຮູບ",
   "Photo {a} of {b}": "ຮູບ {a} ຈາກ {b}",
   "Photos": "ຮູບ",
+  "Photo view": "ແບບຮູບ",
   "Pick quiet, lively or packed first.": "ເລືອກ ງຽບໆ, ຄຶກຄື້ນ ຫຼື ຄົນແໜ້ນ ກ່ອນ.",
   "Pick what you feel like.": "ເລືອກຕາມໃຈເລີຍ.",
   "picked by us, not ranked by check-ins": "ພວກເຮົາເລືອກ, ບໍ່ໄດ້ຈັດອັນດັບຕາມເຊັກອິນ",

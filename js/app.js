@@ -4574,8 +4574,14 @@ function statusPillHtml(v, full) {
     const vb = vibeFor(v.id);
     const c = vb && CROWDS.find(x => x.id === vb.crowd);
     if (c) return `<span class="status-pill open">${tr('Open')} · ${esc(LANG === 'lo' ? c.lo : c.en.toLowerCase())}${vb.live ? ` ${icoMusic(10)}` : ''}</span>`;
-    return `<span class="status-pill open">${esc(full ? cap(st.label) : tr('Open'))}</span>`;
+    // Dec 26 2026: the list rows' small thumbnails (full = false: rowCard()
+    // and plainListCardHtml(), the only callers) keep just the "how is it
+    // now" pill above. A bare "Open" covered a third of the photo while the
+    // row's own text already says open/closed and until when.
+    if (!full) return '';
+    return `<span class="status-pill open">${esc(cap(st.label))}</span>`;
   }
+  if (!full) return '';
   if (st.openingSoon) return `<span class="status-pill soon">${esc(cap(st.label))}</span>`;
   return `<span class="status-pill closed">${tr('Closed')}</span>`;
 }
@@ -4836,6 +4842,17 @@ function bigCard(v, sub, photoOverride) {
 // desktop's vertical list card — the type lists' and the All list's. Was
 // written inline in renderHomeSheet()'s type-list branch; lifted out,
 // unchanged, when All grew the same list, so the two cannot drift.
+// Dec 26 2026: list rows lead with the Lao name in Lao (as bigCard() does,
+// so a place isn't "ຄອງວິວ" on Home and "Kong View" in the list), and carry
+// the venue's short line, so the list says what each place is.
+function rowNameHtml(v, cls) {
+  const lo = LANG === 'lo' ? (v.name_lo || '').trim() : '';
+  return lo ? `<span class="${cls} lao">${esc(lo)}</span>` : `<span class="${cls}">${esc(v.short_name || v.name)}</span>`;
+}
+function rowShortHtml(v) {
+  const s = venueTextL(v, 'short');
+  return s ? `<div class="t-short">${esc(s)}</div>` : '';
+}
 function plainListCardHtml(v) {
   const st = openStatus(v);
   const thumb = (v.photos && v.photos.length) ? `<img class="thumb" src="${esc(cloudinaryUrl(v.photos[0], 200))}" alt="" loading="lazy" decoding="async">` : `<img class="thumb" src="${venueTileUri(v.short_name || v.name, v.type, false)}" alt="" loading="lazy" decoding="async">`;
@@ -4843,7 +4860,8 @@ function plainListCardHtml(v) {
     <div class="card${st.open ? '' : ' closed'}" data-open-venue="${v.id}">
       ${photoWrap(thumb, v, false)}
       <div class="card-body">
-        <span style="font-size:13.5px;font-weight:700;">${esc(v.short_name || v.name)}</span>
+        ${rowNameHtml(v, 't-name')}
+        ${rowShortHtml(v)}
         <div class="t-sub">${venueLine(v, esc(venueTextL(v, 'area')))}</div>
         ${ratingLineHtml(v)}
         ${outdoorNoteHtml(v)}
@@ -4872,8 +4890,8 @@ function rowCard(v, extraLine) {
   return `<div class="card row-card${st.open ? '' : ' closed'}" data-open-venue="${v.id}">
     ${photoWrap(thumb, v, false)}
     <div class="card-body">
-      <span class="t-name">${esc(v.short_name || v.name)}</span>
-      ${extraLine ? `<div class="t-sub">${extraLine}</div>` : ''}
+      ${rowNameHtml(v, 't-name')}
+      ${extraLine ? `<div class="t-sub">${extraLine}</div>` : rowShortHtml(v)}
       ${place ? `<div class="t-sub">${place}</div>` : ''}
       <div class="t-hours${st.open ? ' open' : ''}">${esc(st.label)}</div>
       ${ratingLineHtml(v)}
@@ -8981,7 +8999,7 @@ function renderHomeSheet() {
       const allLabel = f === 'cafe' ? tr('All cafés') : tr('All bars');
       html += `
         <div class="seg" role="tablist">
-          <button class="seg-btn ${photoTab === 'recommended' ? 'on' : ''}" data-photo-tab="recommended" data-tab-key="${tabKey}" role="tab" aria-selected="${photoTab === 'recommended'}">${tr('Photos')}</button>
+          <button class="seg-btn ${photoTab === 'recommended' ? 'on' : ''}" data-photo-tab="recommended" data-tab-key="${tabKey}" role="tab" aria-selected="${photoTab === 'recommended'}">${tr('Photo view')}</button>
           <button class="seg-btn ${photoTab === 'all' ? 'on' : ''}" data-photo-tab="all" data-tab-key="${tabKey}" role="tab" aria-selected="${photoTab === 'all'}">${allLabel}</button>
         </div>`;
     }

@@ -1875,6 +1875,15 @@ body {
   overflow: hidden; overflow-wrap: anywhere;
 }
 .t-sub  { font-size: 12px; color: var(--mute); margin-top: 2px; line-height: 1.45; }
+/* a list row's short line ("Rooftop bar on the 15th floor…", rowShortHtml()
+   in app.js), between the name and the distance/hours. Two lines at most,
+   same clamp as .t-name, so a long tagline never makes one row taller than
+   its thumbnail. */
+.t-short {
+  font-size: 13px; line-height: 1.4; color: var(--secondary); margin-top: 2px;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere;
+}
 
 /* Sleek item 31 — a row card's hours on a line of their own (rowCard() in
    app.js). --teal is the open-now token and nothing else (CLAUDE.md's
@@ -4232,6 +4241,10 @@ body:has(#sheet.collapsed) #sheetToggle { left: 0; }
     padding: 0; gap: 0; align-items: stretch; overflow: hidden;
   }
   .card.row-card .photo-wrap { width: 124px; height: 124px; border-radius: 0; }
+  /* one line of the short line here: with name, place and hours the row is
+     already four lines, and a second one pushed the hours (the line that
+     matters most) out of the 124px card */
+  .card.row-card .t-short { -webkit-line-clamp: 1; font-size: 14px; }
   .card.row-card .card-body {
     display: flex; flex-direction: column; justify-content: center;
     padding: 0 14px;

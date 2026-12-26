@@ -6094,7 +6094,7 @@ function collageCardHtml(v) {
       ${statusPillHtml(v, true)}
       <div class="collage-scrim"></div>
       <div class="collage-info">
-        <div class="collage-name">${esc(v.short_name || v.name)}</div>
+        <div class="collage-name${LANG === 'lo' && v.name_lo ? ' lao' : ''}">${esc(LANG === 'lo' && v.name_lo ? v.name_lo : (v.short_name || v.name))}</div>
         <div class="collage-status">${esc(collageStatusLine(v))}</div>
         ${ratingLineHtml(v)}
         ${descLine ? `<div class="collage-desc">${esc(descLine)}</div>` : ''}

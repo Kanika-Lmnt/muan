@@ -426,6 +426,10 @@ window.VENUE_LO = {
     "area": {
       "en": "54 Setthathirat Rd, Nam Phu",
       "lo": "54 ຖະໜົນເສດຖາທິລາດ, ນ້ຳພຸ"
+    },
+    "description": {
+      "en": "One of Vientiane's best-known restaurant-bars, open since 1998 on Setthathirat Road near Nam Phou. A street-level restaurant, a rooftop beer garden and a back room with live music, serving Lao and international food.",
+      "lo": "ຮ້ານອາຫານ-ບາຣ໌ ທີ່ຮູ້ຈັກກັນດີແຫ່ງໜຶ່ງຂອງວຽງຈັນ, ເປີດມາແຕ່ປີ 1998 ຢູ່ຖະໜົນເສດຖາທິລາດ ໃກ້ນ້ຳພຸ. ມີຮ້ານອາຫານຊັ້ນລຸ່ມ, ສວນເບຍເທິງດາດຟ້າ ແລະ ຫ້ອງດົນຕີສົດທາງຫຼັງ, ມີອາຫານລາວ ແລະ ອາຫານສາກົນ."
     }
   },
   "berliner-garden": {
@@ -592,72 +596,136 @@ window.VENUE_LO = {
     "area": {
       "en": "Naphork, Xaythany, Vientiane",
       "lo": "ນາພອກ, ໄຊທານີ, ວຽງຈັນ"
+    },
+    "short": {
+      "en": "Restaurant and café in Naphork, Xaythany",
+      "lo": "ຮ້ານອາຫານ ແລະ ຄາເຟ ບ້ານນາພອກ ເມືອງໄຊທານີ"
     }
   },
   "gallery38": {
     "area": {
       "en": "Rue Manthatourath",
       "lo": "ຖະໜົນມັນທາຕຸລາດ"
+    },
+    "short": {
+      "en": "Upstairs speakeasy cocktail bar with jazz and local art",
+      "lo": "ບາຣ໌ຄັອກເທວຊັ້ນເທິງ ມີແຈັສ ແລະ ງານສິລະປະລາວ"
+    },
+    "description": {
+      "en": "Cocktail bar up a flight of stairs on Rue Manthathourath, above a café and across from Hard Rock Cafe, behind an easy-to-miss door. Signature and seasonal cocktails inspired by local flavours, jazz at a comfortable volume and local art on the walls.",
+      "lo": "ບາຣ໌ຄັອກເທວຢູ່ຊັ້ນເທິງ ຖະໜົນມັນທາທຸລາດ, ເທິງຄາເຟ ກົງກັນຂ້າມ Hard Rock Cafe, ປະຕູສັງເກດຍາກ. ມີຄັອກເທວສູດຂອງຮ້ານ ແລະ ຕາມລະດູການ ທີ່ໄດ້ແຮງບັນດານໃຈຈາກລົດຊາດທ້ອງຖິ່ນ, ເປີດແຈັສບໍ່ດັງຫຼາຍ ແລະ ມີງານສິລະປະທ້ອງຖິ່ນຕິດຝາ."
     }
   },
   "selene-sky-bar": {
     "area": {
       "en": "Rue 23 Singha",
       "lo": "ຖະໜົນ 23 ສິງຫາ"
+    },
+    "short": {
+      "en": "Sky bar on Rue 23 Singha, open evenings",
+      "lo": "ສະກາຍບາຣ໌ ຖະໜົນ 23 ສິງຫາ ເປີດຕອນແລງ"
     }
   },
   "laodi-bar-mekong": {
     "area": {
       "en": "Sihom",
       "lo": "ສີຫອມ"
+    },
+    "short": {
+      "en": "Riverside rum bar in shipping containers",
+      "lo": "ບາຣ໌ເຫຼົ້າຣຳ ລິມແມ່ນ້ຳ ສ້າງຈາກຕູ້ຄອນເທນເນີ"
+    },
+    "description": {
+      "en": "Bar built from shipping containers on the Mekong riverside, run by Laodi, the Japanese-Lao distillery that makes rum from Lao sugarcane outside Vientiane. Try a tasting flight, with coffee and passion-fruit rums among them, from the upstairs deck at sunset.",
+      "lo": "ບາຣ໌ທີ່ສ້າງຈາກຕູ້ຄອນເທນເນີ ລິມແມ່ນ້ຳຂອງ, ດຳເນີນງານໂດຍ ລາວດີ ໂຮງກັ່ນເຫຼົ້າຍີ່ປຸ່ນ-ລາວ ທີ່ເຮັດເຫຼົ້າຣຳຈາກອ້ອຍລາວ ຢູ່ນອກນະຄອນຫຼວງ. ລອງຊຸດຊີມຣຳ ມີທັງລົດກາເຟ ແລະ ໝາກນັດໄທ ຢູ່ຊັ້ນເທິງ ຕອນຕາເວັນຕົກ."
     }
   },
   "tullys-irish-pub": {
     "area": {
       "en": "That Luang lake",
       "lo": "ໜອງທາດຫຼວງ"
+    },
+    "short": {
+      "en": "Lakeside pub and beer garden by That Luang lake",
+      "lo": "ຜັບ ແລະ ສວນເບຍ ລິມໜອງທາດຫຼວງ"
+    },
+    "description": {
+      "en": "Long-running pub by That Luang lake that has turned into more of a beer garden. Lao fresh beer, a big range of foreign beers and spirits and Guinness on tap, with live bands, sport on the screens, and pool, darts and foosball.",
+      "lo": "ຜັບເກົ່າແກ່ລິມໜອງທາດຫຼວງ ທີ່ປັດຈຸບັນເປັນແນວສວນເບຍຫຼາຍກວ່າ. ມີເບຍສົດລາວ, ເບຍ ແລະ ເຫຼົ້າຕ່າງປະເທດຫຼາຍຊະນິດ, Guinness ສົດ, ມີວົງດົນຕີສົດ, ຈໍເປີດກິລາ, ພູລ, ປາເປົ້າ ແລະ ໂຕະບານ."
     }
   },
   "balance-beer": {
     "area": {
       "en": "19 Rue Hengbounnoy",
       "lo": "19 ຖະໜົນເຮັງບູນນ້ອຍ"
+    },
+    "short": {
+      "en": "Beer bar on Hengbounnoy, local and imported beers",
+      "lo": "ບາຣ໌ເບຍ ຖະໜົນເຮັງບຸນນ້ອຍ ມີເບຍລາວ ແລະ ເບຍນອກ"
     }
   },
   "phasalao-kitchen-bar": {
     "area": {
       "en": "World Trade Center 5F, Sisattanak",
       "lo": "World Trade Center ຊັ້ນ 5, ສີສັດຕະນາກ"
+    },
+    "short": {
+      "en": "Restaurant and bar on the 5th floor of the WTC",
+      "lo": "ຮ້ານອາຫານ ແລະ ບາຣ໌ ຊັ້ນ 5 ຕຶກ WTC"
     }
   },
   "laminim-coffee": {
     "area": {
       "en": "Sisaket, Chanthabuly",
       "lo": "ສີສະເກດ, ຈັນທະບູລີ"
+    },
+    "short": {
+      "en": "Café with outdoor seating, plant milk and wifi",
+      "lo": "ຄາເຟ ມີບ່ອນນັ່ງນອກ, ນົມພືດ ແລະ ວາຍຟາຍ"
     }
   },
   "naked-espresso": {
     "area": {
       "en": "Khun Bu Lom Rd",
       "lo": "ຖະໜົນຂຸນບູລົມ"
+    },
+    "short": {
+      "en": "Branch of the Naked Espresso coffee chain, good for laptops",
+      "lo": "ສາຂາຂອງ Naked Espresso ນັ່ງເຮັດວຽກໄດ້"
+    },
+    "description": {
+      "en": "Hasadee branch of Naked Espresso, the Vientiane coffee chain started in 2012 by a Lao owner back from Sydney: Australian-style flat whites, breakfasts and smoothies. Plenty of desks, so it fills with people working on laptops.",
+      "lo": "ສາຂາຫັດສະດີ ຂອງ Naked Espresso ຮ້ານກາເຟທີ່ເລີ່ມຕົ້ນໃນວຽງຈັນປີ 2012 ໂດຍເຈົ້າຂອງຄົນລາວ ທີ່ກັບມາຈາກຊິດນີ: ມີແຟລັດໄວທ໌ແບບອົດສະຕຣາລີ, ອາຫານເຊົ້າ ແລະ ນ້ຳປັ່ນ. ມີໂຕະຫຼາຍ, ຄົນມັກມານັ່ງເຮັດວຽກ."
     }
   },
   "slow-coffee": {
     "area": {
       "en": "Lan Xang Ave",
       "lo": "ຖະໜົນລ້ານຊ້າງ"
+    },
+    "short": {
+      "en": "Cosy, well-decorated coffee shop downtown",
+      "lo": "ຮ້ານກາເຟແຕ່ງງາມ ບັນຍາກາດສະບາຍ ໃຈກາງເມືອງ"
     }
   },
   "fill-coffee": {
     "area": {
       "en": "Asean Rd, Chanthabouly",
       "lo": "ຖະໜົນອາຊຽນ, ຈັນທະບູລີ"
+    },
+    "short": {
+      "en": "Coffee shop on Asean Road",
+      "lo": "ຮ້ານກາເຟ ຖະໜົນອາຊຽນ"
     }
   },
   "caffeine": {
     "area": {
       "en": "01 Dongpalan St",
       "lo": "01 ຖະໜົນດົງປາລານ"
+    },
+    "short": {
+      "en": "Coffee bar on Dongpalan",
+      "lo": "ຮ້ານກາເຟ ຖະໜົນດົງປາລານ"
     }
   },
   "525-cocktail-bar": {
@@ -698,6 +766,48 @@ window.VENUE_LO = {
     "area": {
       "en": "Rue Hengboun",
       "lo": "ຖະໜົນເຮັງບູນ"
+    }
+  },
+  "moonlight-lounge": {
+    "short": {
+      "en": "Late-night lounge bar on Nam Phou with cocktails and hookah",
+      "lo": "ລາວນ໌ບາຣ໌ຢູ່ນ້ຳພຸ ເປີດເດິກ ມີຄັອກເທວ ແລະ ຮູກກ້າ"
+    },
+    "description": {
+      "en": "Bar and lounge on the Nam Phou fountain square, about 350 m west of the Presidential Palace. Cocktails, draft and craft beer and a long bourbon list, plus cigars and hookah, with music from jazz to hip-hop nights. One of the later-closing bars in town.",
+      "lo": "ບາຣ໌ ແລະ ລາວນ໌ ຢູ່ລານນ້ຳພຸ ຫ່າງຈາກທຳນຽບປະທານປະເທດ ໄປທາງຕາເວັນຕົກປະມານ 350 ແມັດ. ມີຄັອກເທວ, ເບຍສົດ ແລະ ເບຍຄຣາຟ, ເບີບອນຫຼາຍຊະນິດ, ຊິກາ ແລະ ຮູກກ້າ, ດົນຕີມີຕັ້ງແຕ່ແຈັສ ຮອດຄືນຮິບຮັອບ. ເປັນບາຣ໌ໜຶ່ງທີ່ປິດຊ້າໃນເມືອງ."
+    },
+    "area": {
+      "en": "Nam Phou fountain",
+      "lo": "ນ້ຳພຸ"
+    }
+  },
+  "cocoon-bar": {
+    "short": {
+      "en": "Tiny speakeasy cocktail bar hidden down an alley",
+      "lo": "ບາຣ໌ຄັອກເທວນ້ອຍໆ ລີ້ຢູ່ໃນຊອຍ"
+    },
+    "description": {
+      "en": "A tiny speakeasy behind a plain door in a small alley; around 15 people fill it. Classic cocktails and house creations, including Lao-inspired drinks made with local ingredients. It can be tricky to find.",
+      "lo": "ບາຣ໌ລັບນ້ອຍໆ ຢູ່ຫຼັງປະຕູທຳມະດາໃນຊອຍນ້ອຍ, ປະມານ 15 ຄົນກໍເຕັມແລ້ວ. ມີຄັອກເທວຄລາສສິກ ແລະ ສູດຂອງຮ້ານເອງ, ລວມທັງເຄື່ອງດື່ມແນວລາວ ທີ່ໃຊ້ວັດຖຸດິບທ້ອງຖິ່ນ. ອາດຊອກຍາກໜ້ອຍໜຶ່ງ."
+    },
+    "area": {
+      "en": "Off Rue Hengbounnoy",
+      "lo": "ແຖວຖະໜົນເຮັງບຸນນ້ອຍ"
+    }
+  },
+  "360-eleven": {
+    "short": {
+      "en": "Top-floor rooftop bar at the Eastin Hotel",
+      "lo": "ບາຣ໌ດາດຟ້າ ຊັ້ນເທິງສຸດຂອງໂຮງແຮມ Eastin"
+    },
+    "description": {
+      "en": "Rooftop bar on the top floor of the Eastin Hotel, with a panoramic view over the city and the Mekong. Drinks and snacks; come for the sunset.",
+      "lo": "ບາຣ໌ດາດຟ້າຢູ່ຊັ້ນເທິງສຸດຂອງໂຮງແຮມ Eastin ເຫັນວິວເມືອງ ແລະ ແມ່ນ້ຳຂອງອ້ອມຮອບ. ມີເຄື່ອງດື່ມ ແລະ ອາຫານຫວ່າງ, ມາເບິ່ງຕາເວັນຕົກ."
+    },
+    "area": {
+      "en": "Eastin Hotel, top floor",
+      "lo": "ໂຮງແຮມ Eastin, ຊັ້ນເທິງສຸດ"
     }
   }
 };

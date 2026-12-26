@@ -9011,8 +9011,12 @@ function renderHomeSheet() {
       // places with enough photos for a collage card to be worth showing —
       // pending venues excluded, same as On fire/Busy spots above. The rest
       // are on the "All" switch.
+      // Dec 26 2026: one photo is enough (collagePhotosHtml() draws it as a
+      // single "solo" tile). Kong View lost its two poster graphics and,
+      // at >= 2, vanished from the photo view; one good photo beats a
+      // poster kept only to reach a count.
       const cafeGallery = sortForDisplay(state.venues
-        .filter(v => v.type === f && !noPin(v) && (v.photos?.length || 0) >= 2 && passesFilters(v))
+        .filter(v => v.type === f && !noPin(v) && (v.photos?.length || 0) >= 1 && passesFilters(v))
         .sort((a, b) => (b.photos.length - a.photos.length) ||
           (a.short_name || a.name).localeCompare(b.short_name || b.name)));
       if (!cafeGallery.length) {

@@ -8424,6 +8424,79 @@ function venueBusyHtml(stats) {
   </div>`;
 }
 
+/* ---- TikTok clips on the venue page (data/clips.json, Dec 2026) ----
+   Short videos about the place, posted on TikTok by the venue itself or by
+   people who went. Shown with TikTok's own embed player and nothing else:
+   no video is downloaded or re-uploaded here, and none of TikTok's code or
+   cookies load until someone taps a clip. Only entries Kar has watched and
+   marked approved: true appear; a creator or venue who says no gets their
+   entry deleted (the "your video?" line routes them to Support).
+   The tile is plain on purpose — no thumbnail, since a still from someone
+   else's video would be exactly the hotlinked image the data rules forbid. */
+let clipsData = null;
+function venueClips(id) {
+  return (clipsData?.clips?.[id] || []).filter(c => c && c.approved === true && /^\d{6,25}$/.test(c.id) && /^@[\w.]+$/.test(c.by || ''));
+}
+async function loadVenueClips(v) {
+  if (!clipsData) {
+    try { clipsData = await fetch('data/clips.json').then(r => r.ok ? r.json() : { clips: {} }); }
+    catch (e) { clipsData = { clips: {} }; }
+  }
+  const box = document.getElementById('vdClips');
+  if (!box || state.sheetView?.venueId !== v.id) return;
+  const list = venueClips(v.id).slice(0, 3);
+  if (!list.length) { box.innerHTML = ''; return; }
+  box.innerHTML = `
+    <div class="rv-h">${tr('On TikTok')}</div>
+    <div class="clip-row">
+      ${list.map((c, i) => `
+        <button type="button" class="clip-tile" data-clip="${i}" aria-label="${esc(tr('Play the video by {who}', { who: c.by }))}">
+          <span class="clip-play" aria-hidden="true">${icoPlay(22)}</span>
+          <span class="clip-by">${esc(c.by)}</span>
+          <span class="clip-from">${c.from === 'venue' ? tr('From the venue') : tr('From a visitor')}</span>
+        </button>`).join('')}
+    </div>
+    <div class="clip-foot">${tr('Videos belong to the people who posted them.')} <button type="button" class="clip-takedown" data-clip-takedown>${tr('Your video? Ask us to take it down')}</button></div>`;
+  box.querySelectorAll('[data-clip]').forEach(b => b.addEventListener('click', () => openClip(list[+b.dataset.clip], v)));
+  box.querySelector('[data-clip-takedown]')?.addEventListener('click', e =>
+    withChunk('support', () => openSupportCompose({ topic: 'photo', venue: v }), e.currentTarget));
+}
+function icoPlay(size) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>`;
+}
+// TikTok's player in a dark overlay. The iframe is created here, on the
+// tap, so the player (and its cookies) never load for anyone who doesn't.
+function openClip(c, v) {
+  closeClip();
+  const ov = document.createElement('div');
+  ov.className = 'clip-ov';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', tr('Video by {who}', { who: c.by }));
+  const page = `https://www.tiktok.com/${c.by}/video/${c.id}`;
+  ov.innerHTML = `
+    <div class="clip-box">
+      <div class="clip-top">
+        <span class="clip-cap">${esc(tr('Video by {who} on TikTok', { who: c.by }))}</span>
+        <button type="button" class="clip-close" aria-label="${tr('Close')}">✕</button>
+      </div>
+      <div class="clip-frame"><iframe src="https://www.tiktok.com/player/v1/${c.id}?autoplay=1&rel=0&music_info=1&description=1"
+        title="${esc(tr('Video by {who}', { who: c.by }))}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <a class="clip-open" href="${esc(page)}" target="_blank" rel="noopener">${tr('Open in TikTok')}</a>
+    </div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) closeClip(); });
+  ov.querySelector('.clip-close').addEventListener('click', closeClip);
+  document.addEventListener('keydown', clipKeydown);
+  document.body.appendChild(ov);
+  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('show')));
+}
+function clipKeydown(e) { if (e.key === 'Escape') closeClip(); }
+function closeClip() {
+  document.removeEventListener('keydown', clipKeydown);
+  document.querySelectorAll('.clip-ov').forEach(el => el.remove());
+}
+
 async function loadVenueBusy(v) {
   const box = document.getElementById('vdBusy');
   if (!box) return;
@@ -9899,6 +9972,7 @@ function openVenue(id) {
   html += `
     <div class="vd-details">${detail.join('')}</div>
     <div id="vdBusy"></div>
+    <div id="vdClips" class="vd-clips"></div>
     ${isPending ? '' : '<div id="vdReviews" class="vd-reviews"></div>'}
     ${v.verified ? '' : `<div class="hint">${tr('details unconfirmed — hours may differ')}</div>`}
     ${v.pin_status === 'pending' ? '' : ownerNoteHtml(v)}
@@ -9910,6 +9984,7 @@ function openVenue(id) {
   const sheet = document.getElementById('sheet');
   if (sheet) sheet.scrollTop = 0;
   loadVenueBusy(v);
+  loadVenueClips(v);
   if (!isPending) loadVenueReviews(v);
   bindRatingJump();
   bindPickBanner();

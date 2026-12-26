@@ -21,7 +21,7 @@ const SUP_TOPICS = [
   ['question', 'A question'],
   ['listing', 'Listing my place'],
   ['claim', 'Manage or take down a place'],
-  ['photo', 'Remove a photo'],
+  ['photo', 'Remove a photo or video'],
   ['problem', 'Something isn’t working'],
   ['other', 'Something else'],
 ];

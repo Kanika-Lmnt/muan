@@ -5564,6 +5564,43 @@ button.yr-card {
 /* ---------- reviews on the venue page (renderVenueReviews() in app.js) ----------
    Stars use the coral accent, the one saturated colour lists are allowed
    (gold is for rewards and badges only). */
+/* ---------- TikTok clips on the venue page (loadVenueClips() in app.js) ----------
+   Plain tiles, no thumbnail (see the comment in app.js): ink card, a coral
+   play disc, the poster's handle. The player opens in .clip-ov on tap. */
+.vd-clips { margin-top: 22px; }
+.vd-clips:empty { display: none; }
+.clip-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.clip-tile {
+  position: relative; aspect-ratio: 9 / 14; border-radius: 14px; border: 1px solid var(--ink4);
+  background: linear-gradient(160deg, var(--ink3), var(--ink2) 60%, var(--ink));
+  color: var(--bone); font: inherit; text-align: left; cursor: pointer; padding: 10px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; overflow: hidden;
+}
+.clip-tile:active { transform: scale(.98); }
+.clip-play {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -62%);
+  width: 46px; height: 46px; border-radius: 50%; background: var(--flame); color: var(--ink);
+  display: flex; align-items: center; justify-content: center; padding-left: 3px;
+}
+.clip-by { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clip-from { font-size: 11px; color: var(--secondary); }
+.clip-foot { margin-top: 8px; font-size: 12px; color: var(--secondary); line-height: 1.5; }
+.clip-takedown { background: none; border: 0; padding: 0; font: inherit; color: var(--secondary); text-decoration: underline; cursor: pointer; }
+.clip-ov {
+  position: fixed; inset: 0; z-index: 3000; background: rgba(10, 8, 14, .88);
+  display: flex; align-items: center; justify-content: center; padding: 12px;
+  opacity: 0; transition: opacity .2s;
+}
+.clip-ov.show { opacity: 1; }
+.clip-box { width: min(380px, 100%); display: flex; flex-direction: column; gap: 8px; }
+/* the backdrop is dark in both themes, so the overlay's own text and button
+   use fixed light colours, not the theme tokens (--bone is ink by day) */
+.clip-top { display: flex; align-items: center; gap: 8px; color: #F5F1E8; }
+.clip-cap { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clip-close { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(245, 241, 232, .14); color: #F5F1E8; font-size: 17px; cursor: pointer; }
+.clip-frame { position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); margin: 0 auto; border-radius: 14px; overflow: hidden; background: #000; }
+.clip-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.clip-open { align-self: center; font-size: 13px; color: #F5F1E8; text-decoration: underline; }
 .vd-reviews { margin-top: 22px; }
 .vd-reviews:empty { display: none; }
 .rv-h { font-size: 15px; font-weight: 700; color: var(--bone); margin-bottom: 10px; }

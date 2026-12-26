@@ -172,6 +172,26 @@ for (const key of ['venue_ids', 'busy_venue_ids']) {
   }
 }
 
+// C1-C3: data/clips.json (TikTok clips on venue pages) — every key a real
+// venue, every entry a numeric TikTok id, an @handle, who posted it, and an
+// explicit approved true/false (only true is shown)
+if (fs.existsSync(path.join(ROOT, 'data', 'clips.json'))) {
+  const clips = read('clips.json').clips || {};
+  for (const [vid, arr] of Object.entries(clips)) {
+    if (!venueIds.has(vid)) fail('C1', `clips ${vid}`, 'no venue with this id');
+    if (!Array.isArray(arr)) { fail('C2', `clips ${vid}`, 'is not a list'); continue; }
+    const seen = new Set();
+    for (const c of arr) {
+      const where = `clips ${vid} ${c && c.id}`;
+      if (!c || !/^\d{6,25}$/.test(c.id || '')) fail('C2', where, 'id must be the number from the TikTok video URL');
+      else if (seen.has(c.id)) fail('C2', where, 'listed twice'); else seen.add(c.id);
+      if (!/^@[\w.]+$/.test((c && c.by) || '')) fail('C2', where, 'by must be the poster\'s @handle');
+      if (!['venue', 'creator'].includes(c && c.from)) fail('C2', where, 'from must be "venue" or "creator"');
+      if (typeof (c && c.approved) !== 'boolean') fail('C3', where, 'approved must be true or false');
+    }
+  }
+}
+
 if (problems.length) {
   console.error(`check-data: ${problems.length} problem${problems.length === 1 ? '' : 's'}\n`);
   for (const p of problems) console.error(`  [${p.rule}] ${p.where}: ${p.msg}`);

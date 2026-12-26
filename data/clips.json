@@ -1,0 +1,256 @@
+{
+  "_readme": [
+    "TikTok clips on venue pages (the 'On TikTok' section, loadVenueClips() in js/app.js).",
+    "Only clips with approved: true are shown. Kar approves each one after watching it,",
+    "and the creator is asked for permission; if a creator or venue says no, delete the entry.",
+    "Shown with TikTok's own embed player (tiktok.com/player/v1/<id>), loaded only when the",
+    "viewer taps — nothing is downloaded or re-uploaded, and TikTok loads nothing before the tap.",
+    "from: 'venue' = posted by the venue's own account, 'creator' = posted by someone else.",
+    "note: what the clip shows, for Kar's review; not shown in the app."
+  ],
+  "clips": {
+    "kong-view": [
+      { "id": "7694210418591436050", "by": "@kongviewvientiane", "from": "venue", "note": "Lao food by the Mekong", "approved": false },
+      { "id": "7670093031114067218", "by": "@kongviewvientiane", "from": "venue", "note": "Evening atmosphere", "approved": false },
+      { "id": "7668527176760757511", "by": "@kongviewvientiane", "from": "venue", "note": "Live music night", "approved": false }
+    ],
+    "chokdee-cafe": [
+      { "id": "7254044633393597702", "by": "@dr.pudao", "from": "creator", "note": "Thai food review: mussels and Belgian dishes", "approved": false },
+      { "id": "7459429517371772177", "by": "@natsiri.sirinat", "from": "creator", "note": "Short vlog visit", "approved": false }
+    ],
+    "status-bar": [
+      { "id": "7642579883780001031", "by": "@statusrestaurantandbar", "from": "venue", "note": "\"Free tonight?\" bar promo", "approved": false },
+      { "id": "7668553256154467602", "by": "@statusrestaurantandbar", "from": "venue", "note": "Singing and dancing night", "approved": false },
+      { "id": "7637863185780935943", "by": "@statusrestaurantandbar", "from": "venue", "note": "Live music set", "approved": false }
+    ],
+    "baron": [
+      { "id": "7640167926040890632", "by": "@baron.vientiane", "from": "venue", "note": "\"Friday at Baron be like\"", "approved": false },
+      { "id": "7509535553138838791", "by": "@baron.vientiane", "from": "venue", "note": "Where to find it (2nd floor, Starbucks Mekong Riverside)", "approved": false },
+      { "id": "7649338993448078613", "by": "@bastsu", "from": "creator", "note": "Thai creator night out", "approved": false }
+    ],
+    "tipsy-elephant": [
+      { "id": "7480754461795683592", "by": "@pha.review", "from": "creator", "note": "Lao review (Pha review)", "approved": false },
+      { "id": "7396683941228383520", "by": "@_foodiehann", "from": "creator", "note": "Sunset on the rooftop", "approved": false },
+      { "id": "7603024491572235542", "by": "@itbeganinlondon", "from": "creator", "note": "Cocktail at sunset", "approved": false }
+    ],
+    "itecc-hall": [
+      { "id": "7659248285055536402", "by": "@_jaylogue", "from": "creator", "note": "Walk around ITECC", "approved": false }
+    ],
+    "go-dunk": [
+      { "id": "7670774625281772821", "by": "@go_dunk", "from": "venue", "note": "Atmosphere, top-liked", "approved": false },
+      { "id": "7718153154294025480", "by": "@_woo_min_", "from": "creator", "note": "Korean visitor, Dec 2026", "approved": false }
+    ],
+    "rustic-white": [
+      { "id": "7595923028727319816", "by": "@rusticwhite90s_vte", "from": "venue", "note": "Recap of 2025", "approved": false },
+      { "id": "7487981588626558226", "by": "@inwmacky", "from": "creator", "note": "Thai review: \"tables fill fast\"", "approved": false }
+    ],
+    "mahasan": [
+      { "id": "7626711687806110983", "by": "@mahasan_music_bar", "from": "venue", "note": "Band takes requests, top-liked", "approved": false },
+      { "id": "7711012254241672456", "by": "@mahasan_music_bar", "from": "venue", "note": "Live music", "approved": false }
+    ],
+    "tree-town": [
+      { "id": "7706384724876365064", "by": "@pha.review", "from": "creator", "note": "Lao review: cosy vintage style", "approved": false },
+      { "id": "7655201140166020360", "by": "@treetowncafe_vientiane", "from": "venue", "note": "Quiet corner to work", "approved": false },
+      { "id": "7449008661047037191", "by": "@lonewolf_review", "from": "creator", "note": "Christmas look review", "approved": false }
+    ],
+    "common-grounds": [
+      { "id": "7646704093074820373", "by": "@commongroundslaos", "from": "venue", "note": "Shop intro", "approved": false },
+      { "id": "7382221880586947872", "by": "@hlaw19", "from": "creator", "note": "Visitor: cafe with a jewellery corner", "approved": false }
+    ],
+    "drip-1920s": [
+      { "id": "7533946573282250002", "by": "@drip1920s", "from": "venue", "note": "Shop and location", "approved": false },
+      { "id": "7489016649853586689", "by": "@nuklengloc", "from": "creator", "note": "Lao visit (Nuklengloc)", "approved": false },
+      { "id": "7555892273871998230", "by": "@mellamonu5", "from": "creator", "note": "Lao review: vintage style", "approved": false }
+    ],
+    "maomao-matcha": [
+      { "id": "7719904573376351508", "by": "@maomao42899", "from": "venue", "note": "How to find the shop", "approved": false },
+      { "id": "7712985383058885908", "by": "@maomao42899", "from": "venue", "note": "Matcha drinks", "approved": false }
+    ],
+    "vte-night-market": [
+      { "id": "7535471804677262614", "by": "@modernexpatmagazine", "from": "creator", "note": "Guide: opens 5pm, what to expect", "approved": false },
+      { "id": "7670827181400067336", "by": "@noahslowtravel", "from": "creator", "note": "Traveller walk-through", "approved": false },
+      { "id": "7441570907430063415", "by": "@_gray.trvlr", "from": "creator", "note": "Walk through the market", "approved": false }
+    ],
+    "farsai-cafe": [
+      { "id": "7565432527519763729", "by": "@farsaicaferestaur", "from": "venue", "note": "Shop intro", "approved": false },
+      { "id": "7691966452248644885", "by": "@niing.sri", "from": "creator", "note": "Welcome visit", "approved": false }
+    ],
+    "corebeer": [
+      { "id": "7496546805677706504", "by": "@explorewithsithu", "from": "creator", "note": "Craft beer review", "approved": false },
+      { "id": "7429294346370944264", "by": "@baristadecyclyst", "from": "creator", "note": "Thai craft-beer visit", "approved": false },
+      { "id": "7299473529404148997", "by": "@meeinsomia_", "from": "creator", "note": "Visit (2023)", "approved": false }
+    ],
+    "parkson-laos": [
+      { "id": "7679709127311887648", "by": "@alexinlaos", "from": "creator", "note": "Naga Mall Parkson vs KOKKOK Mega", "approved": false },
+      { "id": "7690495568870771986", "by": "@xaiyasaengkeobounhueng", "from": "creator", "note": "Walk around Parkson", "approved": false }
+    ],
+    "kokkok-mega-mall": [
+      { "id": "7715101505153420564", "by": "@sun.sunny_official", "from": "creator", "note": "Thai tour of the mall", "approved": false },
+      { "id": "7681635149217369358", "by": "@earnshares", "from": "creator", "note": "\"Laos just opened a new mall\"", "approved": false },
+      { "id": "7679709127311887648", "by": "@alexinlaos", "from": "creator", "note": "Naga Mall Parkson vs KOKKOK Mega", "approved": false }
+    ],
+    "madame-cocktail": [
+      { "id": "7634897426876271892", "by": "@paikundai", "from": "creator", "note": "Madame Cocktail Bar, Lao Poet Hotel 8th floor", "approved": false }
+    ],
+    "stellar-bar": [
+      { "id": "7571712278676933908", "by": "@amarihotels", "from": "venue", "note": "Amari: meet Stellar Bar", "approved": false },
+      { "id": "7553233491387845895", "by": "@tid.review_tiktok", "from": "creator", "note": "Lao review: rooftop view", "approved": false },
+      { "id": "7485334978268613896", "by": "@alinshow", "from": "creator", "note": "Rooftop visit", "approved": false }
+    ],
+    "blues-box": [
+      { "id": "7535797228183522582", "by": "@deuantavanhh", "from": "creator", "note": "\"My personal fav\"", "approved": false },
+      { "id": "7611422189383961863", "by": "@letsgogirl90", "from": "creator", "note": "Lao: jazz bar near Nam Phou", "approved": false },
+      { "id": "7646459007162387732", "by": "@kaphlasercut", "from": "creator", "note": "Thai: jazz bar recommendation", "approved": false }
+    ],
+    "wind-west": [
+      { "id": "7618954140068089106", "by": "@netnet2909", "from": "creator", "note": "Night at Wind West", "approved": false },
+      { "id": "7635686248731970837", "by": "@iamrakgun", "from": "creator", "note": "Thai: live music review", "approved": false },
+      { "id": "7709814539793059090", "by": "@sonedalasihavong", "from": "creator", "note": "Night out", "approved": false }
+    ],
+    "seventh-heaven": [
+      { "id": "7698976800872975622", "by": "@laseine_hotel_vientiane", "from": "venue", "note": "La Seine Hotel: golden hour, city lights", "approved": false }
+    ],
+    "sathiti-cafe": [
+      { "id": "7545733357171182866", "by": "@sathiti.cafe", "from": "venue", "note": "Shop intro", "approved": false },
+      { "id": "7674667217966877973", "by": "@christyvanno", "from": "creator", "note": "Lao: roastery and cafe tour", "approved": false },
+      { "id": "7649653474891762964", "by": "@bastsu", "from": "creator", "note": "Thai: \"very good coffee\"", "approved": false }
+    ],
+    "anthophile": [
+      { "id": "7656807483532446983", "by": "@anthophile8789", "from": "venue", "note": "\"A person who loves flowers\"", "approved": false },
+      { "id": "7601180195550235924", "by": "@thana_minitrip", "from": "creator", "note": "Lao: new cafe for flower lovers", "approved": false },
+      { "id": "7612143821744311573", "by": "@poppopnpw", "from": "creator", "note": "Review", "approved": false }
+    ],
+    "sunin-restaurant-cafe": [
+      { "id": "7660838642994253077", "by": "@sunin_cafe24", "from": "venue", "note": "House & farm, quiet atmosphere", "approved": false },
+      { "id": "7719392035291122952", "by": "@sunin_cafe24", "from": "venue", "note": "Coffee break", "approved": false },
+      { "id": "7648611341955009812", "by": "@nuklengloc", "from": "creator", "note": "Lao visit (Nuklengloc)", "approved": false }
+    ],
+    "chocola-bar": [
+      { "id": "7714152353368132885", "by": "@chocolabar", "from": "venue", "note": "Chocolate menu", "approved": false },
+      { "id": "7562148454441536776", "by": "@chubbychocolance", "from": "creator", "note": "Lao review", "approved": false },
+      { "id": "7518366928121908488", "by": "@lonewolf_review", "from": "creator", "note": "Lao review", "approved": false }
+    ],
+    "moonlight-lounge": [
+      { "id": "7673168318227926293", "by": "@mook_marisa28", "from": "creator", "note": "Moonlight Lounge Namphou", "approved": false }
+    ],
+    "cocoon-bar": [
+      { "id": "7537981660697038098", "by": "@cocoonbar", "from": "venue", "note": "Negroni", "approved": false },
+      { "id": "7486090239354621202", "by": "@porpouy91", "from": "creator", "note": "Lao: \"legendary hidden bar\"", "approved": false },
+      { "id": "7694659743612177685", "by": "@yark_review", "from": "creator", "note": "Lao: for people who dislike crowds", "approved": false }
+    ],
+    "khop-chai-deu": [
+      { "id": "7478693807987477802", "by": "@snack.starz", "from": "creator", "note": "\"My fav restaurant in the whole city\"", "approved": false },
+      { "id": "7349554038796635394", "by": "@nguyenx_", "from": "creator", "note": "\"Shouldn't miss in Vientiane\"", "approved": false },
+      { "id": "7391840357627022593", "by": "@mr.yam_aramboy", "from": "creator", "note": "Thai: atmosphere and music", "approved": false }
+    ],
+    "gallery38": [
+      { "id": "7211158893509086465", "by": "@nadia.supa", "from": "creator", "note": "Thai: favourite bar in Vientiane", "approved": false },
+      { "id": "7584342597888412946", "by": "@mylittlevte", "from": "creator", "note": "Gin38 lunch", "approved": false },
+      { "id": "7689708482236271892", "by": "@tid.review_tiktok", "from": "creator", "note": "Lao: Gin38 Negroni Week", "approved": false }
+    ],
+    "360-eleven": [
+      { "id": "7352745058816265473", "by": "@eastinvientiane", "from": "venue", "note": "Eastin: 360@Eleven rooftop bar", "approved": false },
+      { "id": "7396958696087014674", "by": "@yii.reviewer", "from": "creator", "note": "Chill-out visit", "approved": false },
+      { "id": "7698531101001731348", "by": "@pungmheepamuan", "from": "creator", "note": "Thai: rooftop visit", "approved": false }
+    ],
+    "selene-sky-bar": [
+      { "id": "7428113837158649106", "by": "@souphattra.hotels", "from": "venue", "note": "Souphattra: welcome to Selene Sky Bar", "approved": false },
+      { "id": "7441541226664398087", "by": "@mn.nanz", "from": "creator", "note": "Thai: Patuxay view", "approved": false }
+    ],
+    "tullys-irish-pub": [
+      { "id": "7713235726850182407", "by": "@jungogolaos", "from": "creator", "note": "Tully's Pub and Restaurant", "approved": false },
+      { "id": "7529450085336321297", "by": "@yammy_nato", "from": "creator", "note": "Thai: pub with no cigarette smell", "approved": false }
+    ],
+    "balance-beer": [
+      { "id": "7475695844713418002", "by": "@kjungchelsea", "from": "creator", "note": "Thai review", "approved": false },
+      { "id": "7593205197665602832", "by": "@nuklengloc", "from": "creator", "note": "Lao visit (Nuklengloc)", "approved": false }
+    ],
+    "crowne-plaza-garden": [
+      { "id": "7655287400779828488", "by": "@hello.gubi", "from": "creator", "note": "Lao: Beer garden & Terrace, Crowne Plaza", "approved": false }
+    ],
+    "phasalao-kitchen-bar": [
+      { "id": "7680074788164996372", "by": "@phasalao.restaurant", "from": "venue", "note": "Show tonight", "approved": false },
+      { "id": "7677876049618717960", "by": "@fangyuan5201", "from": "creator", "note": "Chinese review: big music restaurant", "approved": false }
+    ],
+    "laminim-coffee": [
+      { "id": "7101606431283039514", "by": "@aonan.21", "from": "creator", "note": "Lao review (2022)", "approved": false },
+      { "id": "7113061472917409029", "by": "@jo.un88", "from": "creator", "note": "Weekend cafe visit (2022)", "approved": false }
+    ],
+    "the-tamper-coffee": [
+      { "id": "7681248347767754002", "by": "@bastsu", "from": "creator", "note": "Thai: \"don't miss Tamper\"", "approved": false },
+      { "id": "7674190263350349077", "by": "@bastsu", "from": "creator", "note": "Thai: favourite drip coffee in Vientiane", "approved": false }
+    ],
+    "bluekoff-vientiane": [
+      { "id": "7663122497793084690", "by": "@bluekoff.vientiane", "from": "venue", "note": "All about the coffee", "approved": false },
+      { "id": "7693812832516705554", "by": "@bluekoff.vientiane", "from": "venue", "note": "Come work from here", "approved": false }
+    ],
+    "fill-coffee": [
+      { "id": "7630467269524458773", "by": "@fill_coffee", "from": "venue", "note": "Coffee shop", "approved": false }
+    ],
+    "dam-dam": [
+      { "id": "7570383007245258002", "by": "@chanakananan", "from": "creator", "note": "Thai: hidden coffee shop", "approved": false },
+      { "id": "7671844939902225684", "by": "@meintinyworld", "from": "creator", "note": "Lao: cafe like an art-science lab", "approved": false },
+      { "id": "7635229529090379028", "by": "@crownle199199", "from": "creator", "note": "Vietnamese: hidden cafe", "approved": false }
+    ],
+    "caffeine": [
+      { "id": "7539789327153302804", "by": "@caffeine.laos", "from": "venue", "note": "Welcome to Caffeine", "approved": false }
+    ],
+    "noys-fruit-heaven": [
+      { "id": "7717365079263563028", "by": "@nokyoong826", "from": "creator", "note": "Thai: famous shakes, Noy's with bike rental", "approved": false },
+      { "id": "7676904476590099720", "by": "@bebelle.paka", "from": "creator", "note": "Thai: colourful fruit cafe", "approved": false },
+      { "id": "7532137062577802514", "by": "@gschr2303", "from": "creator", "note": "Thai: cafe recommendation", "approved": false }
+    ],
+    "sabaidee-social": [
+      { "id": "7722500243207556353", "by": "@thana_minitrip", "from": "creator", "note": "Lao: Sabaidee Social in AVANI+ Lanexang", "approved": false }
+    ],
+    "oath-house": [
+      { "id": "7684140855359360263", "by": "@nanii_dng", "from": "creator", "note": "New spot in Vientiane", "approved": false },
+      { "id": "7691296811633495297", "by": "@qtcomx", "from": "creator", "note": "\"Best restaurant in Vientiane (for me)\"", "approved": false },
+      { "id": "7673042996639567112", "by": "@noiinarchannel", "from": "creator", "note": "Lao visit", "approved": false }
+    ],
+    "cafe-indochine": [
+      { "id": "7705981929769831687", "by": "@cafe.indochine", "from": "venue", "note": "Music and evenings", "approved": false },
+      { "id": "7702283357979151623", "by": "@cafe.indochine", "from": "venue", "note": "Open every day", "approved": false }
+    ],
+    "red-door": [
+      { "id": "7642930252754308373", "by": "@reddoorcafebar", "from": "venue", "note": "Bar and cafe", "approved": false },
+      { "id": "7320945793328893185", "by": "@ton.ttp", "from": "creator", "note": "Thai visit, top-liked", "approved": false },
+      { "id": "7717886714370428181", "by": "@iampatmari", "from": "creator", "note": "A temple across from a live-music bar", "approved": false }
+    ],
+    "craft-matcha-haus": [
+      { "id": "7721263085138218261", "by": "@craftmatcha.haus", "from": "venue", "note": "Sithan Neua branch", "approved": false },
+      { "id": "7598951596139007239", "by": "@chubbychocolance", "from": "creator", "note": "Lao review: matcha and cakes", "approved": false },
+      { "id": "7585092750203194631", "by": "@plugmoodlaos", "from": "creator", "note": "Lao review", "approved": false }
+    ],
+    "nentha-haus": [
+      { "id": "7713919236107668757", "by": "@nentha3", "from": "venue", "note": "Néntha Haus", "approved": false },
+      { "id": "7714678094652558598", "by": "@nisasirinapha", "from": "creator", "note": "Lao: new cafe on Sihom", "approved": false },
+      { "id": "7715382973209546036", "by": "@lonewolf_review", "from": "creator", "note": "Lao: new cafe review", "approved": false }
+    ],
+    "maison-meeple": [
+      { "id": "7553561786109267216", "by": "@maisonmeeple", "from": "venue", "note": "Where to find us", "approved": false },
+      { "id": "7682951061434354960", "by": "@onid.19", "from": "creator", "note": "Board-game cafe visit", "approved": false },
+      { "id": "7552212437441727751", "by": "@lonewolf_review", "from": "creator", "note": "Open every day", "approved": false }
+    ],
+    "senglao-cafe": [
+      { "id": "7714330571639475476", "by": "@senglaocafe", "from": "venue", "note": "Senglao Cafe", "approved": false },
+      { "id": "7693224958952017172", "by": "@aoyriginal", "from": "creator", "note": "Thai: modern Lao restaurant", "approved": false },
+      { "id": "7617017637826055431", "by": "@imbeblair", "from": "creator", "note": "Lao: movie date", "approved": false }
+    ],
+    "525-cocktail-bar": [
+      { "id": "7704330455302212884", "by": "@jasminee_mk", "from": "creator", "note": "525 Cocktail Bar", "approved": false },
+      { "id": "7486701849064623368", "by": "@tin_ker_belle", "from": "creator", "note": "Thai: \"hidden bar, not hidden any more\"", "approved": false },
+      { "id": "7685743437513264402", "by": "@noiinarchannel", "from": "creator", "note": "Lao visit", "approved": false }
+    ],
+    "the-block": [
+      { "id": "7338726605612649729", "by": "@theblockvientiane", "from": "venue", "note": "Afternoon atmosphere, cafe and cocktails", "approved": false },
+      { "id": "7645297917611429153", "by": "@urlaocalguide", "from": "creator", "note": "Night out at The Block", "approved": false },
+      { "id": "7512025172795280647", "by": "@theblockvientiane", "from": "venue", "note": "Party aftermovie", "approved": false }
+    ],
+    "bacan-cafe": [
+      { "id": "7549202135699737874", "by": "@bacancafe", "from": "venue", "note": "Chilean completo", "approved": false },
+      { "id": "7318799376975957281", "by": "@tiani_travels_", "from": "creator", "note": "\"Our fave cafe in Vientiane\"", "approved": false },
+      { "id": "7674415850837036309", "by": "@nomade.facts", "from": "creator", "note": "Spanish: a bit of Chile in Vientiane", "approved": false }
+    ]
+  }
+}

@@ -17,3 +17,15 @@ https://muan.pages.dev/*
 
 https://:branch.muan.pages.dev/*
   X-Robots-Tag: noindex
+
+# The app's own code and the page that loads it: always ask the server
+# whether there's a newer copy (a quick 304 when there isn't). Without this a
+# phone could keep showing last week's app.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/js/*
+  Cache-Control: no-cache
+/css/*
+  Cache-Control: no-cache

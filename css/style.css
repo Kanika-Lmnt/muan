@@ -5601,6 +5601,48 @@ button.yr-card {
 .clip-frame { position: relative; width: 100%; aspect-ratio: 9 / 16; max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); margin: 0 auto; border-radius: 14px; overflow: hidden; background: #000; }
 .clip-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .clip-open { align-self: center; font-size: 13px; color: #F5F1E8; text-decoration: underline; }
+/* Event page (openEventSheet() in js/app.js): a bottom sheet on phones, a
+   centred card on wide screens. Theme tokens throughout so day and night
+   both read; the poster sits on a blurred copy of itself so a portrait
+   poster is never cropped. */
+.ev-ov {
+  position: fixed; inset: 0; z-index: 2900; background: rgba(10, 8, 14, .55);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; transition: opacity .2s;
+}
+.ev-ov.show { opacity: 1; }
+.ev-box {
+  position: relative; width: min(520px, 100%);
+  max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--ink2); color: var(--bone);
+  border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(30px); transition: transform .25s cubic-bezier(.2,.8,.2,1);
+}
+.ev-ov.show .ev-box { transform: none; }
+@media (min-width: 900px) {
+  .ev-ov { align-items: center; }
+  .ev-box { border-radius: 22px; }
+}
+.ev-close {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 40px; height: 40px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(10, 8, 14, .55); color: #F5F1E8; font-size: 17px;
+}
+.ev-media {
+  position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in;
+  overflow: hidden; background: var(--ink3); border-radius: 22px 22px 0 0;
+}
+.ev-img { display: block; width: 100%; height: 280px; object-fit: cover; }
+.ev-poster .ev-img { position: relative; height: auto; max-height: 52vh; max-height: 52dvh; object-fit: contain; }
+.ev-blur { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(26px) brightness(.55); }
+.ev-body { padding: 16px 18px 20px; }
+.ev-title { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--bone); }
+.ev-unconf { margin-top: 6px; font-size: 12.5px; color: var(--mute); }
+.ev-row { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; font-size: 14.5px; line-height: 1.4; }
+.ev-ico { flex: none; width: 30px; height: 30px; border-radius: 10px; background: var(--ink3); color: var(--flame); display: inline-flex; align-items: center; justify-content: center; margin-top: -5px; }
+.ev-short { margin: 14px 0 0; font-size: 14px; line-height: 1.55; color: var(--bone); }
+.ev-src { margin-top: 12px; font-size: 11.5px; color: var(--mute); text-align: center; }
+.event-row, .card-big[data-open-event], .hcard[data-open-event] { cursor: pointer; }
 .vd-reviews { margin-top: 22px; }
 .vd-reviews:empty { display: none; }
 .rv-h { font-size: 15px; font-weight: 700; color: var(--bone); margin-bottom: 10px; }
@@ -5933,3 +5975,5 @@ html[lang="lo"] .vd-owner-link { text-decoration: none; }
 /* admin: short-link click counts on the You screen (Dec 19 2026) */
 .fl-clicks { font-size: 12px; color: var(--secondary); text-align: center; margin: 2px 0 6px; }
 .fl-clicks[hidden] { display: none; }
+/* no photo: the title starts at the top, under the ✕ — keep clear of it */
+.ev-close + .ev-body .ev-title { padding-right: 46px; }

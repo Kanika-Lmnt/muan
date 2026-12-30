@@ -1063,6 +1063,7 @@ async function boot() {
     // still exits, since there was never anything to pop.
     window.addEventListener('popstate', () => {
       if (lightboxOnPopstate()) return; // back closes an open photo first, nothing else
+      if (eventSheetOnPopstate()) return; // then an open event
       if (isMobile() && state.sheetView.type === 'venue' && state.venuePushed) {
         leaveVenue(state.screenBeforeVenue || 'home', true);
       }
@@ -4305,6 +4306,9 @@ function icoClock(size) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"
     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.2 2"/></svg>`;
+}
+function icoTicket(size) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5V6h17v2.5a2.5 2.5 0 0 0 0 5V16h-17v-2.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 6v10" stroke-dasharray="2 2"/></svg>`;
 }
 function icoPhone(size) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"
@@ -8836,16 +8840,146 @@ function eventRowHtml(ev) {
   const date = eventDate(ev);
   const when = (date === todayISO() ? tr('Tonight') : fmtDate(date)) + (ev.start_time ? ` · ${fmtTime(toMins(ev.start_time))}` : '');
   const where = v ? esc(shownName(v)) : (ev.short ? esc(pickLang(ev.short, ev.short_lo)) : '');
-  return `<div class="card row-card event-row${v ? '' : ' event-row-static'}"${v ? ` data-open-venue="${v.id}"` : ''}>
+  // Dec 30 2026: the row opens the event (openEventSheet()), not its venue —
+  // rows with no pinned venue (Patuxay, Kolao...) used to do nothing at all
+  return `<div class="card row-card event-row" data-open-event="${esc(ev.id)}" role="button" tabindex="0">
     <div class="photo-wrap">${thumb}</div>
     <div class="card-body">
       <span class="t-name">${esc(pickLang(ev.title, ev.title_lo))}</span>
       <div class="t-sub">${esc(when)}${ev.verified ? '' : ` · ${tr('unconfirmed')}`}</div>
       ${where ? `<div class="t-sub">${where}</div>` : ''}
     </div>
-    ${v ? '<span class="event-row-chev" aria-hidden="true">›</span>' : ''}
+    <span class="event-row-chev" aria-hidden="true">›</span>
   </div>`;
 }
+
+/* ---------- Event page (Dec 30 2026) ----------
+   Tapping an event anywhere opens this: the poster (or the venue's photo),
+   the title, when, price, the organiser's line, where, and the source.
+   Only fields data/events.json actually has; nothing is filled in. An event
+   with no pinned venue (Patuxay, Kolao Square...) gets no Directions — it
+   has no coordinates of ours, and a guessed pin is worse than none. */
+const EV_DAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const EV_DAYS_LO = ['ວັນອາທິດ', 'ວັນຈັນ', 'ວັນອັງຄານ', 'ວັນພຸດ', 'ວັນພະຫັດ', 'ວັນສຸກ', 'ວັນເສົາ'];
+let evSheet = null;      // { ov, pushed }
+let evSheetAfterPop = null; // true = swallow our own history.back(); a function = run it then
+function openEventSheet(id) {
+  const ev = state.events.find(e => e.id === id);
+  if (!ev) return;
+  closeEventSheet(false);
+  const v = venueById(ev.venue_id);
+  const photo = ev.photo || (v?.photos?.length ? v.photos[0] : null);
+  const date = eventDate(ev);
+  const days = repeatDays(ev);
+  const whenDay = days.length
+    ? (days.length === 7 ? tr('Every day') : tr('Every {d}', { d: days.map(d => (LANG === 'lo' ? EV_DAYS_LO : EV_DAYS_EN)[d]).join(', ') })) +
+      (date ? ` · ${tr('next')} ${date === todayISO() ? tr('Tonight') : fmtDate(date)}` : '')
+    : (date === todayISO() ? tr('Tonight') : date ? fmtDate(date) : '');
+  const when = whenDay + (ev.start_time ? ` · ${fmtTime(toMins(ev.start_time))}` : '');
+  const placed = v && !noPin(v) && v.lat != null && v.lng != null;
+  const where = v ? `${esc(shownName(v))}${venueTextL(v, 'area') ? ` · ${esc(venueTextL(v, 'area'))}` : ''}` : '';
+  let host = '';
+  try { host = ev.source_url ? new URL(ev.source_url).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+  const row = (ico, html) => html ? `<div class="ev-row"><span class="ev-ico" aria-hidden="true">${ico}</span><span>${html}</span></div>` : '';
+  const ov = document.createElement('div');
+  ov.className = 'ev-ov';
+  ov.setAttribute('role', 'dialog');
+  ov.setAttribute('aria-modal', 'true');
+  ov.setAttribute('aria-label', pickLang(ev.title, ev.title_lo));
+  ov.innerHTML = `
+    <div class="ev-box">
+      <button type="button" class="ev-close" aria-label="${tr('Close')}">✕</button>
+      ${photo ? `<button type="button" class="ev-media${ev.photo ? ' ev-poster' : ''}" aria-label="${tr('Photos')}">
+        ${ev.photo ? `<img class="ev-blur" src="${esc(cloudinaryUrl(photo, 480))}" alt="" aria-hidden="true">` : ''}
+        <img class="ev-img" src="${esc(cloudinaryUrl(photo, 900))}" alt="" decoding="async"></button>` : ''}
+      <div class="ev-body">
+        <h2 class="ev-title${LANG === 'lo' && ev.title_lo ? ' lao' : ''}">${esc(pickLang(ev.title, ev.title_lo))}</h2>
+        ${ev.verified ? '' : `<div class="ev-unconf">${tr('Not confirmed yet — check with the organiser before you go')}</div>`}
+        ${row(icoClock(16), esc(when))}
+        ${row(icoTicket(16), esc(fmtPrice(ev.price)))}
+        ${row(icoPin(16), where)}
+        ${ev.short ? `<p class="ev-short">${esc(pickLang(ev.short, ev.short_lo))}</p>` : ''}
+        <div class="vd-actions">
+          ${v ? `<button type="button" class="vd-btn vd-btn-primary" data-ev-venue>${tr('See the place')}</button>` : ''}
+          ${placed ? `<a class="vd-btn vd-btn-secondary" href="${esc(v.links?.maps || `https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}`)}" target="_blank" rel="noopener">${tr('Directions')}</a>` : ''}
+          ${ev.source_url ? `<a class="vd-btn vd-btn-secondary" href="${esc(ev.source_url)}" target="_blank" rel="noopener">${tr('Organiser’s page')}</a>` : ''}
+        </div>
+        ${host ? `<div class="ev-src">${tr('Details from {site}', { site: esc(host) })}</div>` : ''}
+      </div>
+    </div>`;
+  ov.addEventListener('click', e => { if (e.target === ov) closeEventSheet(true); });
+  ov.querySelector('.ev-close').addEventListener('click', () => closeEventSheet(true));
+  ov.querySelector('.ev-media')?.addEventListener('click', () => openLightbox([photo], 0, pickLang(ev.title, ev.title_lo)));
+  ov.querySelector('[data-ev-venue]')?.addEventListener('click', () => {
+    // leave our history entry first, then open the venue once the browser
+    // has popped it — opening straight away let the pop land on the venue's
+    if (evSheet?.pushed && history.state?.psdEvent) { closeEventSheet(false, () => openVenue(v.id)); }
+    else { closeEventSheet(false); openVenue(v.id); }
+  });
+  document.addEventListener('keydown', evSheetKeydown);
+  document.body.appendChild(ov);
+  evSheet = { ov, pushed: false };
+  if (isMobile()) {
+    try { history.pushState({ ...(history.state || {}), psdEvent: 1 }, ''); evSheet.pushed = true; } catch (e) {}
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add('show')));
+}
+function evSheetKeydown(e) { if (e.key === 'Escape' && !lightbox) closeEventSheet(true); }
+// byUser: the ✕, the backdrop or Escape — also step back over the history
+// entry we pushed. then: run after that pop (opening the venue).
+function closeEventSheet(byUser, then) {
+  if (!evSheet) return;
+  const { ov, pushed } = evSheet;
+  evSheet = null;
+  document.removeEventListener('keydown', evSheetKeydown);
+  ov.classList.remove('show');
+  setTimeout(() => ov.remove(), 200);
+  if ((byUser === true || then) && pushed && history.state?.psdEvent) {
+    evSheetAfterPop = then || true;
+    history.back();
+  } else if (then) then();
+}
+function eventSheetOnPopstate() {
+  if (evSheetAfterPop) {
+    const f = evSheetAfterPop; evSheetAfterPop = null;
+    if (typeof f === 'function') f();
+    return true;
+  }
+  if (evSheet) { closeEventSheet(false); return true; }
+  return false;
+}
+/* Fresh code after a long break (Dec 30 2026). Kar's phone showed the Bars
+   tab as it was before Dec 19 — a Safari tab left open keeps the page it
+   loaded, for days. When the app comes back after 15+ minutes away, ask the
+   server for js/app.js's ETag; if it changed since this page loaded, a new
+   version is live, so reload — but only on Home or the map with nothing
+   open or being typed, so nobody loses a half-written review. No ETag (the
+   Android build serves its own files) means this never fires. */
+let bootEtag = null, hiddenAt = 0;
+const appEtag = () => fetch('js/app.js', { method: 'HEAD', cache: 'no-store' })
+  .then(r => r.ok ? r.headers.get('etag') : null).catch(() => null);
+appEtag().then(t => { bootEtag = t; });
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (!bootEtag || !hiddenAt || Date.now() - hiddenAt < 15 * 60e3) return;
+  const now = await appEtag();
+  const busy = evSheet || lightbox || document.querySelector('.clip-ov, dialog[open]') ||
+    (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) ||
+    state.sheetView?.type === 'venue';
+  if (now && now !== bootEtag && !busy) location.reload();
+});
+
+// one listener for every [data-open-event], wherever it is drawn (Home,
+// the Events tab, search results, a venue's own page)
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-open-event]');
+  if (el) openEventSheet(el.dataset.openEvent);
+});
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-open-event]')) {
+    e.preventDefault(); openEventSheet(e.target.dataset.openEvent);
+  }
+});
 
 // search on the Discover header. Client-side over what the app already
 // holds: venue names (English and Lao), short name, area, tagline and type;
@@ -9186,7 +9320,7 @@ function renderHomeSheet() {
           ? `<img class="big-thumb" src="${esc(cloudinaryUrl(ev.photo, 900))}" alt="" loading="lazy" decoding="async">`
           : `<img class="big-thumb" src="${venueTileUri(ev.title, 'venue', true)}" alt="" loading="lazy" decoding="async">`;
         html += `
-          <div class="card card-big">
+          <div class="card card-big" data-open-event="${esc(ev.id)}" role="button" tabindex="0">
             ${media}
             <div class="card-body">
               <div class="cb-name">${esc(pickLang(ev.title, ev.title_lo))}</div>
@@ -9206,7 +9340,7 @@ function renderHomeSheet() {
       // the same open/closed treatment everywhere a venue appears, and a
       // Tonight event is still tied to a real venue with its own hours.
       html += `
-        <div class="card card-big${openStatus(v).open ? '' : ' closed'}" data-open-venue="${v.id}">
+        <div class="card card-big${openStatus(v).open ? '' : ' closed'}" data-open-event="${esc(ev.id)}" role="button" tabindex="0">
           ${photoWrap(media, v, true)}
           <div class="card-body">
             <div class="cb-name">${esc(pickLang(ev.title, ev.title_lo))} — ${esc(shownName(v))}</div>
@@ -9364,10 +9498,10 @@ function renderHomeSheet() {
           // card left with an inset thumbnail once Sleek item 30 made the
           // rest flush. No .photo-wrap status pill: there is no venue here
           // to have hours, which is the whole reason this branch exists.
-          ? `<div class="card row-card"><div class="photo-wrap"><img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy" decoding="async"></div>
+          ? `<div class="card row-card" data-open-event="${esc(ev.id)}" role="button" tabindex="0"><div class="photo-wrap"><img class="thumb" src="${esc(ev.photo ? cloudinaryUrl(ev.photo, 300) : venueTileUri(ev.title, 'venue', false))}" alt="" loading="lazy" decoding="async"></div>
               <div class="card-body"><span class="t-name">${esc(pickLang(ev.title, ev.title_lo))}</span>
               <div class="t-sub">${fmtDate(eventDate(ev))}${ev.short ? ' · ' + esc(pickLang(ev.short, ev.short_lo)) : ''}</div></div></div>`
-          : `<div class="hcard">
+          : `<div class="hcard" data-open-event="${esc(ev.id)}" role="button" tabindex="0">
             ${ev.photo ? `<img class="thumb" src="${esc(cloudinaryUrl(ev.photo, 200))}" alt="" loading="lazy" decoding="async">` : `<img class="thumb" src="${venueTileUri(ev.title, 'venue', false)}" alt="" loading="lazy" decoding="async">`}
             <div>
               <div style="font-size:12.5px;font-weight:700;">${esc(pickLang(ev.title, ev.title_lo))}</div>
@@ -9375,7 +9509,9 @@ function renderHomeSheet() {
             </div>
           </div>`;
       }
-      return mobile ? rowCard(v, evSub) : sectionCard(v, evSub, ev.photo, venueLine(v, ''));
+      // same cards as before, pointed at the event instead of the venue
+      const card = mobile ? rowCard(v, evSub) : sectionCard(v, evSub, ev.photo, venueLine(v, ''));
+      return card.replace(`data-open-venue="${v.id}"`, `data-open-event="${esc(ev.id)}"`);
     }).join(''));
   }
 

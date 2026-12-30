@@ -872,4 +872,11 @@ window.LO_STRINGS = {
   "{n} to your favourite place": "ໄປບ່ອນທີ່ມັກອີກ {n}",
   "{n}-month streak": "ສະຕຣີກ {n} ເດືອນ",
   "{ok} uploaded, {bad} failed: {list}.": "ອັບໂຫຼດ {ok}, ບໍ່ສຳເລັດ {bad}: {list}.",
+  "Every {d}": "ທຸກ{d}",
+  "Every day": "ທຸກມື້",
+  "next": "ຄັ້ງຕໍ່ໄປ",
+  "Not confirmed yet — check with the organiser before you go": "ຍັງບໍ່ຢືນຢັນ — ກວດກັບຜູ້ຈັດກ່ອນໄປເດີ້",
+  "See the place": "ເບິ່ງສະຖານທີ່",
+  "Organiser’s page": "ໜ້າຂອງຜູ້ຈັດ",
+  "Details from {site}": "ຂໍ້ມູນຈາກ {site}",
 };
